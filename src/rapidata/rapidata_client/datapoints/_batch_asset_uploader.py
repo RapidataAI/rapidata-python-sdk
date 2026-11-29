@@ -4,10 +4,14 @@ import signal
 import time
 import threading
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, TYPE_CHECKING
 
 from opentelemetry import context as otel_context
 
+from rapidata.rapidata_client.api.rapidata_api_client import (
+    suppress_rapidata_error_logging,
+)
 from rapidata.rapidata_client.config import logger, rapidata_config
 from rapidata.rapidata_client.exceptions.failed_upload import FailedUpload
 from rapidata.rapidata_client.datapoints._asset_uploader import AssetUploader
@@ -325,8 +329,16 @@ class BatchAssetUploader:
                 batch_upload_id=batch_id
             )
 
+            # The API returns each URL as it normalised it, so one it rewrote has no item
+            # under the caller's spelling: those are uploaded on their own below.
+            submitted = set(batch_to_urls.get(batch_id, []))
+            returned = {item.url for item in result.items}
+
             # Process each URL in the batch result
             for item in result.items:
+                if submitted and item.url not in submitted:
+                    continue
+
                 # Per-item warnings (e.g. "video longer than 25 seconds") ride
                 # alongside an otherwise-successful upload. Read defensively:
                 # the field is only present once the asset service exposing it
@@ -373,6 +385,12 @@ class BatchAssetUploader:
                         f"URL failed in batch: {item.url} - {item.error_message}"
                     )
 
+            uploaded, failed = self._upload_individually(
+                [url for url in batch_to_urls.get(batch_id, []) if url not in returned]
+            )
+            successful_urls.extend(uploaded)
+            failed_uploads.extend(failed)
+
         except Exception as e:
             logger.error(f"Failed to fetch results for batch {batch_id}: {e}")
             # Create individual FailedUpload for each URL in the failed batch
@@ -392,6 +410,39 @@ class BatchAssetUploader:
             )
 
         return successful_urls, failed_uploads
+
+    def _upload_individually(
+        self, urls: list[str]
+    ) -> tuple[list[str], list[FailedUpload[str]]]:
+        """Upload each URL through the single-URL endpoint, which answers with the file name itself."""
+        if not urls:
+            return [], []
+
+        current_context = otel_context.get_current()
+
+        def upload(url: str) -> FailedUpload[str] | None:
+            token = otel_context.attach(current_context)
+            try:
+                with suppress_rapidata_error_logging():
+                    self.asset_uploader.upload_asset(url)
+                return None
+            except Exception as e:
+                failure = FailedUpload.from_exception(url, e)
+                logger.warning(
+                    f"URL failed to upload: {url.strip()} - {failure.error_message}"
+                )
+                return failure
+            finally:
+                otel_context.detach(token)
+
+        with ThreadPoolExecutor(
+            max_workers=rapidata_config.upload.maxWorkers
+        ) as executor:
+            outcomes = list(executor.map(upload, urls))
+
+        failed = [outcome for outcome in outcomes if outcome is not None]
+        failed_urls = {failure.item for failure in failed}
+        return [url for url in urls if url not in failed_urls], failed
 
     def _create_submission_failures(self, urls: list[str]) -> list[FailedUpload[str]]:
         """Create FailedUpload instances for all URLs when submission fails."""
