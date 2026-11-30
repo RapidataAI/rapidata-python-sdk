@@ -59,10 +59,13 @@ bar yields fewer but more reliable labelers. Add at least `min_tasks`
 qualification examples before you start recruiting, or `start_recruiting()` is
 rejected because nobody could ever graduate.
 
-#### Fast-tracking experienced labelers
+#### Kickstarting recruiting with experienced labelers
 
-Labelers who already qualified on the same examples or the same kind of task can
-skip most of the admission trial. Opt in when you create the audience:
+Some labelers have already proven themselves on similar work: they graduated
+from audiences with similar qualification examples, or their track record shows
+the skills your task needs. With `accelerate_graduation`, we identify these
+labelers and fast-track them through your audience's graduation, so it has
+qualified labelers sooner:
 
 ```py
 audience = client.audience.create_audience(
@@ -71,14 +74,15 @@ audience = client.audience.create_audience(
 )
 ```
 
-1. Matching labelers are invited into a short trial of 5 tasks instead of
-   `min_tasks`. They still need `target_accuracy` on those tasks to be admitted.
-   Defaults to `False`, and it can only be set at creation.
+1. Fast-tracked labelers still answer your qualification examples and must meet
+   the same `target_accuracy` as everyone else; they need fewer tasks to get
+   there because they already graduated on similar work. Defaults to `False`,
+   and it can only be set at creation.
 
 !!! info "In development"
     Fast-tracking is a feature we are actively developing and continuously
-    improving. How labelers are matched, and how many reach your audience this
-    way, can change between releases.
+    improving. How we identify experienced labelers, and how many reach your
+    audience this way, can change between releases.
 
 ### Step 2: Add Qualification Examples
 

@@ -34,7 +34,7 @@ audience = client.audience.create_audience(
     # target_accuracy=0.8,   # Optional: fraction of qualification tasks (0-1) a labeler must get right (server default 0.75)
     # min_tasks=12,          # Optional: qualification tasks before the accuracy verdict is trusted (server default 10)
     # max_tasks=30,          # Optional: cap on admission-trial tasks before a verdict is forced (default: no cap)
-    # accelerate_graduation=True,  # Optional: 5-task trial for labelers already qualified on similar tasks (in development)
+    # accelerate_graduation=True,  # Optional: fast-track labelers who graduated on similar audiences (in development)
 )
 
 # Add classification examples
@@ -139,11 +139,11 @@ Four optional parameters set how strict qualification is:
 | `target_accuracy` | float \| None | Fraction of qualification tasks (0.0–1.0) a labeler must answer correctly. Server default `0.75` |
 | `min_tasks` | int \| None | Qualification tasks a labeler must complete before the accuracy verdict is trusted. Server default `10` |
 | `max_tasks` | int \| None | Upper bound on admission-trial tasks before a verdict is forced. Default `None` (no cap) |
-| `accelerate_graduation` | bool | Fast-track labelers who already qualified on the same examples or the same kind of task: they take a 5-task trial instead of `min_tasks`, still at `target_accuracy`. Default `False`. Set only at creation |
+| `accelerate_graduation` | bool | Kickstarts recruiting: labelers who graduated on similar audiences or have a matching skill profile are fast-tracked through graduation. They still answer your examples at the same `target_accuracy`, over fewer tasks. Default `False`. Set only at creation |
 
 Supplying only one of the three is fine — the SDK fills the others in from the defaults (`0.75` / `10`). Passing none of them sends no graduation rule at all and lets the server default apply. Client-side `ValueError`s: `target_accuracy` outside `0.0..1.0`, `min_tasks < 1`, `max_tasks < min_tasks`.
 
-`accelerate_graduation` is in development: how labelers are matched and how many arrive this way can change. Treat it as a way to recruit faster, not as a guaranteed number of labelers, and still add `min_tasks` examples and call `start_recruiting()`.
+`accelerate_graduation` is in development: how experienced labelers are identified and how many arrive this way can change. Treat it as a way to recruit faster, not as a guaranteed number of labelers, and still add `min_tasks` examples and call `start_recruiting()`.
 
 ## `RecruitingMetrics`
 
