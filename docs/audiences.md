@@ -59,31 +59,6 @@ bar yields fewer but more reliable labelers. Add at least `min_tasks`
 qualification examples before you start recruiting, or `start_recruiting()` is
 rejected because nobody could ever graduate.
 
-#### Kickstarting recruiting with experienced labelers
-
-Some labelers have already proven themselves on similar work: they graduated
-from audiences with similar qualification examples, or their track record shows
-the skills your task needs. With `accelerate_graduation`, we identify these
-labelers and fast-track them through your audience's graduation, so it has
-qualified labelers sooner:
-
-```py
-audience = client.audience.create_audience(
-    name="Custom Prompt Alignment Audience",
-    accelerate_graduation=True, # (1)!
-)
-```
-
-1. Fast-tracked labelers still answer your qualification examples and must meet
-   the same `target_accuracy` as everyone else; they need fewer tasks to get
-   there because they already graduated on similar work. Defaults to `False`,
-   and it can only be set at creation.
-
-!!! info "In development"
-    Fast-tracking is a feature we are actively developing and continuously
-    improving. How we identify experienced labelers, and how many reach your
-    audience this way, can change between releases.
-
 ### Step 2: Add Qualification Examples
 
 Qualification examples are questions with known correct answers. Labelers must answer these correctly to join your audience.

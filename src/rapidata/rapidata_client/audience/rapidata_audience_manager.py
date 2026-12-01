@@ -1,7 +1,7 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
 from rapidata.rapidata_client.config import tracer
-from rapidata.rapidata_client.config import logger
+from rapidata.rapidata_client.config import logger, rapidata_config
 
 if TYPE_CHECKING:
     from rapidata.rapidata_client.audience.rapidata_audience import RapidataAudience
@@ -88,7 +88,7 @@ class RapidataAudienceManager:
         target_accuracy: float | None = None,
         min_tasks: int | None = None,
         max_tasks: int | None = None,
-        accelerate_graduation: bool = False,
+        accelerate_graduation: bool | None = None,
     ) -> RapidataAudience:
         """Create a new audience.
 
@@ -109,10 +109,9 @@ class RapidataAudienceManager:
                 in which case the server default of 10 applies.
             max_tasks (int, optional): Upper bound on admission-trial tasks before a
                 verdict is forced. Defaults to None (no cap).
-            accelerate_graduation (bool, optional): Invite annotators who already
-                qualified on the same examples or the same kind of task into a
-                5-task admission trial instead of the full one. Defaults to False,
-                in which case everyone takes the full trial.
+            accelerate_graduation (bool, optional): Fast-track annotators who
+                graduated on similar audiences through graduation. In development.
+                Defaults to None: on for Rapidata admins, off for everyone else.
 
         Returns:
             RapidataAudience: The created audience instance.
@@ -128,6 +127,8 @@ class RapidataAudienceManager:
             logger.debug(f"Creating audience: {name}")
             if filters is None:
                 filters = []
+            if accelerate_graduation is None:
+                accelerate_graduation = rapidata_config.enableBetaFeatures
 
             graduation_rule = self._build_task_accuracy_rule(
                 target_accuracy=target_accuracy,
