@@ -6,3 +6,4 @@ from .cost import CostEstimate
 from .progress import JobProgress
 from .adaptive_stopping import AdaptiveStopping
 from .quorum_stopping import QuorumStopping
+from .rapidata_job_revision import RapidataJobRevision

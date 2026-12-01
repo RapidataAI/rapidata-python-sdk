@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Order API",
     "description": "The API for the Rapidata Order service",
-    "version": "2026.11.26.1400-79c56d4d"
+    "version": "2026.12.01.1642-c6d76ce"
   },
   "servers": [
     {
@@ -49,6 +49,68 @@
             "description": "Forbidden"
           }
         }
+      }
+    },
+    "/job/definition/{definitionId}/revision/{revisionNumber}/accept": {
+      "post": {
+        "tags": [
+          "Job"
+        ],
+        "summary": "Accepts a revision in Review, which makes it Completed.",
+        "parameters": [
+          {
+            "name": "definitionId",
+            "in": "path",
+            "description": "The id of the job definition.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionNumber",
+            "in": "path",
+            "description": "The revision to accept.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "job:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
       }
     },
     "/job/{jobId}/approve": {
@@ -305,7 +367,7 @@
           "Job"
         ],
         "summary": "Creates a new revision for an existing job definition.",
-        "description": "Unspecified fields are inherited from the latest revision. Revision numbers are allocated\n atomically; set requireLatest to get 409 instead of overwriting a newer revision.",
+        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring and must be accepted before jobs run it.",
         "parameters": [
           {
             "name": "definitionId",
@@ -7134,6 +7196,10 @@
             ],
             "description": "The workflow configuration. If not provided, inherits from the previous revision.\n Must be provided together with Referee if either is specified."
           },
+          "instruction": {
+            "type": "string",
+            "description": "A change for the authoring agent to make to the base revision's Open rapid, instead of\n a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest."
+          },
           "referee": {
             "allOf": [
               {
@@ -7215,8 +7281,7 @@
       },
       "CreateJobRevisionEndpoint_Output": {
         "required": [
-          "revisionNumber",
-          "pipelineId"
+          "revisionNumber"
         ],
         "type": "object",
         "properties": {
@@ -7227,7 +7292,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The id of the created preview pipeline."
+            "description": "The id of the created preview pipeline, or null while the revision is authored.",
+            "nullable": true
           }
         },
         "description": "The result when a job revision has been created."
@@ -7880,27 +7946,6 @@
           "datasetId": {
             "type": "string"
           },
-          "asset": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "deprecated": true
-          },
-          "context": {
-            "type": "string",
-            "nullable": true,
-            "deprecated": true
-          },
-          "contextAsset": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "deprecated": true
-          },
           "segments": {
             "type": "array",
             "items": {
@@ -8372,10 +8417,7 @@
           "definitionId",
           "revisionNumber",
           "state",
-          "pipelineId",
           "datasetId",
-          "workflow",
-          "referee",
           "featureFlags",
           "campaignFeatureFlags",
           "createdAt",
@@ -8403,7 +8445,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The pipeline id."
+            "description": "The preview pipeline id, or null while the revision is authored.",
+            "nullable": true
           },
           "datasetId": {
             "type": "string",
@@ -8425,7 +8468,7 @@
                 "$ref": "#/components/schemas/IOrderWorkflowInput"
               }
             ],
-            "description": "The workflow configuration. Can be used directly to create a new revision."
+            "description": "The workflow configuration, or null until an authored revision has one."
           },
           "referee": {
             "allOf": [
@@ -8433,7 +8476,7 @@
                 "$ref": "#/components/schemas/IReferee"
               }
             ],
-            "description": "The referee configuration. Can be used directly to create a new revision."
+            "description": "The referee configuration, or null until an authored revision has one."
           },
           "featureFlags": {
             "allOf": [
@@ -8497,6 +8540,19 @@
           "createdByMail": {
             "type": "string",
             "description": "The email of the user who created the revision."
+          },
+          "failureMessage": {
+            "type": "string",
+            "description": "Why the revision failed, when it did.",
+            "nullable": true
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           },
           "isInstructionComplex": {
             "type": "boolean",
@@ -12349,7 +12405,9 @@
         "enum": [
           "Pending",
           "Completed",
-          "Failed"
+          "Failed",
+          "Authoring",
+          "Review"
         ]
       },
       "JobNavigationItem": {
@@ -12853,6 +12911,58 @@
           }
         }
       },
+      "OpenRapidAuthoring": {
+        "required": [
+          "instruction",
+          "attempt",
+          "screenshotFileNames"
+        ],
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "screenshotFileNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failureCategory": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoringFailureCategory"
+              }
+            ],
+            "nullable": true
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "OpenRapidAuthoringFailureCategory": {
+        "enum": [
+          "LeakBlocked",
+          "VerifyFailed",
+          "BudgetExhausted",
+          "AgentError",
+          "Timeout",
+          "ValidationFailed"
+        ],
+        "description": "Why the authoring agent could not produce the revision."
+      },
       "OptionsBinding": {
         "type": "object",
         "properties": {
@@ -13242,6 +13352,14 @@
               }
             ],
             "description": "The current state of the revision."
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           }
         }
       },
