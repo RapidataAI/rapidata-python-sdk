@@ -183,7 +183,7 @@ print(revision.summary)          # what the agent changed
 print(revision.preview_url())    # try the new rapid as a labeler
 revision.download_screenshots("screenshots")
 revision.accept()                # Review -> Completed
-job_definition.reload()          # load the accepted revision before assign_job
+job_definition.reload(revision.revision)  # load the accepted revision before assign_job
 ```
 
 `revise()` raises `SpendLimitError` when your spend limit does not cover a run, and `AuthoringInProgressError` while another revision of the same definition is being authored.
