@@ -18,6 +18,8 @@ A task-specific audience is meant for that task and its repeated or scheduled ru
 | curated | `client.audience.get_audience_by_id("aud_MU1GZYoESyO")` (alignment) | Pre-trained on a domain |
 | custom | `client.audience.create_audience(name=...)` + `add_*_example(...)` | You need labelers qualified on *your* task |
 
+To have the user's own people label instead of Rapidata's labelers, see unlisted audiences in `python -m rapidata skill capabilities`.
+
 ## Custom audiences
 
 Create an audience trained on your specific task.

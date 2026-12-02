@@ -94,7 +94,7 @@ flow = client.flow.get_flow_by_id("flow_id")
 flow.delete()
 ```
 
-(`preheat()`, `find_flows`, `get_flow_by_id` and `delete()` apply to both flow types.)
+(`preheat()`, `find_flows`, `get_flow_by_id` and `delete()` apply to both flow types. `preheat()` is enabled per organization: check `python -m rapidata skill capabilities`.)
 
 `RapidataFlowItem` does **not** have `display_progress_bar()`: poll with `get_status()` or call `get_results()` to block.
 

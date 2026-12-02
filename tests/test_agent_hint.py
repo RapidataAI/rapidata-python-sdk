@@ -18,10 +18,15 @@ from rapidata._agent_hint import (
     installed_version,
     mark_skill_read,
     print_agent_hint,
-    stamp_skill,
 )
 
 SKILL = "---\nname: rapidata\ndescription: guide\n---\n# Rapidata\n"
+
+
+def stamp_skill(content: str, version: str = __version__) -> str:
+    """Stamp ``content`` the way the removed ``skill --install`` did."""
+    field = f'metadata:\n  rapidata-sdk-version: "{version}"\n'
+    return content.replace("\n---\n", f"\n{field}---\n", 1)
 
 
 @pytest.fixture(autouse=True)
@@ -146,36 +151,18 @@ def test_an_unrelated_agents_md_does_not_count_as_installed(
 
 
 @pytest.mark.parametrize("where", ["project", "home"])
-def test_silent_when_an_installed_copy_matches_this_version(
-    monkeypatch: pytest.MonkeyPatch, sandbox: Path, where: str
+@pytest.mark.parametrize("version", [__version__, "3.0.0"])
+def test_a_leftover_copy_asks_to_be_deleted(
+    monkeypatch: pytest.MonkeyPatch, sandbox: Path, where: str, version: str
 ):
     _agent(monkeypatch)
-    _install(sandbox if where == "project" else Path.home(), stamp_skill(SKILL))
-    assert agent_hint() is None
-
-
-def test_a_copy_from_another_version_asks_for_a_reinstall(
-    monkeypatch: pytest.MonkeyPatch, sandbox: Path
-):
-    _agent(monkeypatch)
-    path = _install(sandbox, stamp_skill(SKILL, version="3.0.0"))
+    base = sandbox if where == "project" else Path.home()
+    path = _install(base, stamp_skill(SKILL, version=version))
     mark_skill_read()
     hint = agent_hint()
-    assert hint is not None and str(path) in hint
-    assert "3.0.0" in hint and __version__ in hint
-    assert hint.endswith("python -m rapidata skill --install")
-
-
-def test_outdated_user_level_copy_names_its_dir(monkeypatch: pytest.MonkeyPatch):
-    _agent(monkeypatch)
-    _install(
-        Path.home(),
-        stamp_skill(SKILL, version="3.0.0"),
-        ".codex/skills/rapidata/SKILL.md",
-    )
-    hint = agent_hint()
-    assert hint is not None
-    assert hint.endswith(f"--install --agent codex --dir {Path.home()}")
+    assert hint is not None and str(path) in hint and version in hint
+    assert "Delete that file" in hint
+    assert hint.endswith("python -m rapidata skill")
 
 
 def test_an_unstamped_copy_does_not_count_as_installed(
@@ -193,19 +180,8 @@ def test_silent_while_running_the_console_script(monkeypatch: pytest.MonkeyPatch
     assert agent_hint() is None
 
 
-def test_stamp_puts_the_version_in_the_front_matter():
-    stamped = stamp_skill(SKILL)
-    front_matter, body = stamped.split("---\n")[1:3]
-    assert front_matter.startswith("name: rapidata\n")
-    assert f'rapidata-sdk-version: "{__version__}"' in front_matter
-    assert installed_version(stamped) == __version__
-    assert body.startswith(f"> **Installed copy, written by rapidata {__version__}.**")
-
-
-def test_stamp_tells_the_agent_how_to_update_the_copy():
-    body = stamp_skill(SKILL, agent="codex", user_level=True).split("---\n")[2]
-    assert "rapidata.__version__" in body
-    assert "python -m rapidata skill --install --agent codex --dir ~" in body
+def test_a_stamp_in_the_front_matter_is_read_as_the_version():
+    assert installed_version(stamp_skill(SKILL, version="3.0.0")) == "3.0.0"
 
 
 def test_a_stamp_in_the_body_is_not_read_as_the_version():

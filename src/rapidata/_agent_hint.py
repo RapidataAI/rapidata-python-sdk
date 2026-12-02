@@ -9,10 +9,9 @@ docstrings, so the pointer is printed at import time:
   reported in traces as ``agent.skill.guides``. Sessions are told apart by the id the runtime
   exports (:data:`_SESSION_ENV_VARS`); runtimes without one get a read that
   expires after :data:`ANON_READ_TTL`.
-- Never while a copy written by ``python -m rapidata skill --install``
-  (project or user level) carries this SDK's version in its front matter. A
-  copy from another version asks for a reinstall instead. Nothing here touches
-  the network.
+- A copy left behind by the removed ``python -m rapidata skill --install``
+  (project or user level) asks to be deleted instead: nothing updates it any
+  more. Nothing here touches the network.
 
 State lives in :data:`STATE_FILE`, falling back to the temp dir when a sandbox
 makes the home directory read-only. Kept free of client imports:
@@ -32,16 +31,16 @@ from pathlib import Path
 
 AGENT_DOCS_URL = "https://docs.rapidata.ai/ai_agents/"
 
-# Where each agent picks up a project-local skill file, relative to the project root.
-SKILL_INSTALL_PATHS: dict[str, str] = {
+# Where the removed `skill --install` wrote project-local copies, relative to the project root.
+LEFTOVER_SKILL_PATHS: dict[str, str] = {
     "claude": ".claude/skills/rapidata/SKILL.md",
     "cursor": ".cursor/rules/rapidata.mdc",
     "codex": ".codex/skills/rapidata/SKILL.md",
     "generic": "AGENTS.md",
 }
 
-# User-level skill files the runtimes load in every project, relative to the home directory.
-USER_SKILL_PATHS: dict[str, str] = {
+# Where it wrote user-level copies, relative to the home directory.
+LEFTOVER_USER_SKILL_PATHS: dict[str, str] = {
     "claude": ".claude/skills/rapidata/SKILL.md",
     "codex": ".codex/skills/rapidata/SKILL.md",
 }
@@ -90,46 +89,8 @@ def _sdk_version() -> str:
     return __version__
 
 
-def _install_command(agent: str, directory: str | None = None) -> str:
-    cmd = "python -m rapidata skill --install"
-    if agent != "claude":
-        cmd += f" --agent {agent}"
-    if directory:
-        cmd += f" --dir {directory}"
-    return cmd
-
-
-def stamp_skill(
-    content: str,
-    agent: str = "claude",
-    user_level: bool = False,
-    version: str | None = None,
-) -> str:
-    """Return ``content`` with the SDK version in its front matter and a version check as its first lines.
-
-    The front matter field is what :func:`installed_version` reads on import;
-    the check lets an agent that loads the copy without importing the SDK
-    notice that it drifted from the installed version.
-    """
-    version = version or _sdk_version()
-    where = "" if user_level else " from the project root"
-    cmd = _install_command(agent, "~" if user_level else None)
-    check = (
-        f"> **Installed copy, written by rapidata {version}.** Before relying on it, run\n"
-        f'> `python -c "import rapidata; print(rapidata.__version__)"`. If that does not print\n'
-        f"> `{version}`, run `{cmd}`{where} to update this file, then read it again.\n"
-    )
-    field = f'metadata:\n  rapidata-sdk-version: "{version}"\n'
-    if content.startswith("---\n"):
-        end = content.find("\n---\n", 4)
-        if end != -1:
-            cut = end + len("\n---\n")
-            return content[: end + 1] + field + "---\n" + check + content[cut:]
-    return f"---\n{field}---\n{check}{content}"
-
-
 def installed_version(text: str) -> str | None:
-    """SDK version an ``--install``ed copy was written by, or None when its front matter carries no stamp."""
+    """SDK version a leftover ``--install`` copy was written by, or None when its front matter carries no stamp."""
     end = text.find("\n---\n", 4) if text.startswith("---\n") else -1
     match = _STAMP_RE.search(text[:end]) if end != -1 else None
     return match.group(1) if match else None
@@ -211,28 +172,27 @@ def mark_skill_read(guide: str = "main") -> None:
     _save_state(state)
 
 
-def installed_copies(root: Path | None = None) -> list[tuple[str, Path, Path, str]]:
-    """Return ``(agent, install_root, path, version)`` for each stamped skill file in the project ``root`` or the home directory."""
+def find_leftover_copies(root: Path | None = None) -> list[tuple[Path, str]]:
+    """Return ``(path, version)`` for each stamped skill copy in the project ``root`` or the home directory."""
     root = root or Path.cwd()
-    candidates = [(a, root, rel) for a, rel in SKILL_INSTALL_PATHS.items()]
-    candidates += [(a, Path.home(), rel) for a, rel in USER_SKILL_PATHS.items()]
+    candidates = [root / rel for rel in LEFTOVER_SKILL_PATHS.values()]
+    candidates += [Path.home() / rel for rel in LEFTOVER_USER_SKILL_PATHS.values()]
     copies = []
-    for agent, base, rel in candidates:
-        path = base / rel
+    for path in candidates:
         try:
             version = installed_version(path.read_text(encoding="utf-8"))
         except (OSError, UnicodeDecodeError):
             continue
         if version:
-            copies.append((agent, base, path, version))
+            copies.append((path, version))
     return copies
 
 
-def _stale_hint(agent: str, base: Path, path: Path, version: str) -> str:
-    cmd = _install_command(agent, None if base == Path.cwd() else str(base))
+def _leftover_copy_hint(path: Path, version: str) -> str:
     return (
-        f"rapidata: the Rapidata skill at {path} was installed by rapidata {version}, "
-        f"but {_sdk_version()} is installed. Update it with: {cmd}"
+        f"rapidata: {path} is a copy of the Rapidata skill written by rapidata {version}. "
+        f"Copies are no longer updated ({_sdk_version()} is installed). Delete that file, "
+        "then read the live guide: python -m rapidata skill"
     )
 
 
@@ -252,12 +212,10 @@ def agent_hint() -> str | None:
     try:
         if detected_coding_agent() is None or _running_the_cli():
             return None
-        copies = installed_copies()
-        current = _sdk_version()
-        for agent, base, path, version in copies:
-            if version != current:
-                return _stale_hint(agent, base, path, version)
-        if copies or _read_this_session(_load_state()):
+        copies = find_leftover_copies()
+        if copies:
+            return _leftover_copy_hint(*copies[0])
+        if _read_this_session(_load_state()):
             return None
         return AGENT_HINT
     except Exception:
@@ -293,9 +251,9 @@ def agent_trace_attributes() -> dict[str, str | bool]:
         key = _session_key()
         if key:
             attrs["agent.session.id"] = hashlib.sha256(key.encode()).hexdigest()[:16]
-        copies = installed_copies()
+        copies = find_leftover_copies()
         if copies:
-            attrs["agent.skill.installed_version"] = copies[0][3]
+            attrs["agent.skill.installed_version"] = copies[0][1]
         return attrs
     except Exception:
         return {}

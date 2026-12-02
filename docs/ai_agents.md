@@ -10,16 +10,14 @@ The skill ships inside the SDK, so installing the SDK is all it takes:
 pip install -U rapidata   # or: uv add rapidata
 ```
 
-When a coding agent imports `rapidata`, the SDK points it at the guide. To read it yourself, or to keep a copy in the project so your agent loads it in every session:
+When a coding agent imports `rapidata`, the SDK points it at the guide. To read it yourself:
 
 ```bash
-python -m rapidata skill                             # print the guide
-python -m rapidata skill comparison                  # task guides: comparison, classification, ranking, annotation, benchmarks, audiences, flows, signals, billing, settings, reference
-python -m rapidata skill --install                   # write it to .claude/skills/rapidata/SKILL.md
-python -m rapidata skill --install --agent cursor    # or codex, generic (AGENTS.md)
+python -m rapidata skill                # print the guide
+python -m rapidata skill comparison     # task guides: comparison, classification, ranking, annotation, benchmarks, audiences, flows, signals, billing, capabilities, settings, reference
 ```
 
-The guide is versioned with the SDK, so it always describes the version you have installed.
+The guide is versioned with the SDK, so it always describes the version you have installed. It is always read from the SDK and never copied into your project, so it cannot go out of date.
 
 ## Logging in
 
@@ -34,9 +32,7 @@ If the browser doesn't open, the agent shows you the printed URL. You log in onc
 
 ## Usage
 
-### Automatic
-
-With the skill installed into the project, the agent loads it when it sees Rapidata-related work. Just ask naturally:
+Just ask naturally:
 
 ```
 Create a comparison job that evaluates image quality between two models
@@ -46,19 +42,19 @@ Create a comparison job that evaluates image quality between two models
 Set up a custom audience with 3 qualification examples for prompt adherence
 ```
 
-### Manual
-
-On Claude Code, invoke an installed skill directly:
+To make an agent read the guide before it has imported the SDK, add one line to your project's `AGENTS.md` or `CLAUDE.md`:
 
 ```
-/rapidata
+For Rapidata work, run `python -m rapidata skill` first.
 ```
 
-```
-/rapidata How do I set up early stopping with a confidence threshold?
-```
+## Capabilities
 
-Other agents follow their own conventions — Cursor rules, Copilot instructions, etc. The skill activates whenever the file is loaded into context.
+Rapidata enables some features per organization: fewer than 10 responses per datapoint, long video and audio, skipping the explicit-content check, preheating flows and unlisted audiences. `python -m rapidata skill capabilities` reads your organization's capabilities and tells the agent, for each one:
+
+- **Not logged in:** what it does, and to log in to see whether you have it.
+- **Not enabled:** what it does, and to contact Rapidata (info@rapidata.ai) to enable it.
+- **Enabled:** what it does and how to use it.
 
 ## Keeping the skill up to date
 
@@ -68,7 +64,7 @@ The full guide ships inside the SDK, so upgrading the SDK upgrades the guide:
 pip install -U rapidata   # or: uv lock --upgrade-package rapidata
 ```
 
-Copies written by `python -m rapidata skill --install` record the SDK version that wrote them in their front matter (`metadata.rapidata-sdk-version`) and open with a short check. That check tells the agent to compare the recorded version with `rapidata.__version__` and reinstall on a mismatch. After an SDK upgrade, the next import by a coding agent also prints the reinstall command. Both checks are local and need no network.
+Earlier SDK versions could copy the guide into the project with `python -m rapidata skill --install`. That command is gone. If such a copy is still there (`.claude/skills/rapidata/SKILL.md`, `.cursor/rules/rapidata.mdc`, `.codex/skills/rapidata/SKILL.md` or a generated `AGENTS.md`), delete it; the next import by a coding agent says so too.
 
 ## Editing the skill
 

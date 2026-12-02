@@ -60,7 +60,7 @@ Latency matters most here, even at the cost of efficiency:
 
 - **Low thresholds.** Set a small `min_response_threshold` / `max_response_threshold` so an item can finish quickly.
 - **Short TTL.** Set it to the latency you can tolerate.
-- **Preheat.** Call `client.flow.preheat()` ~5 minutes before a latency-sensitive burst.
+- **Preheat.** Call `client.flow.preheat()` ~5 minutes before a latency-sensitive burst. Enabled per organization: check `python -m rapidata skill capabilities`.
 - **Aggressive distribution.** Rapidata can serve an item to many more annotators than needed upfront, trading overflow for speed, and can load tasks one at a time so they are never stale when shown. Neither is exposed in the SDK; ask Rapidata to enable them.
 
 ## Designing the comparison

@@ -15,14 +15,14 @@ Follow these for every job definition, audience example and leaderboard. The SDK
 2. **Ask one short question about one criterion, in under 80 characters.** One job definition per aspect. Definitions and edge cases never go into the instruction.
 3. **Keep each context to one sentence under 150 characters**, holding only what the question checks. Never pass the full generation prompt. A benchmark prompt shown to labelers is a context too.
 4. **Use plain words that translate cleanly** in the instruction, context and answer options.
-5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: contact Rapidata (info@rapidata.ai) first.
+5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: see `capabilities`.
 6. **Set `min_responses_per_matchup` to 5 or more on every leaderboard.** The SDK default of 3 is too low.
 
 **Next, print your task's guide, one guide per command** (`python -m rapidata skill <guide>`; several in one command get cut to a preview), e.g. `comparison` (A vs B), `classification`, `ranking`, `annotation`, `benchmarks`, `audiences`, `flows`. Full index below.
 
 ## Which guide to read
 
-Each guide describes the installed SDK version, like this one.
+Each guide describes the installed SDK version.
 
 | Task | Guide |
 |---|---|
@@ -39,6 +39,7 @@ Each guide describes the installed SDK version, like this one.
 | DPO / RLHF preference data, best-of-N with flows | `flows-for-preference-data` |
 | Run a labeling job on a schedule | `signals` |
 | Cost estimates, billing period, remaining credit | `billing` |
+| Features enabled per organization, and whether yours has them | `capabilities` |
 | Task settings (shuffling, video, translation, markdown, …), SDK configuration, context shortening, shared token files | `settings` |
 | Shared parameters, editing job definitions, stopping rules, result fields, progress | `reference` |
 | Failed uploads, `FailedUploadException`, jobs stuck in review or out of funds | `errors` |
