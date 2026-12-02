@@ -615,16 +615,16 @@ class RapidataJobDefinition:
         """Block until this revision's preview is built.
 
         Raises:
-            TimeoutError: If it is still ``Pending`` after ``timeout`` seconds.
+            TimeoutError: If it is still ``Authoring`` or ``Pending`` after ``timeout`` seconds.
             RuntimeError: If the revision failed.
         """
         with tracer.start_as_current_span("RapidataJobDefinition.wait_until_ready"):
             deadline = time.monotonic() + timeout
-            while (state := self.state) == "Pending":
+            while (state := self.state) in ("Authoring", "Pending"):
                 if time.monotonic() >= deadline:
                     raise TimeoutError(
                         f"Revision {self.revision} of job definition '{self.id}' "
-                        f"is still Pending after {timeout} seconds."
+                        f"is still {state} after {timeout} seconds."
                     )
                 time.sleep(2)
             if state == "Failed":

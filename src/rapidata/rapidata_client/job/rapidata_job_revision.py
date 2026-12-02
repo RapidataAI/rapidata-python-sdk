@@ -97,7 +97,7 @@ class RapidataJobRevision:
         for url in self.screenshots:
             response = requests.get(url, timeout=60)
             response.raise_for_status()
-            path = target / url.rsplit("/", 1)[-1]
+            path = target / Path(url.rsplit("/", 1)[-1]).name
             path.write_bytes(response.content)
             paths.append(path)
         return paths
@@ -116,13 +116,17 @@ class RapidataJobRevision:
                 )
             environment = self._openapi_service.environment
             # The generated client leaves out GET /pipeline/{id}: it is deprecated.
-            pipeline = json.loads(
-                self._openapi_service.api_client.call_api(
-                    "GET", f"https://api.{environment}/pipeline/{pipeline_id}"
-                )
-                .read()
-                .decode("utf-8")
+            response = self._openapi_service.api_client.call_api(
+                "GET", f"https://api.{environment}/pipeline/{pipeline_id}"
             )
+            body = response.read().decode("utf-8")
+            if not 200 <= response.status < 300:
+                from rapidata.rapidata_client.exceptions.rapidata_error import (
+                    RapidataError,
+                )
+
+                raise RapidataError(status_code=response.status, message=body)
+            pipeline = json.loads(body)
             campaign = (pipeline.get("artifacts") or {}).get("campaign-artifact") or {}
             if not campaign.get("campaignId"):
                 raise RuntimeError(
@@ -170,7 +174,10 @@ class RapidataJobRevision:
             return self
 
     def accept(self) -> RapidataJobRevision:
-        """Accept a revision in ``Review``; it becomes ``Completed`` and runs like any other revision."""
+        """Accept a revision in ``Review``; it becomes ``Completed`` and runs like any other revision.
+
+        A ``RapidataJobDefinition`` you already hold keeps its revision; ``reload()`` it to run this one.
+        """
         with tracer.start_as_current_span("RapidataJobRevision.accept"):
             self._openapi_service.order.job_api.job_definition_definition_id_revision_revision_number_accept_post(
                 definition_id=self.definition_id, revision_number=self.revision
