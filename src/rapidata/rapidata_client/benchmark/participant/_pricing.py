@@ -5,13 +5,14 @@ from typing import Literal, get_args
 
 from rapidata.api_client.models.cost_unit import CostUnit
 
-PriceUnit = Literal["image", "video_second", "million_tokens"]
+PriceUnit = Literal["image", "video_second", "million_tokens", "sample"]
 """The unit a participant's price is quoted in, always in USD."""
 
 _UNIT_TO_COST_UNIT: dict[PriceUnit, CostUnit] = {
     "image": CostUnit.USDPERIMAGE,
     "video_second": CostUnit.USDPERVIDEOSECOND,
     "million_tokens": CostUnit.USDPERMILLIONTOKENS,
+    "sample": CostUnit.USDPERSAMPLE,
 }
 
 _COST_UNIT_TO_UNIT: dict[CostUnit, PriceUnit] = {

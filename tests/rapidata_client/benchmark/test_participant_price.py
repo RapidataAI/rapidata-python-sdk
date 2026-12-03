@@ -14,6 +14,7 @@ import pytest
 
 from rapidata.api_client.models.cost_unit import CostUnit
 from rapidata.api_client.models.participant_status import ParticipantStatus
+from rapidata.rapidata_client.benchmark.participant._pricing import to_price_unit
 from rapidata.rapidata_client.benchmark.participant.participant import (
     BenchmarkParticipant,
 )
@@ -50,6 +51,7 @@ def _patch_payload(participant: BenchmarkParticipant):
         ("image", CostUnit.USDPERIMAGE),
         ("video_second", CostUnit.USDPERVIDEOSECOND),
         ("million_tokens", CostUnit.USDPERMILLIONTOKENS),
+        ("sample", CostUnit.USDPERSAMPLE),
     ],
 )
 def test_set_price_maps_unit_and_patches_cost(unit, cost_unit) -> None:
@@ -139,3 +141,8 @@ def test_participants_expose_price_from_backend() -> None:
 
     assert (priced.price, priced.price_unit) == (2.5, "million_tokens")
     assert (without.price, without.price_unit) == (None, None)
+
+
+@pytest.mark.parametrize("cost_unit", list(CostUnit))
+def test_every_backend_cost_unit_maps_to_a_price_unit(cost_unit) -> None:
+    assert to_price_unit(cost_unit) is not None
