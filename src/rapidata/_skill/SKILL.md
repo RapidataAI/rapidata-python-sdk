@@ -15,14 +15,14 @@ Follow these for every job definition, audience example and leaderboard. The SDK
 2. **Ask one short question about one criterion, in under 80 characters.** One job definition per aspect. Definitions and edge cases never go into the instruction.
 3. **Keep each context to one sentence under 150 characters**, holding only what the question checks. Never pass the full generation prompt. A benchmark prompt shown to labelers is a context too.
 4. **Use plain words that translate cleanly** in the instruction, context and answer options.
-5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: contact Rapidata (info@rapidata.ai) first.
+5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: see `capabilities`.
 6. **Set `min_responses_per_matchup` to 5 or more on every leaderboard.** The SDK default of 3 is too low.
 
 **Next, print your task's guide, one guide per command** (`python -m rapidata skill <guide>`; several in one command get cut to a preview), e.g. `comparison` (A vs B), `classification`, `ranking`, `annotation`, `benchmarks`, `audiences`, `flows`. Full index below.
 
 ## Which guide to read
 
-Each guide describes the installed SDK version, like this one.
+Each guide describes the installed SDK version.
 
 | Task | Guide |
 |---|---|
@@ -39,6 +39,7 @@ Each guide describes the installed SDK version, like this one.
 | DPO / RLHF preference data, best-of-N with flows | `flows-for-preference-data` |
 | Run a labeling job on a schedule | `signals` |
 | Cost estimates, billing period, remaining credit | `billing` |
+| Features enabled per organization, and whether yours has them | `capabilities` |
 | Task settings (shuffling, video, translation, markdown, …), SDK configuration, context shortening, shared token files | `settings` |
 | Shared parameters, editing job definitions, stopping rules, result fields, progress | `reference` |
 | Failed uploads, `FailedUploadException`, jobs stuck in review or out of funds | `errors` |
@@ -139,7 +140,7 @@ df = results.to_pandas()
 9. **Don't restrict evaluations to English speakers for comprehension** — the instruction, the `context` string and answer options are translated into each labeler's device language automatically, so the global pool understands an English task. Turn this off with `OriginalLanguageOnlySetting()`. Two exceptions:
    - **Text assets are NOT translated by default** — datapoints uploaded with `data_type="text"` (and text `context_assets`) are shown exactly as supplied unless you add `TranslateTextAssetsSetting()`, which translates them into each labeler's language. That setting **always treats the source text as English** — for non-English text, leave it off and target speakers of the text's language with `LanguageFilter`. Results keep referencing the original text. `OriginalLanguageOnlySetting` wins over it. A job with text assets needs `TranslateTextAssetsSetting()` or a `LanguageFilter` (same rules as below), else `assign_job` and `update_filters` raise.
    - **Text inside images and videos is never translated.** To measure it (e.g. rendered text in a generated image), run it as its own job or leaderboard that asks only about that dimension, on an audience filtered with `LanguageFilter` for the text's language — not `CountryFilter`, since a country's labelers don't all read its language. Keep the other dimensions on the unfiltered audience.
-   - **`OriginalLanguageOnlySetting` needs a `LanguageFilter`** on the audience or its `audience.filter([...])` (unlisted audiences are exempt): `assign_job` raises `ValueError` otherwise. Change them together: `update_filters` also raises when new filters drop language while an active job needs it. Override both checks only on the user's explicit request: `rapidata_config.skipLanguageFilterCheck = True`.
+   - **`OriginalLanguageOnlySetting` needs a `LanguageFilter`** on the audience or its `audience.filter([...])`: `assign_job` raises `ValueError` otherwise. Change them together: `update_filters` also raises when new filters drop language while an active job needs it. Override both checks only on the user's explicit request: `rapidata_config.skipLanguageFilterCheck = True`.
 10. **Don't retry a template run blindly** — a `RapidataError` from `client.job.template.run_*()` saying "… so a job may have started" means exactly that: call `client.job.find_jobs(name)` first, and only call the method again if no job named exactly `name` was created after the call began. `find_jobs` also returns older jobs and longer names that contain the text, so never take its first result blindly.
 11. **`assign_job` runs the object's revision, not the latest** — it sends `job_def.revision` and raises `RuntimeError` while the object has unsaved changes; `save()` first. Two objects loaded at the same revision never see each other's changes: each `save()` creates its own revision from what it loaded, and the last save becomes the latest. Use `save(require_latest=True)` to refuse instead: it raises `RevisionConflictError` (`e.latest_revision`) when someone saved since you loaded, creating nothing; then `discard_changes()`, `reload()`, reapply and save
 

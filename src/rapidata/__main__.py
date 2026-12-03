@@ -2,8 +2,8 @@
 
 ``python -m rapidata skill`` (or ``rapidata skill``) prints the agent skill
 bundled with this SDK version; ``rapidata/_skill/`` is its source, edited only
-in this repository. ``--install`` writes it into the current project so a coding
-agent loads it on every session instead of reading the installed source.
+in this repository. A guide with capability blocks is printed for the organization
+that is logged in, which is the only time the command touches the network.
 
 ``python -m rapidata status`` reports whether this machine can authenticate
 without starting a login; ``python -m rapidata login`` runs the browser login
@@ -19,11 +19,11 @@ from importlib import resources
 from pathlib import Path
 
 from rapidata import __version__
-from rapidata._agent_hint import (
-    AGENT_DOCS_URL,
-    SKILL_INSTALL_PATHS,
-    mark_skill_read,
-    stamp_skill,
+from rapidata._agent_hint import AGENT_DOCS_URL, mark_skill_read
+from rapidata._skill_capabilities import (
+    fetch_granted_capabilities,
+    has_capability_blocks,
+    render_capability_blocks,
 )
 
 # `python -m rapidata skill <guide>` -> file in rapidata/_skill/.
@@ -42,10 +42,11 @@ SKILL_GUIDES: dict[str, str] = {
     "flows-for-preference-data": "flows-for-preference-data.md",
     "signals": "signals.md",
     "billing": "billing.md",
+    "capabilities": "capabilities.md",
     "settings": "settings.md",
     "reference": "reference.md",
     "errors": "errors.md",
-    # Printed by SDK versions before the split; installed skill copies may still use it.
+    # Printed by SDK versions before the split; leftover installed copies may still use it.
     "examples": "reference.md",
 }
 
@@ -56,14 +57,6 @@ def bundled_skill(guide: str = "main") -> str:
         .joinpath(f"_skill/{SKILL_GUIDES[guide]}")
         .read_text(encoding="utf-8")
     )
-
-
-def install_skill(root: Path, agent: str, content: str) -> Path:
-    target = root / SKILL_INSTALL_PATHS[agent]
-    target.parent.mkdir(parents=True, exist_ok=True)
-    user_level = root.expanduser().resolve() == Path.home().resolve()
-    target.write_text(stamp_skill(content, agent, user_level), encoding="utf-8")
-    return target
 
 
 def _environment(arg: str | None) -> str:
@@ -93,6 +86,19 @@ def _auth_source(environment: str, organization: str | None = None) -> str | Non
     if credential:
         return f"saved credentials ({credential.get_display_string()})"
     return None
+
+
+def render_guide_for_organization(content: str) -> str:
+    if not has_capability_blocks(content):
+        return content
+    environment = _environment(None)
+    logged_in = _auth_source(environment) is not None
+    granted = (
+        fetch_granted_capabilities(environment, _credential_manager(environment))
+        if logged_in
+        else None
+    )
+    return render_capability_blocks(content, granted, logged_in)
 
 
 def status(environment: str, organization: str | None = None) -> int:
@@ -131,7 +137,7 @@ def _build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command")
     skill = sub.add_parser(
         "skill",
-        help="print the agent skill for this SDK, or install it into the project",
+        help="print the agent skill for this SDK",
     )
     skill.add_argument(
         "guide",
@@ -139,23 +145,6 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=list(SKILL_GUIDES),
         default="main",
         help="which guide to print (default: main, which links the others)",
-    )
-    skill.add_argument(
-        "--install",
-        action="store_true",
-        help="write the main guide into the current project instead of printing it",
-    )
-    skill.add_argument(
-        "--agent",
-        choices=sorted(SKILL_INSTALL_PATHS),
-        default="claude",
-        help="which agent's project-local skill path to write to (default: claude)",
-    )
-    skill.add_argument(
-        "--dir",
-        type=Path,
-        default=Path.cwd(),
-        help="project root to install into (default: current directory)",
     )
     for name, help_text in (
         (
@@ -187,15 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.print_help()
         return 0
 
-    if args.install:
-        if args.guide != "main":
-            parser.error("--install writes the main guide; drop the guide name")
-        mark_skill_read()
-        target = install_skill(args.dir, args.agent, bundled_skill())
-        print(f"Installed the Rapidata skill to {target}")
-        return 0
-
-    content = bundled_skill(args.guide)
+    content = render_guide_for_organization(bundled_skill(args.guide))
     mark_skill_read(
         "main" if args.guide == "main" else Path(SKILL_GUIDES[args.guide]).stem
     )

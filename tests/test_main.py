@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from rapidata import __main__ as cli
-from rapidata import __version__, _agent_hint
+from rapidata import _agent_hint, _skill_capabilities
 
 
 @pytest.fixture(autouse=True)
@@ -26,7 +26,9 @@ def test_skill_prints_each_companion_guide(
     guide: str, capsys: pytest.CaptureFixture[str]
 ):
     assert cli.main(["skill", guide]) == 0
-    assert capsys.readouterr().out.startswith("# ")
+    out = capsys.readouterr().out
+    assert out.startswith("# ")
+    assert "<!--" not in out
 
 
 def test_every_bundled_guide_is_printable():
@@ -61,7 +63,7 @@ def test_main_guide_states_the_task_design_rules_first():
         assert rule in head, rule
 
 
-def test_skill_does_not_touch_the_network(monkeypatch: pytest.MonkeyPatch):
+def test_main_guide_does_not_touch_the_network(monkeypatch: pytest.MonkeyPatch):
     import socket
 
     def no_network(*args, **kwargs):
@@ -85,31 +87,6 @@ def test_skill_survives_a_closed_pipe(tmp_path: Path):
     )
     assert result.stdout == "---\n"
     assert "BrokenPipeError" not in result.stderr
-
-
-def test_skill_install_writes_a_version_stamped_copy_to_the_claude_path(
-    tmp_path: Path,
-):
-    assert cli.main(["skill", "--install", "--dir", str(tmp_path)]) == 0
-    installed = (tmp_path / ".claude/skills/rapidata/SKILL.md").read_text()
-    assert installed.startswith("---\nname: rapidata\n")
-    assert _agent_hint.installed_version(installed) == __version__
-    assert installed.endswith(cli.bundled_skill().split("\n---\n", 1)[1])
-
-
-def test_skill_install_honours_agent(tmp_path: Path):
-    assert (
-        cli.main(["skill", "--install", "--agent", "generic", "--dir", str(tmp_path)])
-        == 0
-    )
-    assert _agent_hint.installed_version((tmp_path / "AGENTS.md").read_text()) == (
-        __version__
-    )
-
-
-def test_install_rejects_a_companion_guide(tmp_path: Path):
-    with pytest.raises(SystemExit):
-        cli.main(["skill", "reference", "--install", "--dir", str(tmp_path)])
 
 
 def test_no_command_prints_help(capsys: pytest.CaptureFixture[str]):
@@ -194,3 +171,99 @@ def test_every_guide_fits_inline_in_a_coding_agent(guide: str):
 
     text = resources.files("rapidata").joinpath(f"_skill/{guide}").read_text("utf-8")
     assert len(text.encode()) < 20_000
+
+
+def _print_capabilities(capsys: pytest.CaptureFixture[str]) -> str:
+    assert cli.main(["skill", "capabilities"]) == 0
+    return capsys.readouterr().out
+
+
+def test_capabilities_ask_for_a_login_when_not_logged_in(
+    no_auth_env, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    def no_lookup(*args, **kwargs):
+        raise AssertionError("no lookup without credentials")
+
+    monkeypatch.setattr(cli, "fetch_granted_capabilities", no_lookup)
+    out = _print_capabilities(capsys)
+    assert out.count(_skill_capabilities.NOT_LOGGED_IN) == out.count("\n## ")
+    assert "client.flow.preheat()  #" not in out
+
+
+def test_capabilities_show_the_how_to_only_for_granted_ones(
+    no_auth_env, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv("RAPIDATA_CLIENT_ID", "id")
+    monkeypatch.setenv("RAPIDATA_CLIENT_SECRET", "secret")
+    monkeypatch.setattr(
+        cli,
+        "fetch_granted_capabilities",
+        lambda *args: frozenset({"PreheatBoost", "NotInThisSdkYet"}),
+    )
+    out = _print_capabilities(capsys)
+    assert out.count(_skill_capabilities.ENABLED) == 1
+    assert out.count(_skill_capabilities.NOT_ENABLED) == out.count("\n## ") - 1
+    assert "client.flow.preheat()  #" in out
+    assert "checkForExplicitContent = False" not in out
+
+
+def test_capabilities_say_so_when_the_lookup_fails(
+    no_auth_env, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+):
+    monkeypatch.setenv("RAPIDATA_CLIENT_ID", "id")
+    monkeypatch.setenv("RAPIDATA_CLIENT_SECRET", "secret")
+    monkeypatch.setattr(cli, "fetch_granted_capabilities", lambda *args: None)
+    out = _print_capabilities(capsys)
+    assert out.count(_skill_capabilities.LOOKUP_FAILED) == out.count("\n## ")
+
+
+def test_capability_lookup_reads_the_organization_of_the_token(
+    no_auth_env, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    import base64
+    import json
+
+    import requests
+
+    claims = base64.urlsafe_b64encode(json.dumps({"org": "org_1"}).encode()).decode()
+    token_file = tmp_path / "token.json"
+    token_file.write_text(json.dumps({"access_token": f"h.{claims.rstrip('=')}.s"}))
+    monkeypatch.setenv("RAPIDATA_TOKEN_FILE", str(token_file))
+    calls: list[str] = []
+
+    class Response:
+        def raise_for_status(self) -> None:
+            return None
+
+        def json(self) -> dict:
+            return {"capabilities": ["PreheatBoost"]}
+
+    def fake_get(url: str, **kwargs):
+        calls.append(url)
+        return Response()
+
+    monkeypatch.setattr(requests, "get", fake_get)
+    granted = _skill_capabilities.fetch_granted_capabilities(
+        "rapidata.ai", cli._credential_manager("rapidata.ai")
+    )
+    assert granted == frozenset({"PreheatBoost"})
+    assert calls == ["https://api.rapidata.ai/organizations/org_1/capabilities"]
+
+
+def test_capability_lookup_survives_a_network_error(
+    no_auth_env, monkeypatch: pytest.MonkeyPatch
+):
+    import requests
+
+    def fail(*args, **kwargs):
+        raise requests.ConnectionError("offline")
+
+    monkeypatch.setenv("RAPIDATA_CLIENT_ID", "id")
+    monkeypatch.setenv("RAPIDATA_CLIENT_SECRET", "secret")
+    monkeypatch.setattr(requests, "post", fail)
+    assert (
+        _skill_capabilities.fetch_granted_capabilities(
+            "rapidata.ai", cli._credential_manager("rapidata.ai")
+        )
+        is None
+    )
