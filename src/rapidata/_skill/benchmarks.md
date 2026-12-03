@@ -320,7 +320,7 @@ benchmark.evaluate_model(
 # vendor's list price (USD per unit) so it is plotted on the benchmark's
 # "Score vs. cost" chart. Skip this if you don't know the price.
 midjourney = next(p for p in benchmark.participants if p.name == "Midjourney v6")
-midjourney.set_price(0.04, unit="image")   # "image" | "video_second" | "million_tokens"
+midjourney.set_price(0.04, unit="image")   # "image" | "video_second" | "million_tokens" | "sample"
 
 # Leaderboard-level results
 standings = leaderboard.get_standings()

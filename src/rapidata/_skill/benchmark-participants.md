@@ -48,11 +48,11 @@ participant.delete()              # Delete participant and its uploaded media (c
 
 # Update participant metadata — adding a model and pricing it are separate calls (see **Participant pricing** below)
 participant.rename("New Name")    # Rename the participant
-participant.set_price(0.04, unit="image")  # List price in USD per unit ("image" | "video_second" | "million_tokens");
+participant.set_price(0.04, unit="image")  # List price in USD per unit ("image" | "video_second" | "million_tokens" | "sample");
                                            #   both required. ValueError on a non-positive or non-finite price, or an unknown unit
 participant.clear_price()         # Remove the price
 participant.price                 # float | None — USD per price_unit
-participant.price_unit            # str | None — "image" | "video_second" | "million_tokens"
+participant.price_unit            # str | None — "image" | "video_second" | "million_tokens" | "sample"
 
 # List participants and their status (p.price / p.price_unit are None for unpriced models)
 for p in benchmark.participants:
@@ -95,11 +95,11 @@ The gate is **advisory**, not a rejection. When a participant is submitted (`par
 A benchmark participant can carry the model's list price so it appears on the benchmark's **"Score vs. cost"** chart. Pricing is participant metadata, like `rename`: add the model first (`add_model` / `evaluate_model` take no price arguments), then price the returned participant.
 
 ```python
-def set_price(self, price: float, unit: Literal["image", "video_second", "million_tokens"]) -> None: ...
+def set_price(self, price: float, unit: Literal["image", "video_second", "million_tokens", "sample"]) -> None: ...
 def clear_price(self) -> None: ...
 
 participant.price       # float | None — USD per price_unit
-participant.price_unit  # str | None   — "image" | "video_second" | "million_tokens"
+participant.price_unit  # str | None   — "image" | "video_second" | "million_tokens" | "sample"
 ```
 
 - `price` is in **USD per unit** and must be a finite number greater than 0; `unit` must be one of the three literals. Both are required — an invalid price or an unknown unit raises `ValueError`.

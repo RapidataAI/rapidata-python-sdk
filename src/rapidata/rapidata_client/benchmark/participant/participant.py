@@ -247,8 +247,8 @@ class BenchmarkParticipant:
 
         Args:
             price: The price in USD per ``unit``. Must be a finite number greater than 0.
-            unit: What the price is per — ``"image"``, ``"video_second"`` or
-                ``"million_tokens"``.
+            unit: What the price is per — ``"image"``, ``"video_second"``,
+                ``"million_tokens"`` or ``"sample"``.
 
         Raises:
             ValueError: If the price or unit is invalid.
