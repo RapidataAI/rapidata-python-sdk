@@ -2063,7 +2063,7 @@
 <td><code>checkForExplicitContent</code></td>
 <td><code>bool \| None</code></td>
 <td><code>None</code></td>
-<td>Opt in/out of the server-side explicit-content check on job assignment. <code>None</code> uses the account default; <code>True</code> forces it on; <code>False</code> requests skipping it (honored only if the account is permitted, otherwise the check still runs and a warning is logged).</td>
+<td>Opt in/out of the server-side explicit-content check on job assignment. <code>None</code> uses the account default; <code>True</code> forces it on; <code>False</code> requests skipping it (honored only if Rapidata enabled it for your organization, see <code>python -m rapidata skill capabilities</code>; otherwise the check still runs and a warning is logged).</td>
 </tr>
 </tbody>
 </table>

@@ -1811,6 +1811,7 @@
 <div class="language-python highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="n">client</span><span class="o">.</span><span class="n">flow</span><span class="o">.</span><span class="n">preheat</span><span class="p">()</span>
 </span></code></pre></div>
 <p>This warms up internal resources so that subsequent flow batches are processed faster. Call it around 5 minutes before submitting time-sensitive batches.</p>
+<p>Preheating is enabled per organization. Contact Rapidata (info@rapidata.ai) to enable it; <code>python -m rapidata skill capabilities</code> shows whether your organization has it.</p>
 <h3 id="retrieving-existing-flows">Retrieving Existing Flows<a class="headerlink" href="#retrieving-existing-flows" title="Permanent link">#</a></h3>
 <p>You can retrieve flows by ID or list your recent flows:</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-2-1"><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="c1"># Get a specific flow by ID</span>

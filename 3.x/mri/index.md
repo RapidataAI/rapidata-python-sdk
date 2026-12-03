@@ -171,13 +171,14 @@ only shows priced models, and only those quoted in the unit most models in the
 benchmark use — unpriced models stay on the leaderboard but are hidden from the
 chart.
 
-Prices are in USD per one of three units:
+Prices are in USD per one of four units:
 
 | `unit`             | Meaning                       |
 | ------------------ | ----------------------------- |
 | `"image"`          | USD per generated image       |
 | `"video_second"`   | USD per second of video       |
 | `"million_tokens"` | USD per million tokens        |
+| `"sample"`         | USD per generated sample      |
 
 ```python
 participant.set_price(0.04, "image")
