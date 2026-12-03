@@ -49,7 +49,7 @@ class RapidataResults(dict):
         task_type = self._task_type()
         if task_type is None:
             managed_print(
-                "Warning: Results are old and Order type is not specified. Dataframe might be wrong."
+                "Warning: Results are old and job type is not specified. Dataframe might be wrong."
             )
 
         if task_type == "Ranking" and self._is_grouped_ranking():

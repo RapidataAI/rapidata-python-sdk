@@ -242,7 +242,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a classification job definition.
 
-        With this order you can have a datapoint (image, text, video, audio) be classified into one of the answer options.
+        With this job you can have a datapoint (image, text, video, audio) be classified into one of the answer options.
         Each response will be exactly one of the answer options.
 
         Args:
@@ -343,7 +343,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a compare job definition.
 
-        With this order you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.
+        With this job you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.
 
         Args:
             name (str): The name of the job. (Will not be shown to the labeler)
@@ -442,7 +442,7 @@ class RapidataJobManager:
         """
         Create a ranking job definition.
 
-        With this order you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.
+        With this job you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.
         Each list will be ranked independently, based on comparison matchups.
 
         Args:
@@ -547,7 +547,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a free text job definition.
 
-        With this order you can have a datapoint (image, text, video, audio) be labeled with free text.
+        With this job you can have a datapoint (image, text, video, audio) be labeled with free text.
         The annotators will be shown a datapoint and will be asked to answer a question with free text.
 
         Args:
@@ -602,7 +602,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a select words job definition.
 
-        With this order you can have a datapoint (image, text, video, audio) be labeled with a list of words.
+        With this job you can have a datapoint (image, text, video, audio) be labeled with a list of words.
         The annotators will be shown a datapoint as well as a list of sentences split up by spaces.
         They will then select specific words based on the instruction.
 
@@ -657,7 +657,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a locate job definition.
 
-        With this order you can have people locate specific objects in a datapoint (image, text, video, audio).
+        With this job you can have people locate specific objects in a datapoint (image, text, video, audio).
         The annotators will be shown a datapoint and will be asked to select locations based on the instruction.
 
         Args:
@@ -714,7 +714,7 @@ class RapidataJobManager:
     ) -> RapidataJobDefinition:
         """Create a draw job definition.
 
-        With this order you can have people draw lines on a datapoint (image, text, video, audio).
+        With this job you can have people draw lines on a datapoint (image, text, video, audio).
         The annotators will be shown a datapoint and will be asked to draw lines based on the instruction.
 
         Args:
@@ -774,7 +774,7 @@ class RapidataJobManager:
         Warning:
             This job is currently not fully supported and may give unexpected results.
 
-        With this order you can have people mark specific timestamps in a datapoint (video, audio).
+        With this job you can have people mark specific timestamps in a datapoint (video, audio).
         The annotators will be shown a datapoint and will be asked to select a timestamp based on the instruction.
 
         Args:

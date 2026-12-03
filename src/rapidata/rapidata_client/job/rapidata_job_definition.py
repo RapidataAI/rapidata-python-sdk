@@ -111,7 +111,7 @@ class RapidataJobDefinition:
 
     def preview(self) -> RapidataJobDefinition:
         """Will open the browser where you can preview the job definition before giving it to an audience."""
-        logger.info("Opening order details page in browser...")
+        logger.info("Opening job details page in browser...")
         if not webbrowser.open(self._job_details_page):
             encoded_url = urllib.parse.quote(
                 self._job_details_page, safe="%/:=&?~#+!$,;'@()*[]"

@@ -269,7 +269,7 @@ class RapidataAudience(RapidataAudienceBase):
             context (str, optional): Additional text context to display with the example. Defaults to None.
             media_context (list[str], optional): Additional image URLs / paths to display with the example. Pass a single-element list for one image, or multiple to display several images. Defaults to None.
             explanation (str, optional): An explanation of why the truth is correct. Defaults to None.
-            settings (Sequence[RapidataSetting], optional): Settings applied as feature flags on this example. Use the same ``RapidataSetting`` subclasses available on jobs/orders (e.g. ``NoShuffleSetting``, ``MarkdownSetting``) so the qualification example matches how the actual task will be rendered. Defaults to None.
+            settings (Sequence[RapidataSetting], optional): Settings applied as feature flags on this example. Use the same ``RapidataSetting`` subclasses available on jobs (e.g. ``NoShuffleSetting``, ``MarkdownSetting``) so the qualification example matches how the actual task will be rendered. Defaults to None.
 
         Returns:
             RapidataAudience: The audience instance (self) for method chaining.
@@ -318,7 +318,7 @@ class RapidataAudience(RapidataAudienceBase):
             context (str, optional): Additional text context to display with the example. Defaults to None.
             media_context (list[str], optional): Additional image URLs / paths to display with the example. Pass a single-element list for one image, or multiple to display several images. Defaults to None.
             explanation (str, optional): An explanation of why the truth is correct. Defaults to None.
-            settings (Sequence[RapidataSetting], optional): Settings applied as feature flags on this example. Use the same ``RapidataSetting`` subclasses available on jobs/orders (e.g. ``AllowNeitherBothSetting``, ``ComparePanoramaSetting``) so the qualification example matches how the actual task will be rendered. Defaults to None.
+            settings (Sequence[RapidataSetting], optional): Settings applied as feature flags on this example. Use the same ``RapidataSetting`` subclasses available on jobs (e.g. ``AllowNeitherBothSetting``, ``ComparePanoramaSetting``) so the qualification example matches how the actual task will be rendered. Defaults to None.
 
         Returns:
             RapidataAudience: The audience instance (self) for method chaining.

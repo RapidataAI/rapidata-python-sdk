@@ -18,7 +18,7 @@ class LanguageFilter(RapidataFilter, BaseModel):
         ```python
         LanguageFilter(["en", "de"])
         ```
-        This will limit the order to be shown to only people who have their phone set to english or german
+        This will limit the job to be shown to only people who have their phone set to english or german
     """
 
     language_codes: list[str]
