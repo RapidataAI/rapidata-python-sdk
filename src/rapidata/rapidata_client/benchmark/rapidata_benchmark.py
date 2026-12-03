@@ -728,7 +728,7 @@ class RapidataBenchmark:
         show_prompt_asset: bool = False,
         inverse_ranking: bool = False,
         level_of_detail: LevelOfDetail | int | None = None,
-        min_responses_per_matchup: int | None = None,
+        min_responses_per_matchup: int = 5,
         audience_id: str | RapidataAudienceBase | None = None,
         settings: Sequence["RapidataSetting"] | None = None,
         included_tags: list[str] | None = None,
@@ -746,7 +746,7 @@ class RapidataBenchmark:
             show_prompt_asset: Whether to show the prompt asset to the users. (only works if the prompt asset is a URL) (default: False)
             inverse_ranking: Whether to inverse the ranking of the leaderboard. (if the question is inversed, e.g. "Which video is worse?")
             level_of_detail: Sets the leaderboard's response budget — the total number of comparison responses collected per model evaluation. A larger budget buys more matchups and therefore more precise standings, at the cost of a slower, more expensive evaluation. Either one of the named levels — 'debug' (20 responses), 'low' (2,000), 'medium' (4,000), 'high' (8,000), 'very high' (16,000) — or a positive integer for a custom budget. (default: None, server decides)
-            min_responses_per_matchup: The minimum number of responses required to be considered for the leaderboard. (default: 3)
+            min_responses_per_matchup: The minimum number of responses collected per matchup. Must be at least 3; below 5, one labeler who misreads the question can decide a matchup. (default: 5)
             audience_id: The audience that should answer the leaderboard. Pass either the audience id, a :class:`RapidataAudience` (dimension audience), or a :class:`RapidataFilteredAudience` (derived via :py:meth:`RapidataAudience.filter`). Defaults to the global audience when not specified.
             settings: The settings that should be applied to the leaderboard. Will determine the behavior of the tasks on the leaderboard. (default: [])
             included_tags: Restricts **which of the benchmark's prompts this leaderboard collects matchups for**: only prompts carrying at least one of these tag values are used. When empty or not specified (the default) every prompt is eligible. Note that a non-empty list drops untagged prompts. (default: None)
@@ -787,8 +787,9 @@ class RapidataBenchmark:
                 else None
             )
 
-            if min_responses_per_matchup is not None and (
-                not isinstance(min_responses_per_matchup, int)
+            if (
+                isinstance(min_responses_per_matchup, bool)
+                or not isinstance(min_responses_per_matchup, int)
                 or min_responses_per_matchup < 3
             ):
                 raise ValueError(

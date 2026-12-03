@@ -56,7 +56,7 @@ def test_main_guide_states_the_task_design_rules_first():
         "under 80 characters",
         "under 150 characters",
         "15 at most",
-        "`min_responses_per_matchup` to 5 or more",
+        "`min_responses_per_matchup` at 5 or more",
         "one guide per command",
         "Full index below",
     ):
