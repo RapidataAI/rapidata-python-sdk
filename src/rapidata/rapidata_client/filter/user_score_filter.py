@@ -19,7 +19,7 @@ class UserScoreFilter(RapidataFilter, BaseModel):
         ```python
         UserScoreFilter(0.5, 0.9)
         ```
-        This will only show the order to users that have a UserScore of >=0.5 and <=0.9
+        This will only show the job to users that have a UserScore of >=0.5 and <=0.9
     """
 
     lower_bound: float

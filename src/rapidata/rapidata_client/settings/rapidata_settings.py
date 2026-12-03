@@ -47,7 +47,7 @@ class RapidataSettings:
     """
     Container class for all setting factory functions
 
-    Settings can be added to an order to determine the behaviour of the task.
+    Settings can be added to a job to determine the behaviour of the task.
 
     Attributes:
         NoShuffle (NoShuffleSetting): Only for classification and compare tasks. The order of the categories / images will not be shuffled and is presented in the same order as specified.
@@ -78,7 +78,7 @@ class RapidataSettings:
         settings=[NoShuffleSetting()]
         ```
 
-        This can be used in an order to disable shuffling of categories.
+        This can be used in a job to disable shuffling of categories.
     """
 
     NoShuffle = NoShuffleSetting

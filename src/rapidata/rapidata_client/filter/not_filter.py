@@ -18,7 +18,7 @@ class NotFilter(RapidataFilter, BaseModel):
         NotFilter(LanguageFilter(["en"]))
         ```
 
-        This will limit the order to be shown to only people who have their phone set to a language other than English.
+        This will limit the job to be shown to only people who have their phone set to a language other than English.
     """
 
     model_config = ConfigDict(arbitrary_types_allowed=True)

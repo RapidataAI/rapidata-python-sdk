@@ -11,7 +11,7 @@ from rapidata.api_client.models.i_order_workflow_input_evaluation_workflow_input
 
 class EvaluationWorkflow(Workflow):
     """
-    A workflow to run evaluation orders.
+    A workflow to run evaluation jobs.
 
     This is used internally only and should not be necessary to be used by clients.
 

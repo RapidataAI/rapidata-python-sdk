@@ -23,7 +23,7 @@ class RapidataSetting(BaseModel):
     Every setting is translated into a feature flag when sent to the API.
     The ``target`` attribute determines whether the resulting feature flag is
     attached to the rapid level (``rapidFeatureFlags``) or the campaign level
-    (``campaignFeatureFlags``) during order and job creation. Subclasses that
+    (``campaignFeatureFlags``) during job creation. Subclasses that
     represent rapid-level behaviour (the default) should leave ``target`` at
     ``"rapids"``. Only :class:`CustomSetting` exposes ``target`` as an
     argument so users can opt into campaign-level flags.

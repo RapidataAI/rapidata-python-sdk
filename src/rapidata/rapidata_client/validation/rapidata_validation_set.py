@@ -15,9 +15,9 @@ from rapidata.rapidata_client.validation.rapids._validation_rapid_uploader impor
 class RapidataValidationSet:
     """A class for interacting with a Rapidata validation set.
 
-    Represents a set of all the validation tasks that can be added to an order.
+    Represents a set of all the validation tasks that can be added to a job.
 
-    When added to an order, the tasks will be selected randomly from the set.
+    When added to a job, the tasks will be selected randomly from the set.
 
     Attributes:
         id (str): The ID of the validation set.
@@ -108,9 +108,6 @@ class RapidataValidationSet:
     def view(self) -> None:
         """
         Opens the validation set details page in the browser.
-
-        Raises:
-            Exception: If the order is not in processing state.
         """
         logger.info("Opening validation set details page in browser...")
         could_open_browser = webbrowser.open(self.validation_set_details_page)

@@ -6,7 +6,7 @@ from rapidata.rapidata_client.selection._base_selection import RapidataSelection
 class DemographicSelection(RapidataSelection):
     """Demographic selection class.
 
-    This is used to ask demographic questions in an order.
+    This is used to ask demographic questions in a job.
 
     The keys will select the rapids based on the confidence we already saved for each user.
 

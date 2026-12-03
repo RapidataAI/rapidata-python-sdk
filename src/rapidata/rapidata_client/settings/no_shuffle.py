@@ -15,7 +15,7 @@ class NoShuffleSetting(RapidataSetting):
     """
     Only for classification and compare tasks. The order of the categories / images will not be shuffled and is presented in the same order as specified.
 
-    If this is not added to the order, the shuffling will be active.
+    If this is not added to the job, the shuffling will be active.
 
     Supported task types: Classification, Compare.
     """

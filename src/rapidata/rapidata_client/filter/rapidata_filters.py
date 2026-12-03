@@ -10,7 +10,7 @@ from rapidata.rapidata_client.filter.and_filter import AndFilter
 class RapidataFilters:
     """RapidataFilters Classes
 
-    These filters can be added to the order to specifically target a certain group of users.
+    These filters can be added to the job to specifically target a certain group of users.
 
     Note that adding multiple filters to the same order will result in a logical AND operation between the filters.
 
@@ -32,7 +32,7 @@ class RapidataFilters:
         filters=[CountryFilter(["US", "DE"]), LanguageFilter(["en"])]
         ```
 
-        This ensures the order is only shown to users in the US and Germany whose phones are set to English.
+        This ensures the job is only shown to users in the US and Germany whose phones are set to English.
 
     Info:
         The OR, AND and NOT filter support the |, & and ~ operators respectively.

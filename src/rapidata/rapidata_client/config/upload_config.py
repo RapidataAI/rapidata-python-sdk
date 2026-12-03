@@ -106,7 +106,7 @@ class UploadConfig(BaseModel):
         compression (CompressionConfig | None): Per-upload override for the asset service's
             image-compression behaviour. Defaults to None (use server-side defaults).
         contextShortening (bool): When True, every datapoint context is shortened for the
-            order/job instruction before upload, keeping only the part relevant to the
+            job instruction before upload, keeping only the part relevant to the
             question. Defaults to False. Independent of this setting, a context longer than
             the backend's maximum length is always shortened so the backend accepts it, with
             a warning; that cannot be turned off.
