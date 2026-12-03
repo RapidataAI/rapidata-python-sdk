@@ -64,8 +64,6 @@ The full guide ships inside the SDK, so upgrading the SDK upgrades the guide:
 pip install -U rapidata   # or: uv lock --upgrade-package rapidata
 ```
 
-Earlier SDK versions could copy the guide into the project with `python -m rapidata skill --install`. That command is gone. If such a copy is still there (`.claude/skills/rapidata/SKILL.md`, `.cursor/rules/rapidata.mdc`, `.codex/skills/rapidata/SKILL.md` or a generated `AGENTS.md`), delete it; the next import by a coding agent says so too.
-
 ## Editing the skill
 
 The guide lives in the SDK repository at [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
