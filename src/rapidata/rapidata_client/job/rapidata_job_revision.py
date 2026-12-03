@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -106,36 +105,24 @@ class RapidataJobRevision:
         """A link that shows this revision's rapids as a labeler sees them.
 
         Raises:
-            RuntimeError: If the preview is not built yet (the revision is ``Authoring`` or ``Pending``).
+            RuntimeError: If the revision has no preview: it is still ``Authoring`` or
+                ``Pending``, it failed, or it never had a preview campaign.
         """
-        with tracer.start_as_current_span("RapidataJobRevision.preview_url"):
-            pipeline_id = self._snapshot.pipeline_id or self._refresh().pipeline_id
-            if pipeline_id is None:
-                raise RuntimeError(
-                    f"Revision {self.revision} has no preview yet; call wait() first."
-                )
-            environment = self._openapi_service.environment
-            # The generated client leaves out GET /pipeline/{id}: it is deprecated.
-            response = self._openapi_service.api_client.call_api(
-                "GET", f"https://api.{environment}/pipeline/{pipeline_id}"
+        snapshot = self._snapshot
+        if snapshot.campaign_id is None:
+            snapshot = self._refresh()
+        if snapshot.campaign_id is None:
+            state = snapshot.state.value
+            reason = (
+                "its preview is not built yet; call wait() first"
+                if state in ("Authoring", "Pending")
+                else f"it is {state} and has no preview campaign"
             )
-            body = response.read().decode("utf-8")
-            if not 200 <= response.status < 300:
-                from rapidata.rapidata_client.exceptions.rapidata_error import (
-                    RapidataError,
-                )
-
-                raise RapidataError(status_code=response.status, message=body)
-            pipeline = json.loads(body)
-            campaign = (pipeline.get("artifacts") or {}).get("campaign-artifact") or {}
-            if not campaign.get("campaignId"):
-                raise RuntimeError(
-                    f"Revision {self.revision} has no preview yet; call wait() first."
-                )
-            return (
-                f"https://rapids.{environment}/preview/campaign?id={campaign['campaignId']}"
-                f"&isBulkLabelingPreview=true&language={language}"
-            )
+            raise RuntimeError(f"Revision {self.revision} has no preview: {reason}.")
+        return (
+            f"https://rapids.{self._openapi_service.environment}/preview/campaign"
+            f"?id={snapshot.campaign_id}&isBulkLabelingPreview=true&language={language}"
+        )
 
     def wait(
         self, timeout: float = 1800, poll_interval: float = 10

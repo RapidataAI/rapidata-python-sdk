@@ -17,8 +17,8 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List
-from rapidata.api_client.models.job_navigation_item import JobNavigationItem
-from rapidata.api_client.models.job_rapid_result import JobRapidResult
+from rapidata.api_client.models.get_job_result_navigation_endpoint_item import GetJobResultNavigationEndpointItem
+from rapidata.api_client.models.get_job_result_navigation_endpoint_rapid import GetJobResultNavigationEndpointRapid
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -28,9 +28,9 @@ class GetJobResultNavigationEndpointOutput(LazyValidatedModel):
     """
     GetJobResultNavigationEndpointOutput
     """ # noqa: E501
-    current: JobRapidResult = Field(description="The anchor rapid, as a full result.")
-    previous: List[JobNavigationItem]
-    next: List[JobNavigationItem]
+    current: GetJobResultNavigationEndpointRapid = Field(description="The anchor rapid, as a full result.")
+    previous: List[GetJobResultNavigationEndpointItem]
+    next: List[GetJobResultNavigationEndpointItem]
     index: StrictInt = Field(description="The 1-based position of the anchor within the filtered slice.")
     total: StrictInt = Field(description="The total number of rapids in the filtered slice.")
     __properties: ClassVar[List[str]] = ["current", "previous", "next", "index", "total"]
@@ -99,9 +99,9 @@ class GetJobResultNavigationEndpointOutput(LazyValidatedModel):
             return cls.model_validate(obj)
 
         _data = {
-            "current": JobRapidResult.from_dict(obj["current"]) if obj.get("current") is not None else None,
-            "previous": [JobNavigationItem.from_dict(_item) for _item in obj["previous"]] if obj.get("previous") is not None else None,
-            "next": [JobNavigationItem.from_dict(_item) for _item in obj["next"]] if obj.get("next") is not None else None,
+            "current": GetJobResultNavigationEndpointRapid.from_dict(obj["current"]) if obj.get("current") is not None else None,
+            "previous": [GetJobResultNavigationEndpointItem.from_dict(_item) for _item in obj["previous"]] if obj.get("previous") is not None else None,
+            "next": [GetJobResultNavigationEndpointItem.from_dict(_item) for _item in obj["next"]] if obj.get("next") is not None else None,
             "index": obj.get("index"),
             "total": obj.get("total")
         }

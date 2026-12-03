@@ -30,6 +30,7 @@ def _authored(number: int, state: str, **authoring):
         workflow=None,
         referee=None,
         pipelineId=None,
+        campaignId=authoring.pop("campaignId", None),
         failureMessage=authoring.pop("failureMessage", None),
         authoring={
             "instruction": "Bigger buttons",
@@ -111,20 +112,27 @@ def test_wait_polls_until_review_or_failed(states, raises):
             summary="Buttons are larger" if s == "Review" else None,
             failureCategory="VerifyFailed" if s == "Failed" else None,
             failureMessage="did not render" if s == "Failed" else None,
+            campaignId="cmp-1" if s == "Review" else None,
         )
         for s in states
     ]
     service = MagicMock()
     service.environment = "rabbitdata.ch"
-    service.order.job_api.job_definition_definition_id_revision_revision_number_get.side_effect = (
-        snapshots
-    )
+    service.order.job_api.job_definition_definition_id_revision_revision_number_get.side_effect = snapshots + [
+        snapshots[-1]
+    ]
     revision = RapidataJobRevision("jd-1", 5, service)
 
     if raises:
         with pytest.raises(raises, match="VerifyFailed.*did not render"):
             revision.wait(poll_interval=0)
+        with pytest.raises(RuntimeError, match="Failed and has no preview campaign"):
+            revision.preview_url()
         return
     revision.wait(poll_interval=0)
     assert revision.summary == "Buttons are larger"
     assert revision.screenshots == ["https://assets.rabbitdata.ch/a.png"]
+    assert revision.preview_url() == (
+        "https://rapids.rabbitdata.ch/preview/campaign"
+        "?id=cmp-1&isBulkLabelingPreview=true&language=en"
+    )
