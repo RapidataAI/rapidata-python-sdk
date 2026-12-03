@@ -187,7 +187,7 @@ def test_capabilities_ask_for_a_login_when_not_logged_in(
     monkeypatch.setattr(cli, "fetch_granted_capabilities", no_lookup)
     out = _print_capabilities(capsys)
     assert out.count(_skill_capabilities.NOT_LOGGED_IN) == out.count("\n## ")
-    assert "create_unlisted_audience" not in out
+    assert "client.flow.preheat()  #" not in out
 
 
 def test_capabilities_show_the_how_to_only_for_granted_ones(
@@ -198,13 +198,13 @@ def test_capabilities_show_the_how_to_only_for_granted_ones(
     monkeypatch.setattr(
         cli,
         "fetch_granted_capabilities",
-        lambda *args: frozenset({"BringYourOwnAudience", "NotInThisSdkYet"}),
+        lambda *args: frozenset({"PreheatBoost", "NotInThisSdkYet"}),
     )
     out = _print_capabilities(capsys)
     assert out.count(_skill_capabilities.ENABLED) == 1
     assert out.count(_skill_capabilities.NOT_ENABLED) == out.count("\n## ") - 1
-    assert "create_unlisted_audience" in out
-    assert "client.flow.preheat()  #" not in out
+    assert "client.flow.preheat()  #" in out
+    assert "checkForExplicitContent = False" not in out
 
 
 def test_capabilities_say_so_when_the_lookup_fails(

@@ -50,7 +50,7 @@ For Rapidata work, run `python -m rapidata skill` first.
 
 ## Capabilities
 
-Rapidata enables some features per organization: fewer than 10 responses per datapoint, long video and audio, skipping the explicit-content check, preheating flows and unlisted audiences. `python -m rapidata skill capabilities` reads your organization's capabilities and tells the agent, for each one:
+Rapidata enables some features per organization: fewer than 10 responses per datapoint, long video and audio, skipping the explicit-content check and preheating flows. `python -m rapidata skill capabilities` reads your organization's capabilities and tells the agent, for each one:
 
 - **Not logged in:** what it does, and to log in to see whether you have it.
 - **Not enabled:** what it does, and to contact Rapidata (info@rapidata.ai) to enable it.

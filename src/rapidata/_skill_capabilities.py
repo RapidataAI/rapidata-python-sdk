@@ -2,7 +2,7 @@
 
 A guide marks a feature that Rapidata enables per organization like this::
 
-    <!-- capability: BringYourOwnAudience -->
+    <!-- capability: PreheatBoost -->
     ## Heading
     What the capability does.
     <!-- when enabled -->

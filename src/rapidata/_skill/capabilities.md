@@ -48,20 +48,3 @@ client.flow.preheat()  # ~5 minutes before a latency-sensitive batch of flow ite
 It applies to ranking and classify flows alike (`python -m rapidata skill flows`).
 
 <!-- end capability -->
-<!-- capability: BringYourOwnAudience -->
-## Unlisted audiences (your own annotators)
-
-An unlisted audience is labeled only by the people the user shares its link with, never by Rapidata's labelers. They open the link in a browser, pick a running job and annotate without an account.
-
-<!-- when enabled -->
-```python
-audience = client.audience.create_unlisted_audience("In-house reviewers")
-job = audience.assign_job(job_def)   # runs like on any audience, same pricing
-
-print(audience.link)                 # lists every running job of the audience
-print(audience.get_job_link(job))    # drops annotators straight into this job
-```
-
-Ids start with `ula_`; `client.audience.get_audience_by_id("ula_...")` loads one. There are no filters, qualification examples or recruiting, and `OriginalLanguageOnlySetting` needs no `LanguageFilter` here. Nothing is labeled until the user shares a link, so print it for them.
-
-<!-- end capability -->
