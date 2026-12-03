@@ -67,11 +67,12 @@ def map_open_inputs(inputs: dict[str, OpenInput]) -> dict[str, IOpenInputBinding
 
     def map_open_input(value: OpenInput) -> IOpenInputBinding:
         if isinstance(value, OpenTextInput):
-            return IOpenInputBinding(
-                IOpenInputBindingTextBinding(
-                    _t="Text", literal=value.literal, segment=value.segment
-                )
-            )
+            # A binding names its literal or its segment; the other key stays off the wire.
+            if value.literal is not None:
+                text = IOpenInputBindingTextBinding(_t="Text", literal=value.literal)
+            else:
+                text = IOpenInputBindingTextBinding(_t="Text", segment=value.segment)
+            return IOpenInputBinding(text)
         if isinstance(value, OpenOptionsInput):
             return IOpenInputBinding(
                 IOpenInputBindingOptionsBinding(

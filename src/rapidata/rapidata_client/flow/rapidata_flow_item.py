@@ -106,13 +106,13 @@ class RapidataFlowItem:
         """Get every response of this flow item, one row per rapid, with each answer as submitted.
 
         Waits until the flow item has reached a terminal state. Works for classify, Open and
-        ranking flow items; an Open answer is the JSON the bundle submitted, parsed.
+        ranking flow items. Each answer is the stored result JSON: for an Open rapid, what the
+        bundle submitted.
 
         Returns:
             list[OpenResultRow]: One row per rapid with its inputs and responses.
         """
         with tracer.start_as_current_span("RapidataFlowItem.get_raw_results"):
-            import json
             from rapidata.api_client.models.flow_item_state import FlowItemState
 
             logger.debug("Getting raw results for flow item '%s'", self.id)
@@ -130,21 +130,25 @@ class RapidataFlowItem:
             rows: list[OpenResultRow] = []
             page = 1
             while True:
-                result = self._openapi_service.flow.flow_api.flow_item_flow_item_id_raw_results_get(
+                result = self._openapi_service.flow.flow_item_api.flow_item_flow_item_id_raw_results_get(
                     flow_item_id=self.id,
                     page=page,
                     page_size=_RAW_RESULTS_PAGE_SIZE,
                 )
                 rows.extend(
                     OpenResultRow(
-                        identifier=row.identifier,
+                        identifier=(
+                            row.identifier
+                            if isinstance(row.identifier, list)
+                            else str(row.identifier)
+                        ),
                         private_metadata=row.private_metadata,
                         inputs=row.inputs,
                         responses=[
                             OpenResponse(
                                 user_id=response.user_id,
                                 user_score=response.user_score,
-                                answer=json.loads(response.answer),
+                                answer=response.answer,
                             )
                             for response in row.responses
                         ],
@@ -171,21 +175,36 @@ class RapidataFlowItem:
         )
 
     def _get_classify_results(self) -> ClassifyFlowItemResult:
-        from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
-
-        results = self._openapi_service.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get(
-            flow_item_id=self.id,
+        from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import (
+            IFlowRapidBlueprintClassifyBlueprint,
         )
+        from rapidata.api_client.models.i_flow_rapid_blueprint_open_blueprint import (
+            IFlowRapidBlueprintOpenBlueprint,
+        )
+        from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
 
         # The backend's distribution omits categories nobody chose; fill them
         # in client-side until it returns the full blueprint itself.
         flow_response = self._openapi_service.flow.flow_api.flow_flow_id_get(
             flow_id=self.flow_id,
         )
-        category_values = (
-            [category.value for category in flow_response.blueprint.categories]
+        blueprint = (
+            flow_response.blueprint.actual_instance
             if isinstance(flow_response, IFlowSimpleFlow)
+            else None
+        )
+        if isinstance(blueprint, IFlowRapidBlueprintOpenBlueprint):
+            raise ValueError(
+                "Open flow items have no aggregated results; use get_raw_results()."
+            )
+        category_values = (
+            [category.value for category in blueprint.categories]
+            if isinstance(blueprint, IFlowRapidBlueprintClassifyBlueprint)
             else []
+        )
+
+        results = self._openapi_service.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get(
+            flow_item_id=self.id,
         )
 
         datapoints = {}

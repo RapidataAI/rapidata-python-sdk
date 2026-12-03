@@ -11,7 +11,7 @@ from rapidata import RapidataFlow, RapidataRankingFlow, RapidataClassifyFlow, Ra
 - `RapidataFlow` — shared base class; holds only the shared listing/deletion behavior (`get_flow_items`, `delete`). It does **not** expose `create_new_flow_batch` or `update_config`.
 - `RapidataRankingFlow` — concrete ranking flow; adds `create_new_flow_batch` (batch-level shared context) and `update_config` (instruction, thresholds, starting Elo, drain duration, serve timeout).
 - `RapidataClassifyFlow` — concrete classify flow; adds `create_new_flow_batch` (per-datapoint context) and `update_config` (drain duration only).
-- `RapidataOpenFlow` — shows each datapoint in your own Open bundle; same `create_new_flow_batch` and `update_config` as classify.
+- `RapidataOpenFlow` — shows each datapoint in your own Open bundle (`python -m rapidata skill open-flows`).
 
 Each flow and `RapidataFlowItem` carries a `flow_type` (`"ranking"` or `"simple"` — classify and Open flows are `"simple"`, since they run on the backend's simple-flow routes), which determines the result shape and which methods are available. `get_flow_by_id` and `find_flows` populate the type from the API and return the matching subclass. Because `create_ranking_flow` → `RapidataRankingFlow`, `create_classify_flow` → `RapidataClassifyFlow`, and `get_flow_by_id` returns `RapidataRankingFlow | RapidataClassifyFlow | RapidataOpenFlow` (`find_flows` cannot tell Open from classify and returns `RapidataClassifyFlow` for both), narrow a retrieved flow (e.g. `isinstance(flow, RapidataClassifyFlow)`) before passing kind-specific batch arguments.
 
@@ -186,43 +186,7 @@ from rapidata import FlowItemResult, ClassifyFlowItemResult, ClassifyDatapointRe
 
 ## Open flows
 
-An Open flow shows each datapoint in a custom HTML bundle (an Open rapid); the organization needs the Open rapids capability. `inputs` binds every input the bundle's manifest declares, by name: a literal shown on every rapid, or a datapoint segment (`"asset"`, `"context"`, `"context_asset"`). Literal text is translated for annotators; text hardcoded in the bundle is not.
-
-```python
-from rapidata import OpenTextInput, OpenOptionsInput, OpenAssetInput, OpenPick
-
-flow = client.flow.create_open_flow(
-    name="Politeness",
-    bundle="dist/index.html",                         # uploaded for you
-    inputs={
-        "question": OpenTextInput(literal="Is this text polite?"),
-        "item": OpenAssetInput(segment="asset"),
-        "note": OpenTextInput(segment="context"),
-        "choices": OpenOptionsInput(literal=[("Yes", "yes"), ("No", "no")]),
-    },
-    max_responses_per_datapoint=5,
-    min_responses_per_datapoint=3,
-)
-item = flow.create_new_flow_batch(datapoints=["Thanks a lot!"], contexts=["chat"], data_type="text")
-
-for row in item.get_raw_results():                    # blocks until terminal state; pages through every rapid
-    print(row.identifier, row.private_metadata, row.inputs)
-    for response in row.responses:
-        print(response.user_id, response.user_score, response.answer)   # answer: the bundle's JSON, parsed
-```
-
-A ranking flow can show its pairs in an Open bundle too: pass `open_bundle`, `open_inputs` and `pick` to `create_ranking_flow`. `pick=OpenPick(path, a, b)` reads the answer value at JSON `path`; `a` votes for the first asset, `b` for the second. `open_bundle` and `pick` go together (else `ValueError`).
-
-`get_raw_results()` works on every flow item (ranking, classify, Open) and returns `list[OpenResultRow]`, one per rapid:
-
-| Field | Type | Meaning |
-|-------|------|---------|
-| `identifier` | str | Identifies the rapid's datapoint |
-| `private_metadata` | `dict[str, str] \| None` | The datapoint's private metadata |
-| `inputs` | dict | Inputs the rapid showed, by name |
-| `responses` | `list[OpenResponse]` | `user_id`, `user_score` (0–1), `answer` (parsed JSON) |
-
-Use `get_raw_results()`, not `get_results()`, for Open flow items: `get_results()` aggregates classify categories.
+Open flows (your own HTML bundle per rapid, raw answers via `get_raw_results()`): `python -m rapidata skill open-flows`.
 
 ## Validation sets (`client.validation`)
 

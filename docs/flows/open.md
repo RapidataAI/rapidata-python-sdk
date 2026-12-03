@@ -48,20 +48,24 @@ for row in item.get_raw_results():
         print(row.identifier, response.user_score, response.answer)
 ```
 
-`answer` is the JSON your bundle submitted, parsed. `get_raw_results()` also works on classify and ranking flow items.
+`answer` is the JSON your bundle submitted. `get_raw_results()` also works on classify and ranking flow items; `get_results()` on an Open flow item raises a `ValueError`.
 
 ## Open Bundles in Ranking Flows
 
 A ranking flow can show its pairs in an Open bundle. `OpenPick` turns each answer into a vote: the value at the JSON `path` equal to `a` votes for the first asset, `b` for the second.
 
 ```python
-from rapidata import OpenPick, OpenTextInput
+from rapidata import OpenAssetInput, OpenPick, OpenTextInput
 
 flow = client.flow.create_ranking_flow(
     name="Pairs",
-    instruction="Which image is better?",
     open_bundle="dist/pair.html",
-    open_inputs={"question": OpenTextInput(literal="Which image is better?")},
+    open_inputs={
+        "pair": OpenAssetInput(segment="pair"),
+        "question": OpenTextInput(literal="Which image is better?"),
+    },
     pick=OpenPick(path="/choice", a="left", b="right"),
 )
 ```
+
+A ranking bundle can bind the segments `"pair"`, `"a"`, `"b"`, `"context"` and `"context_asset"`. With an `open_bundle`, `instruction` is optional.

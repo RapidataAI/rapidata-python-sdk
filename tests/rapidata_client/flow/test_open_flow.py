@@ -69,7 +69,7 @@ def test_create_open_flow_uploads_the_bundle_and_sends_its_inputs():
     sent = svc.flow.simple_flow_api.flow_simple_post.call_args.kwargs[
         "create_simple_flow_endpoint_input"
     ]
-    blueprint = sent.blueprint.to_dict()
+    blueprint = sent.blueprint.actual_instance.to_dict()
     assert blueprint["_t"] == "OpenBlueprint"
     assert blueprint["bundleFileName"] == "bundle-1.html"
     assert blueprint["inputs"] == EXPECTED_BINDINGS
@@ -83,7 +83,6 @@ def test_create_ranking_flow_sends_the_open_bundle_and_pick():
         uploader.return_value.upload_asset.return_value = "bundle-2.html"
         RapidataFlowManager(svc).create_ranking_flow(
             name="Pairs",
-            instruction="Which is better?",
             open_bundle="pair.html",
             open_inputs={"question": OpenTextInput(literal="Which is better?")},
             pick=OpenPick(path="/choice", a="left", b="right"),
@@ -91,14 +90,17 @@ def test_create_ranking_flow_sends_the_open_bundle_and_pick():
 
     sent = svc.flow.ranking_flow_api.flow_ranking_post.call_args.kwargs[
         "create_flow_endpoint_input"
-    ].to_dict()
-    assert sent["bundleFileName"] == "bundle-2.html"
-    assert _bindings(
-        svc.flow.ranking_flow_api.flow_ranking_post.call_args.kwargs[
-            "create_flow_endpoint_input"
-        ].inputs
-    ) == {"question": {"_t": "Text", "literal": "Which is better?"}}
-    assert sent["pick"] == {"path": "/choice", "a": "left", "b": "right"}
+    ]
+    assert sent.criteria is None
+    assert sent.open_rapid.bundle_file_name == "bundle-2.html"
+    assert _bindings(sent.open_rapid.inputs) == {
+        "question": {"_t": "Text", "literal": "Which is better?"}
+    }
+    assert sent.open_rapid.outcome.to_dict() == {
+        "path": "/choice",
+        "a": "left",
+        "b": "right",
+    }
 
 
 @pytest.mark.parametrize(
@@ -112,6 +114,12 @@ def test_create_ranking_flow_sends_the_open_bundle_and_pick():
                 name="n", instruction="i", open_bundle="b.html"
             ),
             "together",
+        ),
+        (
+            lambda: RapidataFlowManager(_openapi_service()).create_ranking_flow(
+                name="n"
+            ),
+            "instruction or an open_bundle",
         ),
         (
             lambda: RapidataFlowManager(_openapi_service()).create_ranking_flow(
@@ -142,10 +150,10 @@ def test_get_flow_by_id_tells_open_from_classify(blueprint_type, expected):
     assert type(RapidataFlowManager(svc).get_flow_by_id("flw-1")) is expected
 
 
-def test_get_raw_results_pages_through_every_row_and_parses_answers():
+def test_get_raw_results_pages_through_every_row():
     svc = _openapi_service()
 
-    def raw_row(identifier: str, answer: str) -> MagicMock:
+    def raw_row(identifier, answer) -> MagicMock:
         return MagicMock(
             identifier=identifier,
             private_metadata=None,
@@ -153,9 +161,9 @@ def test_get_raw_results_pages_through_every_row_and_parses_answers():
             responses=[MagicMock(user_id="u1", user_score=0.9, answer=answer)],
         )
 
-    svc.flow.flow_api.flow_item_flow_item_id_raw_results_get.side_effect = [
-        MagicMock(items=[raw_row("a", '{"polite": true}')], total_pages=2),
-        MagicMock(items=[raw_row("b", '"no"')], total_pages=2),
+    svc.flow.flow_item_api.flow_item_flow_item_id_raw_results_get.side_effect = [
+        MagicMock(items=[raw_row("a", {"polite": True})], total_pages=2),
+        MagicMock(items=[raw_row(["l", "r"], "no")], total_pages=2),
     ]
 
     rows = RapidataFlowItem("fli-1", "flw-1", svc, flow_type="simple").get_raw_results()
@@ -167,10 +175,32 @@ def test_get_raw_results_pages_through_every_row_and_parses_answers():
             inputs={"question": "Is this polite?"},
             responses=[OpenResponse(user_id="u1", user_score=0.9, answer=answer)],
         )
-        for identifier, answer in [("a", {"polite": True}), ("b", "no")]
+        for identifier, answer in [("a", {"polite": True}), (["l", "r"], "no")]
     ]
     pages = [
         call.kwargs["page"]
-        for call in svc.flow.flow_api.flow_item_flow_item_id_raw_results_get.call_args_list
+        for call in svc.flow.flow_item_api.flow_item_flow_item_id_raw_results_get.call_args_list
     ]
     assert pages == [1, 2]
+
+
+def test_get_results_on_an_open_flow_item_points_to_raw_results():
+    from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
+    from rapidata.api_client.models.i_flow_rapid_blueprint import IFlowRapidBlueprint
+    from rapidata.api_client.models.i_flow_rapid_blueprint_open_blueprint import (
+        IFlowRapidBlueprintOpenBlueprint,
+    )
+
+    svc = _openapi_service()
+    flow = IFlowSimpleFlow.model_construct(
+        blueprint=IFlowRapidBlueprint(
+            IFlowRapidBlueprintOpenBlueprint(
+                _t="OpenBlueprint", bundleFileName="b.html", inputs={}
+            )
+        )
+    )
+    svc.flow.flow_api.flow_flow_id_get.return_value = flow
+
+    with pytest.raises(ValueError, match="get_raw_results"):
+        RapidataFlowItem("fli-1", "flw-1", svc, flow_type="simple").get_results()
+    svc.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get.assert_not_called()
