@@ -1,13 +1,17 @@
 from __future__ import annotations
 
-from typing import Sequence
+from typing import TYPE_CHECKING, Sequence
 
 from rapidata.rapidata_client.config import logger, tracer
 from rapidata.rapidata_client.flow._flow_type import flow_type_from_api
 from rapidata.rapidata_client.flow.rapidata_ranking_flow import RapidataRankingFlow
 from rapidata.rapidata_client.flow.rapidata_classify_flow import RapidataClassifyFlow
+from rapidata.rapidata_client.flow.rapidata_open_flow import RapidataOpenFlow
 from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.settings._rapidata_setting import RapidataSetting
+
+if TYPE_CHECKING:
+    from rapidata.rapidata_client.flow.open_inputs import OpenInput, OpenPick
 
 
 class RapidataFlowManager:
@@ -26,10 +30,21 @@ class RapidataFlowManager:
         settings: Sequence[RapidataSetting] | None = None,
         drain_duration: int | None = None,
         serve_timeout: int | None = None,
+        open_bundle: str | None = None,
+        open_inputs: dict[str, OpenInput] | None = None,
+        pick: OpenPick | None = None,
     ) -> RapidataRankingFlow:
-        """Create a new ranking flow."""
+        """Create a new ranking flow.
+
+        With ``open_bundle`` (path to the bundle's HTML file), annotators see each pair in that
+        Open bundle, fed ``open_inputs``, and ``pick`` reads the vote from their answer.
+        """
         if min_response_threshold is None:
             min_response_threshold = max_response_threshold
+        if (open_bundle is None) != (pick is None):
+            raise ValueError("open_bundle and pick must be given together.")
+        if open_inputs is not None and open_bundle is None:
+            raise ValueError("open_inputs needs an open_bundle.")
 
         with tracer.start_as_current_span("RapidataFlowManager.create_ranking_flow"):
             from rapidata.api_client.models.create_flow_endpoint_input import (
@@ -37,6 +52,22 @@ class RapidataFlowManager:
             )
 
             logger.debug("Creating ranking flow: %s", name)
+
+            open_fields = {}
+            if open_bundle is not None and pick is not None:
+                from rapidata.api_client.models.pick_rule import PickRule
+                from rapidata.rapidata_client.datapoints._asset_uploader import (
+                    AssetUploader,
+                )
+                from rapidata.rapidata_client.flow.open_inputs import map_open_inputs
+
+                open_fields = {
+                    "bundleFileName": AssetUploader(self._openapi_service).upload_asset(
+                        open_bundle
+                    ),
+                    "inputs": map_open_inputs(open_inputs or {}),
+                    "pick": PickRule(path=pick.path, a=pick.a, b=pick.b),
+                }
 
             response = self._openapi_service.flow.ranking_flow_api.flow_ranking_post(
                 create_flow_endpoint_input=CreateFlowEndpointInput(
@@ -52,6 +83,7 @@ class RapidataFlowManager:
                     ),
                     drainDurationSeconds=drain_duration,
                     serveTimeoutSeconds=serve_timeout,
+                    **open_fields,
                 ),
             )
 
@@ -89,19 +121,10 @@ class RapidataFlowManager:
         values = [value for _, value in category_pairs]
         if len(set(values)) != len(values):
             raise ValueError("Category values must be unique.")
-        if min_responses_per_datapoint < 1:
-            raise ValueError("Min responses per datapoint must be at least 1.")
-        if max_responses_per_datapoint < min_responses_per_datapoint:
-            raise ValueError(
-                "Max responses per datapoint must be at least min responses per datapoint."
-            )
 
         with tracer.start_as_current_span("RapidataFlowManager.create_classify_flow"):
             from rapidata.api_client.models.classify_blueprint_category import (
                 ClassifyBlueprintCategory,
-            )
-            from rapidata.api_client.models.create_simple_flow_endpoint_input import (
-                CreateSimpleFlowEndpointInput,
             )
             from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import (
                 IFlowRapidBlueprintClassifyBlueprint,
@@ -109,41 +132,121 @@ class RapidataFlowManager:
 
             logger.debug("Creating classify flow: %s", name)
 
-            response = self._openapi_service.flow.simple_flow_api.flow_simple_post(
-                create_simple_flow_endpoint_input=CreateSimpleFlowEndpointInput(
-                    name=name,
-                    blueprint=IFlowRapidBlueprintClassifyBlueprint(
-                        _t="ClassifyBlueprint",
-                        title=instruction,
-                        categories=[
-                            ClassifyBlueprintCategory(label=label, value=value)
-                            for label, value in category_pairs
-                        ],
-                    ),
-                    maxResponses=max_responses_per_datapoint,
-                    minResponses=min_responses_per_datapoint,
-                    validationSetId=validation_set_id,
-                    featureFlags=(
-                        [setting._to_feature_flag() for setting in settings]
-                        if settings
-                        else None
-                    ),
-                    drainDurationSeconds=drain_duration,
-                    serveTimeoutSeconds=serve_timeout,
-                ),
-            )
-
-            logger.debug("Flow created with id: %s", response.flow_id)
-
-            return RapidataClassifyFlow(
-                id=response.flow_id,
+            flow_id = self._post_simple_flow(
                 name=name,
-                openapi_service=self._openapi_service,
+                blueprint=IFlowRapidBlueprintClassifyBlueprint(
+                    _t="ClassifyBlueprint",
+                    title=instruction,
+                    categories=[
+                        ClassifyBlueprintCategory(label=label, value=value)
+                        for label, value in category_pairs
+                    ],
+                ),
+                max_responses_per_datapoint=max_responses_per_datapoint,
+                min_responses_per_datapoint=min_responses_per_datapoint,
+                validation_set_id=validation_set_id,
+                settings=settings,
+                drain_duration=drain_duration,
+                serve_timeout=serve_timeout,
             )
+            return RapidataClassifyFlow(
+                id=flow_id, name=name, openapi_service=self._openapi_service
+            )
+
+    def create_open_flow(
+        self,
+        name: str,
+        bundle: str,
+        inputs: dict[str, OpenInput],
+        max_responses_per_datapoint: int = 15,
+        min_responses_per_datapoint: int = 10,
+        validation_set_id: str | None = None,
+        settings: Sequence[RapidataSetting] | None = None,
+        drain_duration: int | None = None,
+        serve_timeout: int | None = None,
+    ) -> RapidataOpenFlow:
+        """Create a flow that shows each datapoint in an Open bundle.
+
+        Args:
+            bundle: Path to the bundle's HTML file.
+            inputs: One input per input the bundle's manifest declares, keyed by its name.
+                Datapoint segments are ``"asset"``, ``"context"`` and ``"context_asset"``.
+        """
+        with tracer.start_as_current_span("RapidataFlowManager.create_open_flow"):
+            from rapidata.api_client.models.i_flow_rapid_blueprint_open_blueprint import (
+                IFlowRapidBlueprintOpenBlueprint,
+            )
+            from rapidata.rapidata_client.datapoints._asset_uploader import (
+                AssetUploader,
+            )
+            from rapidata.rapidata_client.flow.open_inputs import map_open_inputs
+
+            logger.debug("Creating open flow: %s", name)
+
+            flow_id = self._post_simple_flow(
+                name=name,
+                blueprint=IFlowRapidBlueprintOpenBlueprint(
+                    _t="OpenBlueprint",
+                    bundleFileName=AssetUploader(self._openapi_service).upload_asset(
+                        bundle
+                    ),
+                    inputs=map_open_inputs(inputs),
+                ),
+                max_responses_per_datapoint=max_responses_per_datapoint,
+                min_responses_per_datapoint=min_responses_per_datapoint,
+                validation_set_id=validation_set_id,
+                settings=settings,
+                drain_duration=drain_duration,
+                serve_timeout=serve_timeout,
+            )
+            return RapidataOpenFlow(
+                id=flow_id, name=name, openapi_service=self._openapi_service
+            )
+
+    def _post_simple_flow(
+        self,
+        name: str,
+        blueprint: object,
+        max_responses_per_datapoint: int,
+        min_responses_per_datapoint: int,
+        validation_set_id: str | None,
+        settings: Sequence[RapidataSetting] | None,
+        drain_duration: int | None,
+        serve_timeout: int | None,
+    ) -> str:
+        from rapidata.api_client.models.create_simple_flow_endpoint_input import (
+            CreateSimpleFlowEndpointInput,
+        )
+
+        if min_responses_per_datapoint < 1:
+            raise ValueError("Min responses per datapoint must be at least 1.")
+        if max_responses_per_datapoint < min_responses_per_datapoint:
+            raise ValueError(
+                "Max responses per datapoint must be at least min responses per datapoint."
+            )
+
+        response = self._openapi_service.flow.simple_flow_api.flow_simple_post(
+            create_simple_flow_endpoint_input=CreateSimpleFlowEndpointInput(
+                name=name,
+                blueprint=blueprint,
+                maxResponses=max_responses_per_datapoint,
+                minResponses=min_responses_per_datapoint,
+                validationSetId=validation_set_id,
+                featureFlags=(
+                    [setting._to_feature_flag() for setting in settings]
+                    if settings
+                    else None
+                ),
+                drainDurationSeconds=drain_duration,
+                serveTimeoutSeconds=serve_timeout,
+            ),
+        )
+        logger.debug("Flow created with id: %s", response.flow_id)
+        return response.flow_id
 
     def get_flow_by_id(
         self, flow_id: str
-    ) -> RapidataRankingFlow | RapidataClassifyFlow:
+    ) -> RapidataRankingFlow | RapidataClassifyFlow | RapidataOpenFlow:
         """Get a flow by its ID."""
         with tracer.start_as_current_span("RapidataFlowManager.get_flow_by_id"):
             logger.debug("Getting flow by id: %s", flow_id)
@@ -156,11 +259,13 @@ class RapidataFlowManager:
             if not isinstance(flow, dict):
                 raise ValueError(f"Flow '{flow_id}' returned no flow details.")
 
-            flow_class = (
-                RapidataRankingFlow
-                if flow_type_from_api(flow["_t"]) == "ranking"
-                else RapidataClassifyFlow
-            )
+            flow_class: type[
+                RapidataRankingFlow | RapidataClassifyFlow | RapidataOpenFlow
+            ] = RapidataClassifyFlow
+            if flow_type_from_api(flow["_t"]) == "ranking":
+                flow_class = RapidataRankingFlow
+            elif (flow.get("blueprint") or {}).get("_t") == "OpenBlueprint":
+                flow_class = RapidataOpenFlow
             return flow_class(
                 id=flow["id"],
                 name=flow["name"],

@@ -2,17 +2,18 @@
 
 > Part of the Rapidata agent skill: `python -m rapidata skill flows`. The **Task design rules** and **Key Gotchas** in the main guide (`python -m rapidata skill`) apply to everything here; parameters shared by every job type are in `python -m rapidata skill reference`.
 
-Flows continuously collect human responses in small batches without full job/audience setup. Two flow types exist: **ranking flows** (`create_ranking_flow`) and **classify flows** (`create_classify_flow`), backed by two concrete subclasses of the shared base `RapidataFlow`:
+Flows continuously collect human responses in small batches without full job/audience setup. Three flow types exist: **ranking flows** (`create_ranking_flow`), **classify flows** (`create_classify_flow`) and **Open flows** (`create_open_flow`), backed by concrete subclasses of the shared base `RapidataFlow`:
 
 ```python
-from rapidata import RapidataFlow, RapidataRankingFlow, RapidataClassifyFlow
+from rapidata import RapidataFlow, RapidataRankingFlow, RapidataClassifyFlow, RapidataOpenFlow
 ```
 
 - `RapidataFlow` — shared base class; holds only the shared listing/deletion behavior (`get_flow_items`, `delete`). It does **not** expose `create_new_flow_batch` or `update_config`.
 - `RapidataRankingFlow` — concrete ranking flow; adds `create_new_flow_batch` (batch-level shared context) and `update_config` (instruction, thresholds, starting Elo, drain duration, serve timeout).
 - `RapidataClassifyFlow` — concrete classify flow; adds `create_new_flow_batch` (per-datapoint context) and `update_config` (drain duration only).
+- `RapidataOpenFlow` — shows each datapoint in your own Open bundle; same `create_new_flow_batch` and `update_config` as classify.
 
-Each flow and `RapidataFlowItem` carries a `flow_type` (`"ranking"` or `"simple"` — classify flows are `"simple"`, since they run on the backend's simple-flow routes), which determines the result shape and which methods are available. `get_flow_by_id` and `find_flows` populate the type from the API and return the matching subclass. Because `create_ranking_flow` → `RapidataRankingFlow`, `create_classify_flow` → `RapidataClassifyFlow`, and `get_flow_by_id` / `find_flows` return `RapidataRankingFlow | RapidataClassifyFlow`, narrow a retrieved flow (e.g. `isinstance(flow, RapidataClassifyFlow)`) before passing kind-specific batch arguments.
+Each flow and `RapidataFlowItem` carries a `flow_type` (`"ranking"` or `"simple"` — classify and Open flows are `"simple"`, since they run on the backend's simple-flow routes), which determines the result shape and which methods are available. `get_flow_by_id` and `find_flows` populate the type from the API and return the matching subclass. Because `create_ranking_flow` → `RapidataRankingFlow`, `create_classify_flow` → `RapidataClassifyFlow`, and `get_flow_by_id` returns `RapidataRankingFlow | RapidataClassifyFlow | RapidataOpenFlow` (`find_flows` cannot tell Open from classify and returns `RapidataClassifyFlow` for both), narrow a retrieved flow (e.g. `isinstance(flow, RapidataClassifyFlow)`) before passing kind-specific batch arguments.
 
 Using flows as the preference signal for DPO / RLHF or best-of-N: `python -m rapidata skill flows-for-preference-data`.
 
@@ -182,6 +183,46 @@ from rapidata import FlowItemResult, ClassifyFlowItemResult, ClassifyDatapointRe
 |-------|------|---------|
 | `datapoints` | `dict[str, ClassifyDatapointResult]` | Asset identifier → outcome |
 | `total_responses` | int | Total responses collected across the item |
+
+## Open flows
+
+An Open flow shows each datapoint in a custom HTML bundle (an Open rapid); the organization needs the Open rapids capability. `inputs` binds every input the bundle's manifest declares, by name: a literal shown on every rapid, or a datapoint segment (`"asset"`, `"context"`, `"context_asset"`). Literal text is translated for annotators; text hardcoded in the bundle is not.
+
+```python
+from rapidata import OpenTextInput, OpenOptionsInput, OpenAssetInput, OpenPick
+
+flow = client.flow.create_open_flow(
+    name="Politeness",
+    bundle="dist/index.html",                         # uploaded for you
+    inputs={
+        "question": OpenTextInput(literal="Is this text polite?"),
+        "item": OpenAssetInput(segment="asset"),
+        "note": OpenTextInput(segment="context"),
+        "choices": OpenOptionsInput(literal=[("Yes", "yes"), ("No", "no")]),
+    },
+    max_responses_per_datapoint=5,
+    min_responses_per_datapoint=3,
+)
+item = flow.create_new_flow_batch(datapoints=["Thanks a lot!"], contexts=["chat"], data_type="text")
+
+for row in item.get_raw_results():                    # blocks until terminal state; pages through every rapid
+    print(row.identifier, row.private_metadata, row.inputs)
+    for response in row.responses:
+        print(response.user_id, response.user_score, response.answer)   # answer: the bundle's JSON, parsed
+```
+
+A ranking flow can show its pairs in an Open bundle too: pass `open_bundle`, `open_inputs` and `pick` to `create_ranking_flow`. `pick=OpenPick(path, a, b)` reads the answer value at JSON `path`; `a` votes for the first asset, `b` for the second. `open_bundle` and `pick` go together (else `ValueError`).
+
+`get_raw_results()` works on every flow item (ranking, classify, Open) and returns `list[OpenResultRow]`, one per rapid:
+
+| Field | Type | Meaning |
+|-------|------|---------|
+| `identifier` | str | Identifies the rapid's datapoint |
+| `private_metadata` | `dict[str, str] \| None` | The datapoint's private metadata |
+| `inputs` | dict | Inputs the rapid showed, by name |
+| `responses` | `list[OpenResponse]` | `user_id`, `user_score` (0–1), `answer` (parsed JSON) |
+
+Use `get_raw_results()`, not `get_results()`, for Open flow items: `get_results()` aggregates classify categories.
 
 ## Validation sets (`client.validation`)
 

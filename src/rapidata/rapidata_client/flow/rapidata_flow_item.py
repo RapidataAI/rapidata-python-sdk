@@ -8,6 +8,10 @@ from rapidata.rapidata_client.flow.classify_flow_item_result import (
     ClassifyFlowItemResult,
 )
 from rapidata.rapidata_client.flow.flow_item_result import FlowItemResult
+from rapidata.rapidata_client.flow.open_flow_item_result import (
+    OpenResponse,
+    OpenResultRow,
+)
 from rapidata.service.openapi_service import OpenAPIService
 
 
@@ -18,6 +22,9 @@ if TYPE_CHECKING:
     )
     from rapidata.rapidata_client.flow._flow_type import FlowType
     import pandas as pd
+
+
+_RAW_RESULTS_PAGE_SIZE = 100
 
 
 class RapidataFlowItem:
@@ -94,6 +101,59 @@ class RapidataFlowItem:
             if self._flow_type == "ranking":
                 return self._get_ranking_results()
             return self._get_classify_results()
+
+    def get_raw_results(self) -> list[OpenResultRow]:
+        """Get every response of this flow item, one row per rapid, with each answer as submitted.
+
+        Waits until the flow item has reached a terminal state. Works for classify, Open and
+        ranking flow items; an Open answer is the JSON the bundle submitted, parsed.
+
+        Returns:
+            list[OpenResultRow]: One row per rapid with its inputs and responses.
+        """
+        with tracer.start_as_current_span("RapidataFlowItem.get_raw_results"):
+            import json
+            from rapidata.api_client.models.flow_item_state import FlowItemState
+
+            logger.debug("Getting raw results for flow item '%s'", self.id)
+            self._wait_for_state(
+                target_states=[
+                    FlowItemState.COMPLETED,
+                    FlowItemState.FAILED,
+                    FlowItemState.STOPPED,
+                    FlowItemState.INCOMPLETE,
+                ],
+                check_interval=1,
+                status_message="Flow item '%s' is in state %s, waiting for completion...",
+            )
+
+            rows: list[OpenResultRow] = []
+            page = 1
+            while True:
+                result = self._openapi_service.flow.flow_api.flow_item_flow_item_id_raw_results_get(
+                    flow_item_id=self.id,
+                    page=page,
+                    page_size=_RAW_RESULTS_PAGE_SIZE,
+                )
+                rows.extend(
+                    OpenResultRow(
+                        identifier=row.identifier,
+                        private_metadata=row.private_metadata,
+                        inputs=row.inputs,
+                        responses=[
+                            OpenResponse(
+                                user_id=response.user_id,
+                                user_score=response.user_score,
+                                answer=json.loads(response.answer),
+                            )
+                            for response in row.responses
+                        ],
+                    )
+                    for row in result.items
+                )
+                if result.total_pages is None or page >= result.total_pages:
+                    return rows
+                page += 1
 
     def _get_ranking_results(self) -> FlowItemResult:
         results = self._openapi_service.flow.ranking_flow_item_api.flow_ranking_item_flow_item_id_results_get(
