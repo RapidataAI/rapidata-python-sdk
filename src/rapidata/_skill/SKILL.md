@@ -16,7 +16,7 @@ Follow these for every job definition, audience example and leaderboard. The SDK
 3. **Keep each context to one sentence under 150 characters**, holding only what the question checks. Never pass the full generation prompt. A benchmark prompt shown to labelers is a context too.
 4. **Use plain words that translate cleanly** in the instruction, context and answer options.
 5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: see `capabilities`.
-6. **Set `min_responses_per_matchup` to 5 or more on every leaderboard.** The SDK default of 3 is too low.
+6. **Keep `min_responses_per_matchup` at 5 or more on every leaderboard.** 5 is the default; never pass less.
 
 **Next, print your task's guide, one guide per command** (`python -m rapidata skill <guide>`; several in one command get cut to a preview), e.g. `comparison` (A vs B), `classification`, `ranking`, `annotation`, `benchmarks`, `audiences`, `flows`. Full index below.
 
@@ -64,7 +64,7 @@ Labelers answer validation tasks in the same session, mostly on phones, and with
    - ✅ Audio comparison: two 4-second clips
    - ❌ Audio comparison: two 10-second clips (20 seconds of listening before the labeler can answer)
    - ❌ One 18-second video showing A and then B, with `PlayPercentageVideoSetting(95)` (labelers must sit through 17 seconds)
-6. **Responses per matchup.** With 3 responses, one labeler who misreads the question decides a third of a matchup. Pass `min_responses_per_matchup=5` (or more) to `create_leaderboard` or `leaderboard.update`, and pick a `level_of_detail` budget that covers it (`python -m rapidata skill benchmarks`).
+6. **Responses per matchup.** With 3 responses, one labeler who misreads the question decides a third of a matchup. `create_leaderboard` defaults to 5; raise older leaderboards with `leaderboard.update(min_responses_per_matchup=5)`. Pick a `level_of_detail` budget that covers it (`python -m rapidata skill benchmarks`).
 
 ## Installation & Authentication
 

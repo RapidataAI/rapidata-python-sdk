@@ -42,7 +42,7 @@ leaderboard = benchmark.create_leaderboard(
     show_prompt_asset=False,
     inverse_ranking=False,
     # level_of_detail="high",            # "debug" | "low" | "medium" | "high" | "very high", or a positive int budget
-    min_responses_per_matchup=5,         # 5 or more; the SDK default of 3 is too low
+    min_responses_per_matchup=5,         # default 5; never lower it
     # audience_id="...",                 # Optional: id string, RapidataAudience, or RapidataFilteredAudience
     # settings=[...],
     # included_tags=["outdoor"],         # Optional: only collect matchups for prompts carrying one of these tags
@@ -152,7 +152,7 @@ Pass leaderboard settings as `create_leaderboard(..., settings=[...])`. Video mo
 
 ## Responses per matchup (`min_responses_per_matchup`)
 
-Set `min_responses_per_matchup` to **5 or more** on every leaderboard (task design rule 6 in the main guide). The SDK default of 3 is too low: one labeler who misreads the question decides a third of a matchup. The SDK only rejects values below 3. Pick `level_of_detail` so the budget covers it: one leaderboard needs at least models × (models − 1) / 2 × prompts × `min_responses_per_matchup` responses for one round of every pair on every prompt (3 models, 6 prompts, 5 per matchup = 90).
+Keep `min_responses_per_matchup` at **5 or more** on every leaderboard (task design rule 6 in the main guide). `create_leaderboard` defaults to 5; with 3, one labeler who misreads the question decides a third of a matchup. The SDK only rejects values below 3. Leaderboards created with an older SDK may hold 3: check `leaderboard.min_responses_per_matchup` and raise it with `leaderboard.update(min_responses_per_matchup=5)`. Pick `level_of_detail` so the budget covers it: one leaderboard needs at least models × (models − 1) / 2 × prompts × `min_responses_per_matchup` responses for one round of every pair on every prompt (3 models, 6 prompts, 5 per matchup = 90).
 
 ## Prompts shown to labelers
 
@@ -280,7 +280,7 @@ leaderboard = benchmark.create_leaderboard(
     # named level ("debug" 20, "low" 2000, "medium" 4000, "high" 8000,
     # "very high" 16000).
     level_of_detail=5000,
-    min_responses_per_matchup=5,  # 5 or more; the SDK default of 3 is too low
+    min_responses_per_matchup=5,  # default 5; never lower it
     # How per-matchup annotator responses are aggregated into a matchup result:
     # MAJORITY_VOTE (default) collapses each matchup to one win (ties split 0.5/0.5)
     # so every matchup weighs the same; ALL_VOTES counts each response as its own
