@@ -9632,7 +9632,7 @@
         "tags": [
           "BenchmarkView"
         ],
-        "summary": "Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.",
+        "summary": "Scores models as one benchmark whose leaderboards come from several benchmarks, each weighted.",
         "parameters": [
           {
             "name": "country",
@@ -10285,7 +10285,7 @@
           }
         ],
         "requestBody": {
-          "description": "The source benchmarks with their weights, and optionally the dimensions and models to group them into.",
+          "description": "The benchmarks with their weights, and optionally the dimensions and models to group them into.",
           "content": {
             "application/json": {
               "schema": {
@@ -21293,20 +21293,20 @@
       },
       "QueryBenchmarkViewEndpoint_Input": {
         "required": [
-          "sources"
+          "benchmarks"
         ],
         "type": "object",
         "properties": {
-          "sources": {
+          "benchmarks": {
             "allOf": [
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_InputSource"
+                  "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_InputBenchmark"
                 }
               }
             ],
-            "description": "The source benchmarks, each with the weight its votes count for."
+            "description": "The benchmarks, each with the weight its votes count for."
           },
           "dimensions": {
             "allOf": [
@@ -21318,7 +21318,7 @@
                 "nullable": true
               }
             ],
-            "description": "Which source leaderboards are one dimension; when omitted, equal names (ignoring case and surrounding spaces) are."
+            "description": "Which leaderboards are one dimension; when omitted, equal names (ignoring case and surrounding spaces) are."
           },
           "models": {
             "allOf": [
@@ -21335,6 +21335,22 @@
           "useWeightedScoring": {
             "type": "boolean",
             "description": "Whether to apply weighted scoring based on user scores."
+          }
+        }
+      },
+      "QueryBenchmarkViewEndpoint_InputBenchmark": {
+        "required": [
+          "benchmarkId",
+          "weight"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -21381,27 +21397,11 @@
           }
         }
       },
-      "QueryBenchmarkViewEndpoint_InputSource": {
-        "required": [
-          "benchmarkId",
-          "weight"
-        ],
-        "type": "object",
-        "properties": {
-          "benchmarkId": {
-            "type": "string"
-          },
-          "weight": {
-            "type": "number",
-            "format": "double"
-          }
-        }
-      },
       "QueryBenchmarkViewEndpoint_Output": {
         "required": [
           "standings",
           "matrix",
-          "sources",
+          "benchmarks",
           "dimensions",
           "models",
           "unmappedLeaderboards",
@@ -21429,16 +21429,16 @@
             ],
             "description": "The weighted win matrix between the models."
           },
-          "sources": {
+          "benchmarks": {
             "allOf": [
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_OutputSource"
+                  "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_OutputBenchmark"
                 }
               }
             ],
-            "description": "Each source with the raw votes it contributed under the current filter; 0 means it did not count."
+            "description": "Each benchmark with the raw votes it contributed under the current filter; 0 means it did not count."
           },
           "dimensions": {
             "allOf": [
@@ -21471,7 +21471,7 @@
                 }
               }
             ],
-            "description": "Leaderboards of the sources that no dimension holds; their votes are left out."
+            "description": "Leaderboards of the benchmarks that no dimension holds; their votes are left out."
           },
           "unmappedParticipants": {
             "allOf": [
@@ -21482,12 +21482,54 @@
                 }
               }
             ],
-            "description": "Participants of the sources that no model holds; their votes are left out."
+            "description": "Participants of the benchmarks that no model holds; their votes are left out."
           },
           "totalResponses": {
             "type": "integer",
             "description": "Total raw votes behind these standings under the current filter.",
             "format": "int64"
+          }
+        }
+      },
+      "QueryBenchmarkViewEndpoint_OutputBenchmark": {
+        "required": [
+          "benchmarkId",
+          "weight",
+          "totalResponses"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string"
+          },
+          "weight": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalResponses": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "QueryBenchmarkViewEndpoint_OutputBenchmarkRecord": {
+        "required": [
+          "benchmarkId",
+          "wins",
+          "totalMatches"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string"
+          },
+          "wins": {
+            "type": "number",
+            "format": "double"
+          },
+          "totalMatches": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -21600,48 +21642,6 @@
           }
         }
       },
-      "QueryBenchmarkViewEndpoint_OutputSource": {
-        "required": [
-          "benchmarkId",
-          "weight",
-          "totalResponses"
-        ],
-        "type": "object",
-        "properties": {
-          "benchmarkId": {
-            "type": "string"
-          },
-          "weight": {
-            "type": "number",
-            "format": "double"
-          },
-          "totalResponses": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
-      "QueryBenchmarkViewEndpoint_OutputSourceRecord": {
-        "required": [
-          "benchmarkId",
-          "wins",
-          "totalMatches"
-        ],
-        "type": "object",
-        "properties": {
-          "benchmarkId": {
-            "type": "string"
-          },
-          "wins": {
-            "type": "number",
-            "format": "double"
-          },
-          "totalMatches": {
-            "type": "number",
-            "format": "double"
-          }
-        }
-      },
       "QueryBenchmarkViewEndpoint_OutputStanding": {
         "required": [
           "name",
@@ -21655,7 +21655,7 @@
           "isPublic",
           "isCandidate",
           "dimensions",
-          "sources"
+          "benchmarks"
         ],
         "type": "object",
         "properties": {
@@ -21737,10 +21737,10 @@
               "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_OutputDimensionScore"
             }
           },
-          "sources": {
+          "benchmarks": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_OutputSourceRecord"
+              "$ref": "#/components/schemas/QueryBenchmarkViewEndpoint_OutputBenchmarkRecord"
             }
           }
         }

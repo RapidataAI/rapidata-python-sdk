@@ -158,7 +158,7 @@ class RapidataBenchmarkManager:
 
     def query_benchmark_view(
         self,
-        sources: (
+        benchmarks: (
             Mapping[RapidataBenchmark | str, float] | Sequence[RapidataBenchmark | str]
         ),
         dimensions: Optional[Mapping[str, DimensionSpec]] = None,
@@ -176,26 +176,26 @@ class RapidataBenchmarkManager:
         include_deprecated: bool = False,
     ) -> BenchmarkViewResult:
         """
-        Scores several benchmarks (the sources) as one virtual benchmark.
+        Scores several benchmarks as one virtual benchmark.
 
-        A dimension groups one leaderboard per source, e.g. every source's
-        "Realism" board. Each (source, dimension) board weighs
-        ``source weight x dimension weight``; all boards are blended with equal
+        A dimension groups one leaderboard per benchmark, e.g. every benchmark's
+        "Realism" board. Each (benchmark, dimension) board weighs
+        ``benchmark weight x dimension weight``; all boards are blended with equal
         match-up mass and fitted like a benchmark's overall standings. Every
-        dimension is also scored on its own across the sources.
+        dimension is also scored on its own across the benchmarks.
 
         Args:
-            sources: Benchmark (or benchmark id) to weight. A list weighs every
-                source 1.0. Weights must be >= 0 with at least one above 0.
+            benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
+                benchmark 1.0. Weights must be >= 0 with at least one above 0.
             dimensions: Dimension name to ``{"leaderboard_ids": [...], "weight": 1.0}``
-                (leaderboards or ids, at most one per source). If None, source
+                (leaderboards or ids, at most one per benchmark). If None, the benchmarks'
                 leaderboards whose names match (trimmed, case ignored) form one
                 dimension. The result's ``dimensions`` has the same shape.
             models: Model name to its participants (or participant ids) across the
-                sources. If None, participants whose names match form one model.
+                benchmarks. If None, participants whose names match form one model.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
             tags: Only count match-ups on prompts carrying one of these tags.
-            benchmark_ids: Only count match-ups from these sources.
+            benchmark_ids: Only count match-ups from these of ``benchmarks``.
             leaderboard_ids: Only count match-ups from these leaderboards.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
@@ -206,7 +206,7 @@ class RapidataBenchmarkManager:
             include_deprecated: Also count deprecated models and their votes. (default: False)
 
         Returns:
-            A :class:`BenchmarkViewResult`. Check ``sources`` (0 responses = did not
+            A :class:`BenchmarkViewResult`. Check ``benchmarks`` (0 responses = did not
             count), ``unmapped_leaderboards`` and ``unmapped_participants`` before
             trusting the scores.
 
@@ -222,7 +222,7 @@ class RapidataBenchmarkManager:
         ):
             output = self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
                 query_benchmark_view_endpoint_input=build_benchmark_view_input(
-                    sources, dimensions, models, use_weighted_scoring
+                    benchmarks, dimensions, models, use_weighted_scoring
                 ),
                 tags=in_filter(tags),
                 benchmark_id=in_filter(benchmark_ids),

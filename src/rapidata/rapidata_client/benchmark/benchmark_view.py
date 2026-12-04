@@ -12,8 +12,8 @@ from rapidata.api_client.models.query_benchmark_view_endpoint_input_dimension im
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_model_group import (
     QueryBenchmarkViewEndpointInputModelGroup,
 )
-from rapidata.api_client.models.query_benchmark_view_endpoint_input_source import (
-    QueryBenchmarkViewEndpointInputSource,
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark import (
+    QueryBenchmarkViewEndpointInputBenchmark,
 )
 
 if TYPE_CHECKING:
@@ -48,29 +48,29 @@ class BenchmarkViewDimension(TypedDict):
 
 @dataclass(frozen=True)
 class BenchmarkViewResult:
-    """Several benchmarks (the view's sources) scored as one virtual benchmark.
+    """Several benchmarks scored as one virtual benchmark.
 
     Attributes:
         standings: One row per model, strongest first: ``name``, ``participant_ids``,
             ``wins``, ``total_matches``, ``score``, one score column per dimension
-            (named after it), and ``sources``, which maps each source benchmark id to
+            (named after it), and ``benchmarks``, which maps each benchmark id to
             the model's ``{"wins", "total_matches"}`` in that benchmark.
         matrix: Square DataFrame indexed by model name on both axes; cell ``[i, j]``
             holds the weighted wins of model ``i`` over model ``j``.
-        sources: ``benchmark_id``, ``weight``, ``total_responses``; a source with 0
+        benchmarks: ``benchmark_id``, ``weight``, ``total_responses``; a benchmark with 0
             responses did not count.
         dimensions: The dimensions used, name to ``{"weight", "leaderboard_ids"}``.
         models: The models used, name to participant ids.
         unmapped_participants: Participants in no model, left out of every score:
             ``participant_id``, ``benchmark_id``, ``name``.
-        unmapped_leaderboards: Source leaderboards in no dimension, left out of
+        unmapped_leaderboards: Leaderboards in no dimension, left out of
             every score: ``leaderboard_id``, ``benchmark_id``, ``name``.
         total_responses: The number of votes behind the view.
     """
 
     standings: pd.DataFrame
     matrix: pd.DataFrame
-    sources: pd.DataFrame
+    benchmarks: pd.DataFrame
     dimensions: dict[str, BenchmarkViewDimension]
     models: dict[str, list[str]]
     unmapped_participants: pd.DataFrame
@@ -79,22 +79,22 @@ class BenchmarkViewResult:
 
 
 def build_benchmark_view_input(
-    sources: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
+    benchmarks: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
     dimensions: Mapping[str, DimensionSpec] | None,
     models: Mapping[str, Sequence[ParticipantRef]] | None,
     use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
     weights = (
-        dict(sources)
-        if isinstance(sources, Mapping)
-        else {source: 1.0 for source in sources}
+        dict(benchmarks)
+        if isinstance(benchmarks, Mapping)
+        else {benchmark: 1.0 for benchmark in benchmarks}
     )
     return QueryBenchmarkViewEndpointInput(
-        sources=[
-            QueryBenchmarkViewEndpointInputSource(
-                benchmarkId=_resolve_id(source), weight=float(weight)
+        benchmarks=[
+            QueryBenchmarkViewEndpointInputBenchmark(
+                benchmarkId=_resolve_id(benchmark), weight=float(weight)
             )
-            for source, weight in weights.items()
+            for benchmark, weight in weights.items()
         ],
         dimensions=(
             None
@@ -140,12 +140,12 @@ def convert_benchmark_view_output(
                     dimension.name: _round_score(dimension.score)
                     for dimension in standing.dimensions
                 },
-                "sources": {
+                "benchmarks": {
                     record.benchmark_id: {
                         "wins": record.wins,
                         "total_matches": record.total_matches,
                     }
-                    for record in standing.sources
+                    for record in standing.benchmarks
                 },
             }
             for standing in output.standings
@@ -153,7 +153,7 @@ def convert_benchmark_view_output(
         columns=pd.Index(
             ["name", "participant_ids", "wins", "total_matches", "score"]
             + dimension_names
-            + ["sources"]
+            + ["benchmarks"]
         ),
     )
     return BenchmarkViewResult(
@@ -163,14 +163,14 @@ def convert_benchmark_view_output(
             index=pd.Index(output.matrix.index),
             columns=pd.Index(output.matrix.columns),
         ),
-        sources=pd.DataFrame(
+        benchmarks=pd.DataFrame(
             [
                 {
-                    "benchmark_id": source.benchmark_id,
-                    "weight": source.weight,
-                    "total_responses": source.total_responses,
+                    "benchmark_id": benchmark.benchmark_id,
+                    "weight": benchmark.weight,
+                    "total_responses": benchmark.total_responses,
                 }
-                for source in output.sources
+                for benchmark in output.benchmarks
             ],
             columns=pd.Index(["benchmark_id", "weight", "total_responses"]),
         ),

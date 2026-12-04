@@ -536,11 +536,11 @@ matrix = leaderboard.get_win_loss_matrix(
 
 ## Combining Benchmarks
 
-`client.mri.query_benchmark_view` scores several benchmarks, its **sources**, as one
-virtual benchmark. A **dimension** groups one leaderboard per source, such as every
-source's "Realism" board. Each board weighs `source weight x dimension weight`, all
+`client.mri.query_benchmark_view` scores several benchmarks as one virtual benchmark.
+A **dimension** groups one leaderboard per benchmark, such as every benchmark's
+"Realism" board. Each board weighs `benchmark weight x dimension weight`, all
 boards are blended with equal match-up mass, and every dimension is also scored on its
-own across the sources.
+own across the benchmarks.
 
 ```python
 view = client.mri.query_benchmark_view(
@@ -548,8 +548,8 @@ view = client.mri.query_benchmark_view(
 )
 
 print(view.standings)              # name, participant_ids, wins, total_matches, score,
-                                   # one score column per dimension, sources
-print(view.sources)                # benchmark_id, weight, total_responses (0 = did not count)
+                                   # one score column per dimension, benchmarks
+print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
 print(view.dimensions)             # dimension name -> {"weight", "leaderboard_ids"}
 print(view.models)                 # model name -> participant ids
 print(view.unmapped_leaderboards)  # in no dimension, left out of every score
@@ -557,7 +557,7 @@ print(view.unmapped_participants)  # in no model, left out of every score
 print(view.matrix)                 # weighted head-to-head wins
 ```
 
-Without `dimensions`, source leaderboards with matching names (trimmed, case
+Without `dimensions`, the benchmarks' leaderboards with matching names (trimmed, case
 ignored) form one dimension; without `models`, participants with matching names form
 one model. When names differ, pass the mapping yourself, in the same shape the result
 returns:
@@ -570,7 +570,7 @@ view = client.mri.query_benchmark_view(
 )
 ```
 
-It filters like a benchmark page: `tags`, `benchmark_ids` (a subset of the sources),
+It filters like a benchmark page: `tags`, `benchmark_ids` (a subset of the benchmarks),
 `leaderboard_ids`, the demographic filters, `run_id` and `include_deprecated`, plus
 `use_weighted_scoring`.
 

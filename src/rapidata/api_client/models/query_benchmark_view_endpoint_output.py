@@ -17,10 +17,10 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_benchmark import QueryBenchmarkViewEndpointOutputBenchmark
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_dimension import QueryBenchmarkViewEndpointOutputDimension
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_matrix import QueryBenchmarkViewEndpointOutputMatrix
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_model_group import QueryBenchmarkViewEndpointOutputModelGroup
-from rapidata.api_client.models.query_benchmark_view_endpoint_output_source import QueryBenchmarkViewEndpointOutputSource
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_standing import QueryBenchmarkViewEndpointOutputStanding
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_unmapped_leaderboard import QueryBenchmarkViewEndpointOutputUnmappedLeaderboard
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_unmapped_participant import QueryBenchmarkViewEndpointOutputUnmappedParticipant
@@ -35,13 +35,13 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
     """ # noqa: E501
     standings: List[QueryBenchmarkViewEndpointOutputStanding]
     matrix: QueryBenchmarkViewEndpointOutputMatrix = Field(description="The weighted win matrix between the models.")
-    sources: List[QueryBenchmarkViewEndpointOutputSource]
+    benchmarks: List[QueryBenchmarkViewEndpointOutputBenchmark]
     dimensions: List[QueryBenchmarkViewEndpointOutputDimension]
     models: List[QueryBenchmarkViewEndpointOutputModelGroup]
     unmapped_leaderboards: List[QueryBenchmarkViewEndpointOutputUnmappedLeaderboard] = Field(alias="unmappedLeaderboards")
     unmapped_participants: List[QueryBenchmarkViewEndpointOutputUnmappedParticipant] = Field(alias="unmappedParticipants")
     total_responses: StrictInt = Field(description="Total raw votes behind these standings under the current filter.", alias="totalResponses")
-    __properties: ClassVar[List[str]] = ["standings", "matrix", "sources", "dimensions", "models", "unmappedLeaderboards", "unmappedParticipants", "totalResponses"]
+    __properties: ClassVar[List[str]] = ["standings", "matrix", "benchmarks", "dimensions", "models", "unmappedLeaderboards", "unmappedParticipants", "totalResponses"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -88,13 +88,13 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of matrix
         if self.matrix:
             _dict['matrix'] = self.matrix.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in sources (list)
+        # override the default output from pydantic by calling `to_dict()` of each item in benchmarks (list)
         _items = []
-        if self.sources:
-            for _item_sources in self.sources:
-                if _item_sources:
-                    _items.append(_item_sources.to_dict())
-            _dict['sources'] = _items
+        if self.benchmarks:
+            for _item_benchmarks in self.benchmarks:
+                if _item_benchmarks:
+                    _items.append(_item_benchmarks.to_dict())
+            _dict['benchmarks'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in dimensions (list)
         _items = []
         if self.dimensions:
@@ -137,7 +137,7 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
         _data = {
             "standings": [QueryBenchmarkViewEndpointOutputStanding.from_dict(_item) for _item in obj["standings"]] if obj.get("standings") is not None else None,
             "matrix": QueryBenchmarkViewEndpointOutputMatrix.from_dict(obj["matrix"]) if obj.get("matrix") is not None else None,
-            "sources": [QueryBenchmarkViewEndpointOutputSource.from_dict(_item) for _item in obj["sources"]] if obj.get("sources") is not None else None,
+            "benchmarks": [QueryBenchmarkViewEndpointOutputBenchmark.from_dict(_item) for _item in obj["benchmarks"]] if obj.get("benchmarks") is not None else None,
             "dimensions": [QueryBenchmarkViewEndpointOutputDimension.from_dict(_item) for _item in obj["dimensions"]] if obj.get("dimensions") is not None else None,
             "models": [QueryBenchmarkViewEndpointOutputModelGroup.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
             "unmappedLeaderboards": [QueryBenchmarkViewEndpointOutputUnmappedLeaderboard.from_dict(_item) for _item in obj["unmappedLeaderboards"]] if obj.get("unmappedLeaderboards") is not None else None,

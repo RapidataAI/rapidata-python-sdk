@@ -145,7 +145,7 @@ Class | Method | HTTP request | Description
 *BenchmarkApi* | [**benchmarks_get**](rapidata/api_client/docs/BenchmarkApi.md#benchmarks_get) | **GET** /benchmarks | Queries all benchmarks of the current user&#39;s organization.
 *BenchmarkApi* | [**benchmarks_managed_get**](rapidata/api_client/docs/BenchmarkApi.md#benchmarks_managed_get) | **GET** /benchmarks/managed | Queries the curated benchmarks available to every customer.
 *BenchmarkApi* | [**benchmarks_published_get**](rapidata/api_client/docs/BenchmarkApi.md#benchmarks_published_get) | **GET** /benchmarks/published | Queries the benchmarks surfaced in the public benchmark repository.
-*BenchmarkViewApi* | [**benchmark_view_query_post**](rapidata/api_client/docs/BenchmarkViewApi.md#benchmark_view_query_post) | **POST** /benchmark-view/query | Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
+*BenchmarkViewApi* | [**benchmark_view_query_post**](rapidata/api_client/docs/BenchmarkViewApi.md#benchmark_view_query_post) | **POST** /benchmark-view/query | Scores models as one benchmark whose leaderboards come from several benchmarks, each weighted.
 *BillingApi* | [**billing_billing_item_billing_item_id_settings_post**](rapidata/api_client/docs/BillingApi.md#billing_billing_item_billing_item_id_settings_post) | **POST** /billing/billing-item/{billingItemId}/settings | Creates a billing setting for a billing item.
 *BillingApi* | [**billing_billing_item_billing_item_id_settings_setting_id_delete**](rapidata/api_client/docs/BillingApi.md#billing_billing_item_billing_item_id_settings_setting_id_delete) | **DELETE** /billing/billing-item/{billingItemId}/settings/{settingId} | Deletes a billing item billing setting.
 *BillingApi* | [**billing_cost_time_series_get**](rapidata/api_client/docs/BillingApi.md#billing_cost_time_series_get) | **GET** /billing/cost/time-series | Gets the billing cost time series.
@@ -1260,16 +1260,16 @@ Class | Method | HTTP request | Description
  - [QueryAudiencesEndpointOutput](rapidata/api_client/docs/QueryAudiencesEndpointOutput.md)
  - [QueryAudiencesEndpointPagedResultOfOutput](rapidata/api_client/docs/QueryAudiencesEndpointPagedResultOfOutput.md)
  - [QueryBenchmarkViewEndpointInput](rapidata/api_client/docs/QueryBenchmarkViewEndpointInput.md)
+ - [QueryBenchmarkViewEndpointInputBenchmark](rapidata/api_client/docs/QueryBenchmarkViewEndpointInputBenchmark.md)
  - [QueryBenchmarkViewEndpointInputDimension](rapidata/api_client/docs/QueryBenchmarkViewEndpointInputDimension.md)
  - [QueryBenchmarkViewEndpointInputModelGroup](rapidata/api_client/docs/QueryBenchmarkViewEndpointInputModelGroup.md)
- - [QueryBenchmarkViewEndpointInputSource](rapidata/api_client/docs/QueryBenchmarkViewEndpointInputSource.md)
  - [QueryBenchmarkViewEndpointOutput](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutput.md)
+ - [QueryBenchmarkViewEndpointOutputBenchmark](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputBenchmark.md)
+ - [QueryBenchmarkViewEndpointOutputBenchmarkRecord](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputBenchmarkRecord.md)
  - [QueryBenchmarkViewEndpointOutputDimension](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputDimension.md)
  - [QueryBenchmarkViewEndpointOutputDimensionScore](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputDimensionScore.md)
  - [QueryBenchmarkViewEndpointOutputMatrix](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputMatrix.md)
  - [QueryBenchmarkViewEndpointOutputModelGroup](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputModelGroup.md)
- - [QueryBenchmarkViewEndpointOutputSource](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputSource.md)
- - [QueryBenchmarkViewEndpointOutputSourceRecord](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputSourceRecord.md)
  - [QueryBenchmarkViewEndpointOutputStanding](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputStanding.md)
  - [QueryBenchmarkViewEndpointOutputUnmappedLeaderboard](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputUnmappedLeaderboard.md)
  - [QueryBenchmarkViewEndpointOutputUnmappedParticipant](rapidata/api_client/docs/QueryBenchmarkViewEndpointOutputUnmappedParticipant.md)

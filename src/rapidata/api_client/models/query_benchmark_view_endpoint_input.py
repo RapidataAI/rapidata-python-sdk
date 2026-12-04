@@ -17,9 +17,9 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark import QueryBenchmarkViewEndpointInputBenchmark
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_dimension import QueryBenchmarkViewEndpointInputDimension
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_model_group import QueryBenchmarkViewEndpointInputModelGroup
-from rapidata.api_client.models.query_benchmark_view_endpoint_input_source import QueryBenchmarkViewEndpointInputSource
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -29,11 +29,11 @@ class QueryBenchmarkViewEndpointInput(LazyValidatedModel):
     """
     QueryBenchmarkViewEndpointInput
     """ # noqa: E501
-    sources: List[QueryBenchmarkViewEndpointInputSource]
+    benchmarks: List[QueryBenchmarkViewEndpointInputBenchmark]
     dimensions: Optional[List[QueryBenchmarkViewEndpointInputDimension]] = None
     models: Optional[List[QueryBenchmarkViewEndpointInputModelGroup]] = None
     use_weighted_scoring: Optional[StrictBool] = Field(default=None, description="Whether to apply weighted scoring based on user scores.", alias="useWeightedScoring")
-    __properties: ClassVar[List[str]] = ["sources", "dimensions", "models", "useWeightedScoring"]
+    __properties: ClassVar[List[str]] = ["benchmarks", "dimensions", "models", "useWeightedScoring"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -70,13 +70,13 @@ class QueryBenchmarkViewEndpointInput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in sources (list)
+        # override the default output from pydantic by calling `to_dict()` of each item in benchmarks (list)
         _items = []
-        if self.sources:
-            for _item_sources in self.sources:
-                if _item_sources:
-                    _items.append(_item_sources.to_dict())
-            _dict['sources'] = _items
+        if self.benchmarks:
+            for _item_benchmarks in self.benchmarks:
+                if _item_benchmarks:
+                    _items.append(_item_benchmarks.to_dict())
+            _dict['benchmarks'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in dimensions (list)
         _items = []
         if self.dimensions:
@@ -113,7 +113,7 @@ class QueryBenchmarkViewEndpointInput(LazyValidatedModel):
             return cls.model_validate(obj)
 
         _data = {
-            "sources": [QueryBenchmarkViewEndpointInputSource.from_dict(_item) for _item in obj["sources"]] if obj.get("sources") is not None else None,
+            "benchmarks": [QueryBenchmarkViewEndpointInputBenchmark.from_dict(_item) for _item in obj["benchmarks"]] if obj.get("benchmarks") is not None else None,
             "dimensions": [QueryBenchmarkViewEndpointInputDimension.from_dict(_item) for _item in obj["dimensions"]] if obj.get("dimensions") is not None else None,
             "models": [QueryBenchmarkViewEndpointInputModelGroup.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
             "useWeightedScoring": obj.get("useWeightedScoring")

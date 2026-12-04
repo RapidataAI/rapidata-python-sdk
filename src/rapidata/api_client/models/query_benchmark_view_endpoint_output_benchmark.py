@@ -22,9 +22,9 @@ from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
 from typing_extensions import Self
 
-class QueryBenchmarkViewEndpointOutputSource(LazyValidatedModel):
+class QueryBenchmarkViewEndpointOutputBenchmark(LazyValidatedModel):
     """
-    QueryBenchmarkViewEndpointOutputSource
+    QueryBenchmarkViewEndpointOutputBenchmark
     """ # noqa: E501
     benchmark_id: StrictStr = Field(alias="benchmarkId")
     weight: Union[StrictFloat, StrictInt]
@@ -45,7 +45,7 @@ class QueryBenchmarkViewEndpointOutputSource(LazyValidatedModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointOutputSource from a JSON string"""
+        """Create an instance of QueryBenchmarkViewEndpointOutputBenchmark from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -70,7 +70,7 @@ class QueryBenchmarkViewEndpointOutputSource(LazyValidatedModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointOutputSource from a dict"""
+        """Create an instance of QueryBenchmarkViewEndpointOutputBenchmark from a dict"""
         if obj is None:
             return None
 

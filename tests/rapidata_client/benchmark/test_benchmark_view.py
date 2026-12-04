@@ -36,14 +36,14 @@ _OUTPUT = {
             "dimensions": [
                 {"name": "Realism", "score": 1003.456, "wins": 12, "totalMatches": 20}
             ],
-            "sources": [
+            "benchmarks": [
                 {"benchmarkId": "bmk_a", "wins": 20, "totalMatches": 30},
                 {"benchmarkId": "bmk_b", "wins": 10.5, "totalMatches": 20},
             ],
         }
     ],
     "matrix": {"index": ["Seedance"], "columns": ["Seedance"], "data": [[0.0]]},
-    "sources": [
+    "benchmarks": [
         {"benchmarkId": "bmk_a", "weight": 2.0, "totalResponses": 120},
         {"benchmarkId": "bmk_b", "weight": 0.5, "totalResponses": 0},
     ],
@@ -65,9 +65,9 @@ _OUTPUT = {
     "call, expected_body",
     [
         (
-            {"sources": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())]},
+            {"benchmarks": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())]},
             {
-                "sources": [
+                "benchmarks": [
                     {"benchmarkId": "bmk_a", "weight": 1.0},
                     {"benchmarkId": "bmk_b", "weight": 1.0},
                 ],
@@ -78,7 +78,7 @@ _OUTPUT = {
         ),
         (
             {
-                "sources": {"bmk_a": 2, "bmk_b": 0.5},
+                "benchmarks": {"bmk_a": 2, "bmk_b": 0.5},
                 "dimensions": {
                     "Realism": {
                         "leaderboard_ids": [
@@ -108,7 +108,7 @@ _OUTPUT = {
                 "use_weighted_scoring": True,
             },
             {
-                "sources": [
+                "benchmarks": [
                     {"benchmarkId": "bmk_a", "weight": 2.0},
                     {"benchmarkId": "bmk_b", "weight": 0.5},
                 ],
@@ -148,13 +148,13 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
             "total_matches": 50.0,
             "score": 1012.35,
             "Realism": 1003.46,
-            "sources": {
+            "benchmarks": {
                 "bmk_a": {"wins": 20, "total_matches": 30},
                 "bmk_b": {"wins": 10.5, "total_matches": 20},
             },
         }
     ]
-    assert view.sources.to_dict("records") == [
+    assert view.benchmarks.to_dict("records") == [
         {"benchmark_id": "bmk_a", "weight": 2.0, "total_responses": 120},
         {"benchmark_id": "bmk_b", "weight": 0.5, "total_responses": 0},
     ]

@@ -42,7 +42,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -70,10 +70,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> QueryBenchmarkViewEndpointOutput:
-        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
+        """Scores models as one benchmark whose leaderboards come from several benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
+        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
@@ -167,7 +167,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post_with_http_info(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -195,10 +195,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[QueryBenchmarkViewEndpointOutput]:
-        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
+        """Scores models as one benchmark whose leaderboards come from several benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
+        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
@@ -292,7 +292,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post_without_preload_content(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -320,10 +320,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
+        """Scores models as one benchmark whose leaderboards come from several benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
+        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
