@@ -28,6 +28,34 @@ for job in leaderboard.jobs:
     job_results = job.get_results()
 ```
 
+## Combine several benchmarks
+
+`client.mri.query_benchmark_view(benchmarks, models=None, use_weighted_scoring=False, ...)` ranks models across benchmarks: each benchmark is scored as its own overall standings, scaled to equal match-up mass, multiplied by its weight, then fitted together. Needs a current SDK (`pip install -U rapidata`); older versions lack the method.
+
+1. Find the benchmarks: `client.mri.find_benchmarks(name="Video Editing", amount=50)` (the default `amount` is 10, so a large set gets cut off).
+2. Run once without `models`. Participants whose names match (trimmed, case ignored) become one model.
+3. Read `view.models` (name → participant ids used) and `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`). Unmapped participants count in **no** score: a model named differently in one benchmark silently loses that benchmark.
+4. Fix the mapping: copy `view.models`, add the stray ids, pass it as `models=`.
+5. Set weights: a dict `{benchmark_or_id: weight}`; a list weighs each 1.0. Weights ≥ 0, at least one > 0, ids distinct, at most 100.
+
+```python
+benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
+view = client.mri.query_benchmark_view(benchmarks)   # equal weights, models matched by name
+print(view.unmapped_participants)                     # check before trusting the scores
+
+models = dict(view.models)
+models["Seedance 2 R2V"] = models["Seedance 2 R2V"] + ["participant_id_named_differently"]
+view = client.mri.query_benchmark_view(
+    {b: (2.0 if "Motion" in b.name else 1.0) for b in benchmarks},
+    models=models,
+    country=["US"],                                   # same filters as get_overall_standings
+)
+view.standings   # name, participant_ids, wins, total_matches, score, benchmarks
+view.matrix      # weighted wins of row over column
+```
+
+`standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` inside that benchmark. A benchmark the caller cannot read (or a deleted one) fails the whole call with 403; a 400 names the offending field, e.g. `models[2].participantIds[0]`.
+
 ## Vote aggregation (`VoteAggregation`)
 
 `VoteAggregation` controls how the individual annotator responses on a single matchup (one comparison of two models on one prompt) are aggregated into that matchup's result. Importable from the top-level `rapidata` package (and from `rapidata.types`).

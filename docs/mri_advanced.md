@@ -534,6 +534,38 @@ matrix = leaderboard.get_win_loss_matrix(
 )
 ```
 
+## Combining Benchmarks
+
+`client.mri.query_benchmark_view` ranks models across several benchmarks at once.
+Each benchmark is scored as its own overall standings, scaled to the same number of
+match-ups and multiplied by its weight, so a large benchmark does not drown out a
+small one.
+
+```python
+view = client.mri.query_benchmark_view(
+    {"benchmark_id_1": 1.0, "benchmark_id_2": 0.5},  # or a list for equal weights
+)
+
+print(view.standings)              # name, participant_ids, wins, total_matches, score, benchmarks
+print(view.matrix)                 # weighted head-to-head wins, as in get_win_loss_matrix
+print(view.models)                 # model name -> participant ids used
+print(view.unmapped_participants)  # left out of every score
+```
+
+The same model is a different participant in every benchmark. Without `models`,
+participants whose names match (trimmed, case ignored) count as one model. When the
+names differ, pass the mapping yourself:
+
+```python
+view = client.mri.query_benchmark_view(
+    ["benchmark_id_1", "benchmark_id_2"],
+    models={"Model A": ["participant_id_1", "participant_id_2"]},
+)
+```
+
+It accepts the same `tags`, `leaderboard_ids`, demographic, `run_id` and
+`include_deprecated` filters as `get_overall_standings`, plus `use_weighted_scoring`.
+
 ## Accessing the Underlying Jobs
 
 The standings and win/loss matrix are aggregates. If you need the raw responses
