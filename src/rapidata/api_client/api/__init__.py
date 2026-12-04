@@ -6,6 +6,7 @@ from rapidata.api_client.api.audience_api import AudienceApi
 from rapidata.api_client.api.auto_top_up_api import AutoTopUpApi
 from rapidata.api_client.api.batch_upload_api import BatchUploadApi
 from rapidata.api_client.api.benchmark_api import BenchmarkApi
+from rapidata.api_client.api.benchmark_view_api import BenchmarkViewApi
 from rapidata.api_client.api.billing_api import BillingApi
 from rapidata.api_client.api.billing_account_api import BillingAccountApi
 from rapidata.api_client.api.cache_api import CacheApi

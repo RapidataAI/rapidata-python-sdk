@@ -61,6 +61,7 @@ def _participant(id: str) -> BenchmarkParticipant:
                     {"benchmarkId": "bmk_b", "weight": 1.0},
                 ],
                 "models": None,
+                "useWeightedScoring": False,
             },
         ),
         (
@@ -72,6 +73,7 @@ def _participant(id: str) -> BenchmarkParticipant:
                     {"benchmarkId": "bmk_b", "weight": 0.5},
                 ],
                 "models": [{"name": "Seedance", "participantIds": ["p1", "p2"]}],
+                "useWeightedScoring": True,
             },
         ),
     ],
@@ -80,17 +82,19 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(
     benchmarks, models, expected_body
 ):
     svc = MagicMock()
-    post = svc.leaderboard.benchmark_api.benchmark_view_query_post
+    post = svc.leaderboard.benchmark_view_api.benchmark_view_query_post
     post.return_value = QueryBenchmarkViewEndpointOutput.from_dict(_OUTPUT)
 
     view = RapidataBenchmarkManager(svc).query_benchmark_view(
-        benchmarks, models=models, country=["US"]
+        benchmarks,
+        models=models,
+        use_weighted_scoring=expected_body["useWeightedScoring"],
+        country=["US"],
     )
 
     call = post.call_args.kwargs
     assert call["query_benchmark_view_endpoint_input"].to_dict() == expected_body
     assert call["country"].var_in == ["US"]
-    assert call["use_weighted_scoring"] is False
     assert call["include_deprecated_participants"] is None
     assert view.standings.to_dict("records") == [
         {

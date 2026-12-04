@@ -212,11 +212,10 @@ class RapidataBenchmarkManager:
         with tracer.start_as_current_span(
             "RapidataBenchmarkManager.query_benchmark_view"
         ):
-            output = self.__openapi_service.leaderboard.benchmark_api.benchmark_view_query_post(
+            output = self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
                 query_benchmark_view_endpoint_input=build_benchmark_view_input(
-                    benchmarks, models
+                    benchmarks, models, use_weighted_scoring
                 ),
-                use_weighted_scoring=use_weighted_scoring,
                 tags=in_filter(tags),
                 leaderboard_id=in_filter(leaderboard_ids),
                 **demographic_filters(

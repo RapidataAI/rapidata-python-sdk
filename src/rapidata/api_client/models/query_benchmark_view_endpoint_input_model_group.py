@@ -17,16 +17,17 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
 from typing_extensions import Self
 
-class QueryBenchmarkViewEndpointOutputModel(LazyValidatedModel):
+class QueryBenchmarkViewEndpointInputModelGroup(LazyValidatedModel):
     """
-    QueryBenchmarkViewEndpointOutputModel
+    QueryBenchmarkViewEndpointInputModelGroup
     """ # noqa: E501
-    name: StrictStr
+    name: Annotated[str, Field(strict=True, max_length=256)]
     participant_ids: List[StrictStr] = Field(alias="participantIds")
     __properties: ClassVar[List[str]] = ["name", "participantIds"]
 
@@ -44,7 +45,7 @@ class QueryBenchmarkViewEndpointOutputModel(LazyValidatedModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointOutputModel from a JSON string"""
+        """Create an instance of QueryBenchmarkViewEndpointInputModelGroup from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -69,7 +70,7 @@ class QueryBenchmarkViewEndpointOutputModel(LazyValidatedModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointOutputModel from a dict"""
+        """Create an instance of QueryBenchmarkViewEndpointInputModelGroup from a dict"""
         if obj is None:
             return None
 

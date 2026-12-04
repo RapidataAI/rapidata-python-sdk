@@ -15,10 +15,10 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark import QueryBenchmarkViewEndpointInputBenchmark
-from rapidata.api_client.models.query_benchmark_view_endpoint_input_model import QueryBenchmarkViewEndpointInputModel
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_model_group import QueryBenchmarkViewEndpointInputModelGroup
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -29,8 +29,9 @@ class QueryBenchmarkViewEndpointInput(LazyValidatedModel):
     QueryBenchmarkViewEndpointInput
     """ # noqa: E501
     benchmarks: List[QueryBenchmarkViewEndpointInputBenchmark]
-    models: Optional[List[QueryBenchmarkViewEndpointInputModel]] = None
-    __properties: ClassVar[List[str]] = ["benchmarks", "models"]
+    models: Optional[List[QueryBenchmarkViewEndpointInputModelGroup]] = None
+    use_weighted_scoring: Optional[StrictBool] = Field(default=None, description="Whether to apply weighted scoring based on user scores.", alias="useWeightedScoring")
+    __properties: ClassVar[List[str]] = ["benchmarks", "models", "useWeightedScoring"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -99,7 +100,8 @@ class QueryBenchmarkViewEndpointInput(LazyValidatedModel):
 
         _data = {
             "benchmarks": [QueryBenchmarkViewEndpointInputBenchmark.from_dict(_item) for _item in obj["benchmarks"]] if obj.get("benchmarks") is not None else None,
-            "models": [QueryBenchmarkViewEndpointInputModel.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None
+            "models": [QueryBenchmarkViewEndpointInputModelGroup.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
+            "useWeightedScoring": obj.get("useWeightedScoring")
         }
         try:
             _obj = cls.model_validate(_data)

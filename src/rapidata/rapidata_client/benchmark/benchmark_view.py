@@ -9,8 +9,8 @@ from rapidata.api_client.models.query_benchmark_view_endpoint_input import (
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark import (
     QueryBenchmarkViewEndpointInputBenchmark,
 )
-from rapidata.api_client.models.query_benchmark_view_endpoint_input_model import (
-    QueryBenchmarkViewEndpointInputModel,
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_model_group import (
+    QueryBenchmarkViewEndpointInputModelGroup,
 )
 
 if TYPE_CHECKING:
@@ -58,6 +58,7 @@ class BenchmarkViewResult:
 def build_benchmark_view_input(
     benchmarks: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
     models: Mapping[str, Sequence[ParticipantRef]] | None,
+    use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
     weights = (
         dict(benchmarks)
@@ -75,12 +76,13 @@ def build_benchmark_view_input(
             None
             if models is None
             else [
-                QueryBenchmarkViewEndpointInputModel(
+                QueryBenchmarkViewEndpointInputModelGroup(
                     name=name, participantIds=[_resolve_id(p) for p in participants]
                 )
                 for name, participants in models.items()
             ]
         ),
+        useWeightedScoring=use_weighted_scoring,
     )
 
 

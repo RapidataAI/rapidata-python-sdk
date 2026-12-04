@@ -18,7 +18,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_matrix import QueryBenchmarkViewEndpointOutputMatrix
-from rapidata.api_client.models.query_benchmark_view_endpoint_output_model import QueryBenchmarkViewEndpointOutputModel
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_model_group import QueryBenchmarkViewEndpointOutputModelGroup
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_standing import QueryBenchmarkViewEndpointOutputStanding
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_unmapped_participant import QueryBenchmarkViewEndpointOutputUnmappedParticipant
 from pydantic import ValidationError
@@ -31,10 +31,10 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
     QueryBenchmarkViewEndpointOutput
     """ # noqa: E501
     standings: List[QueryBenchmarkViewEndpointOutputStanding]
-    matrix: QueryBenchmarkViewEndpointOutputMatrix
-    models: List[QueryBenchmarkViewEndpointOutputModel]
+    matrix: QueryBenchmarkViewEndpointOutputMatrix = Field(description="The weighted win matrix between the models.")
+    models: List[QueryBenchmarkViewEndpointOutputModelGroup]
     unmapped_participants: List[QueryBenchmarkViewEndpointOutputUnmappedParticipant] = Field(alias="unmappedParticipants")
-    total_responses: StrictInt = Field(alias="totalResponses")
+    total_responses: StrictInt = Field(description="Total raw votes behind these standings under the current filter.", alias="totalResponses")
     __properties: ClassVar[List[str]] = ["standings", "matrix", "models", "unmappedParticipants", "totalResponses"]
 
     # model_config is inherited from LazyValidatedModel
@@ -110,7 +110,7 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
         _data = {
             "standings": [QueryBenchmarkViewEndpointOutputStanding.from_dict(_item) for _item in obj["standings"]] if obj.get("standings") is not None else None,
             "matrix": QueryBenchmarkViewEndpointOutputMatrix.from_dict(obj["matrix"]) if obj.get("matrix") is not None else None,
-            "models": [QueryBenchmarkViewEndpointOutputModel.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
+            "models": [QueryBenchmarkViewEndpointOutputModelGroup.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
             "unmappedParticipants": [QueryBenchmarkViewEndpointOutputUnmappedParticipant.from_dict(_item) for _item in obj["unmappedParticipants"]] if obj.get("unmappedParticipants") is not None else None,
             "totalResponses": obj.get("totalResponses")
         }

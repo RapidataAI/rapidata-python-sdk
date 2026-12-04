@@ -32,6 +32,7 @@ _API_IMPORTS = {
     "AutoTopUpApi": "rapidata.api_client.api.auto_top_up_api",
     "BatchUploadApi": "rapidata.api_client.api.batch_upload_api",
     "BenchmarkApi": "rapidata.api_client.api.benchmark_api",
+    "BenchmarkViewApi": "rapidata.api_client.api.benchmark_view_api",
     "BillingApi": "rapidata.api_client.api.billing_api",
     "BillingAccountApi": "rapidata.api_client.api.billing_account_api",
     "CacheApi": "rapidata.api_client.api.cache_api",
