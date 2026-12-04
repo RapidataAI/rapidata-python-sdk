@@ -23,6 +23,7 @@ from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.config import logger, tracer
 
 if TYPE_CHECKING:
+    from rapidata.rapidata_client.benchmark.benchmark_view import DimensionSpec
     from rapidata.rapidata_client.benchmark.participant.participant import (
         BenchmarkParticipant,
     )
@@ -157,12 +158,14 @@ class RapidataBenchmarkManager:
 
     def query_benchmark_view(
         self,
-        benchmarks: (
+        sources: (
             Mapping[RapidataBenchmark | str, float] | Sequence[RapidataBenchmark | str]
         ),
+        dimensions: Optional[Mapping[str, DimensionSpec]] = None,
         models: Optional[Mapping[str, Sequence[BenchmarkParticipant | str]]] = None,
         use_weighted_scoring: bool = False,
         tags: Optional[list[str]] = None,
+        benchmark_ids: Optional[list[str]] = None,
         leaderboard_ids: Optional[list[str]] = None,
         country: Optional[list[str]] = None,
         language: Optional[list[str]] = None,
@@ -173,22 +176,26 @@ class RapidataBenchmarkManager:
         include_deprecated: bool = False,
     ) -> BenchmarkViewResult:
         """
-        Combines several benchmarks into one set of standings.
+        Scores several benchmarks (the sources) as one virtual benchmark.
 
-        Each benchmark is scored as its own overall standings first, then scaled to the
-        same number of match-ups, multiplied by its weight, and fitted together. The
-        same model usually has a different participant in every benchmark: ``models``
-        says which participants are one model.
+        A dimension groups one leaderboard per source, e.g. every source's
+        "Realism" board. Each (source, dimension) board weighs
+        ``source weight x dimension weight``; all boards are blended with equal
+        match-up mass and fitted like a benchmark's overall standings. Every
+        dimension is also scored on its own across the sources.
 
         Args:
-            benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
-                benchmark 1.0. Weights must be >= 0 with at least one above 0.
+            sources: Benchmark (or benchmark id) to weight. A list weighs every
+                source 1.0. Weights must be >= 0 with at least one above 0.
+            dimensions: Dimension name to ``{"leaderboard_ids": [...], "weight": 1.0}``
+                (leaderboards or ids, at most one per source). If None, source
+                leaderboards whose names match (trimmed, case ignored) form one
+                dimension. The result's ``dimensions`` has the same shape.
             models: Model name to its participants (or participant ids) across the
-                benchmarks. If None, participants whose names match (trimmed, case
-                ignored) form one model; read the result's ``models`` and
-                ``unmapped_participants`` to check that mapping.
+                sources. If None, participants whose names match form one model.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
-            tags: Only count match-ups carrying one of these prompt tags.
+            tags: Only count match-ups on prompts carrying one of these tags.
+            benchmark_ids: Only count match-ups from these sources.
             leaderboard_ids: Only count match-ups from these leaderboards.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
@@ -199,14 +206,15 @@ class RapidataBenchmarkManager:
             include_deprecated: Also count deprecated models and their votes. (default: False)
 
         Returns:
-            A :class:`BenchmarkViewResult` with ``standings``, ``matrix``, ``models``,
-            ``unmapped_participants`` and ``total_responses``.
+            A :class:`BenchmarkViewResult`. Check ``sources`` (0 responses = did not
+            count), ``unmapped_leaderboards`` and ``unmapped_participants`` before
+            trusting the scores.
 
         Example:
             ```python
             view = client.mri.query_benchmark_view({"bmk_a": 1.0, "bmk_b": 0.5})
-            print(view.standings[["name", "score"]])
-            print(view.unmapped_participants)
+            print(view.standings)
+            print(view.unmapped_leaderboards, view.unmapped_participants)
             ```
         """
         with tracer.start_as_current_span(
@@ -214,9 +222,10 @@ class RapidataBenchmarkManager:
         ):
             output = self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
                 query_benchmark_view_endpoint_input=build_benchmark_view_input(
-                    benchmarks, models, use_weighted_scoring
+                    sources, dimensions, models, use_weighted_scoring
                 ),
                 tags=in_filter(tags),
+                benchmark_id=in_filter(benchmark_ids),
                 leaderboard_id=in_filter(leaderboard_ids),
                 **demographic_filters(
                     country, language, gender, age_bucket, occupation, run_id

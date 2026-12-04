@@ -42,7 +42,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally which participants form one model.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -50,6 +50,7 @@ class BenchmarkViewApi:
         occupation: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by occupation.")] = None,
         tags: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by tags.")] = None,
         participant_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by participant_id.")] = None,
+        benchmark_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by benchmark_id.")] = None,
         leaderboard_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by leaderboard_id.")] = None,
         run_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by run_id.")] = None,
         prompt_identifier: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by prompt_identifier.")] = None,
@@ -69,10 +70,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> QueryBenchmarkViewEndpointOutput:
-        """Scores models across several benchmarks, each weighted, from their votes.
+        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally which participants form one model. (required)
+        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
@@ -88,6 +89,8 @@ class BenchmarkViewApi:
         :type tags: AudienceAudienceIdJobsGetJobIdParameter
         :param participant_id: Filter by participant_id.
         :type participant_id: AudienceAudienceIdJobsGetJobIdParameter
+        :param benchmark_id: Filter by benchmark_id.
+        :type benchmark_id: AudienceAudienceIdJobsGetJobIdParameter
         :param leaderboard_id: Filter by leaderboard_id.
         :type leaderboard_id: AudienceAudienceIdJobsGetJobIdParameter
         :param run_id: Filter by run_id.
@@ -131,6 +134,7 @@ class BenchmarkViewApi:
             occupation=occupation,
             tags=tags,
             participant_id=participant_id,
+            benchmark_id=benchmark_id,
             leaderboard_id=leaderboard_id,
             run_id=run_id,
             prompt_identifier=prompt_identifier,
@@ -163,7 +167,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post_with_http_info(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally which participants form one model.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -171,6 +175,7 @@ class BenchmarkViewApi:
         occupation: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by occupation.")] = None,
         tags: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by tags.")] = None,
         participant_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by participant_id.")] = None,
+        benchmark_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by benchmark_id.")] = None,
         leaderboard_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by leaderboard_id.")] = None,
         run_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by run_id.")] = None,
         prompt_identifier: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by prompt_identifier.")] = None,
@@ -190,10 +195,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[QueryBenchmarkViewEndpointOutput]:
-        """Scores models across several benchmarks, each weighted, from their votes.
+        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally which participants form one model. (required)
+        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
@@ -209,6 +214,8 @@ class BenchmarkViewApi:
         :type tags: AudienceAudienceIdJobsGetJobIdParameter
         :param participant_id: Filter by participant_id.
         :type participant_id: AudienceAudienceIdJobsGetJobIdParameter
+        :param benchmark_id: Filter by benchmark_id.
+        :type benchmark_id: AudienceAudienceIdJobsGetJobIdParameter
         :param leaderboard_id: Filter by leaderboard_id.
         :type leaderboard_id: AudienceAudienceIdJobsGetJobIdParameter
         :param run_id: Filter by run_id.
@@ -252,6 +259,7 @@ class BenchmarkViewApi:
             occupation=occupation,
             tags=tags,
             participant_id=participant_id,
+            benchmark_id=benchmark_id,
             leaderboard_id=leaderboard_id,
             run_id=run_id,
             prompt_identifier=prompt_identifier,
@@ -284,7 +292,7 @@ class BenchmarkViewApi:
     @validate_call
     def benchmark_view_query_post_without_preload_content(
         self,
-        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The benchmarks with their weights, and optionally which participants form one model.")],
+        query_benchmark_view_endpoint_input: Annotated[QueryBenchmarkViewEndpointInput, Field(description="The source benchmarks with their weights, and optionally the dimensions and models to group them into.")],
         country: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by country.")] = None,
         language: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by language.")] = None,
         gender: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by gender.")] = None,
@@ -292,6 +300,7 @@ class BenchmarkViewApi:
         occupation: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by occupation.")] = None,
         tags: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by tags.")] = None,
         participant_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by participant_id.")] = None,
+        benchmark_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by benchmark_id.")] = None,
         leaderboard_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by leaderboard_id.")] = None,
         run_id: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by run_id.")] = None,
         prompt_identifier: Annotated[Optional[AudienceAudienceIdJobsGetJobIdParameter], Field(description="Filter by prompt_identifier.")] = None,
@@ -311,10 +320,10 @@ class BenchmarkViewApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Scores models across several benchmarks, each weighted, from their votes.
+        """Scores models as one benchmark whose leaderboards come from several source benchmarks, each weighted.
 
 
-        :param query_benchmark_view_endpoint_input: The benchmarks with their weights, and optionally which participants form one model. (required)
+        :param query_benchmark_view_endpoint_input: The source benchmarks with their weights, and optionally the dimensions and models to group them into. (required)
         :type query_benchmark_view_endpoint_input: QueryBenchmarkViewEndpointInput
         :param country: Filter by country.
         :type country: AudienceAudienceIdJobsGetJobIdParameter
@@ -330,6 +339,8 @@ class BenchmarkViewApi:
         :type tags: AudienceAudienceIdJobsGetJobIdParameter
         :param participant_id: Filter by participant_id.
         :type participant_id: AudienceAudienceIdJobsGetJobIdParameter
+        :param benchmark_id: Filter by benchmark_id.
+        :type benchmark_id: AudienceAudienceIdJobsGetJobIdParameter
         :param leaderboard_id: Filter by leaderboard_id.
         :type leaderboard_id: AudienceAudienceIdJobsGetJobIdParameter
         :param run_id: Filter by run_id.
@@ -373,6 +384,7 @@ class BenchmarkViewApi:
             occupation=occupation,
             tags=tags,
             participant_id=participant_id,
+            benchmark_id=benchmark_id,
             leaderboard_id=leaderboard_id,
             run_id=run_id,
             prompt_identifier=prompt_identifier,
@@ -408,6 +420,7 @@ class BenchmarkViewApi:
         occupation,
         tags,
         participant_id,
+        benchmark_id,
         leaderboard_id,
         run_id,
         prompt_identifier,
@@ -541,6 +554,21 @@ class BenchmarkViewApi:
                             _query_params.append(('participant_id[' + _k + ']', _item))
                     else:
                         _query_params.append(('participant_id[' + _k + ']', _v))
+        if benchmark_id is not None:
+            _param_val = benchmark_id
+            if hasattr(_param_val, 'to_dict'):
+                _param_val = _param_val.to_dict()
+            if isinstance(_param_val, dict):
+                for _k, _v in _param_val.items():
+                    if _v is None:
+                        continue
+                    if isinstance(_v, list):
+                        # Explode list operator values (e.g. `in`) into repeated
+                        # params: field[in]=a&field[in]=b.
+                        for _item in _v:
+                            _query_params.append(('benchmark_id[' + _k + ']', _item))
+                    else:
+                        _query_params.append(('benchmark_id[' + _k + ']', _v))
         if leaderboard_id is not None:
             _param_val = leaderboard_id
             if hasattr(_param_val, 'to_dict'):

@@ -17,9 +17,12 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_dimension import QueryBenchmarkViewEndpointOutputDimension
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_matrix import QueryBenchmarkViewEndpointOutputMatrix
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_model_group import QueryBenchmarkViewEndpointOutputModelGroup
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_source import QueryBenchmarkViewEndpointOutputSource
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_standing import QueryBenchmarkViewEndpointOutputStanding
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_unmapped_leaderboard import QueryBenchmarkViewEndpointOutputUnmappedLeaderboard
 from rapidata.api_client.models.query_benchmark_view_endpoint_output_unmapped_participant import QueryBenchmarkViewEndpointOutputUnmappedParticipant
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -32,10 +35,13 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
     """ # noqa: E501
     standings: List[QueryBenchmarkViewEndpointOutputStanding]
     matrix: QueryBenchmarkViewEndpointOutputMatrix = Field(description="The weighted win matrix between the models.")
+    sources: List[QueryBenchmarkViewEndpointOutputSource]
+    dimensions: List[QueryBenchmarkViewEndpointOutputDimension]
     models: List[QueryBenchmarkViewEndpointOutputModelGroup]
+    unmapped_leaderboards: List[QueryBenchmarkViewEndpointOutputUnmappedLeaderboard] = Field(alias="unmappedLeaderboards")
     unmapped_participants: List[QueryBenchmarkViewEndpointOutputUnmappedParticipant] = Field(alias="unmappedParticipants")
     total_responses: StrictInt = Field(description="Total raw votes behind these standings under the current filter.", alias="totalResponses")
-    __properties: ClassVar[List[str]] = ["standings", "matrix", "models", "unmappedParticipants", "totalResponses"]
+    __properties: ClassVar[List[str]] = ["standings", "matrix", "sources", "dimensions", "models", "unmappedLeaderboards", "unmappedParticipants", "totalResponses"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -82,6 +88,20 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of matrix
         if self.matrix:
             _dict['matrix'] = self.matrix.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in sources (list)
+        _items = []
+        if self.sources:
+            for _item_sources in self.sources:
+                if _item_sources:
+                    _items.append(_item_sources.to_dict())
+            _dict['sources'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in dimensions (list)
+        _items = []
+        if self.dimensions:
+            for _item_dimensions in self.dimensions:
+                if _item_dimensions:
+                    _items.append(_item_dimensions.to_dict())
+            _dict['dimensions'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in models (list)
         _items = []
         if self.models:
@@ -89,6 +109,13 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
                 if _item_models:
                     _items.append(_item_models.to_dict())
             _dict['models'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in unmapped_leaderboards (list)
+        _items = []
+        if self.unmapped_leaderboards:
+            for _item_unmapped_leaderboards in self.unmapped_leaderboards:
+                if _item_unmapped_leaderboards:
+                    _items.append(_item_unmapped_leaderboards.to_dict())
+            _dict['unmappedLeaderboards'] = _items
         # override the default output from pydantic by calling `to_dict()` of each item in unmapped_participants (list)
         _items = []
         if self.unmapped_participants:
@@ -110,7 +137,10 @@ class QueryBenchmarkViewEndpointOutput(LazyValidatedModel):
         _data = {
             "standings": [QueryBenchmarkViewEndpointOutputStanding.from_dict(_item) for _item in obj["standings"]] if obj.get("standings") is not None else None,
             "matrix": QueryBenchmarkViewEndpointOutputMatrix.from_dict(obj["matrix"]) if obj.get("matrix") is not None else None,
+            "sources": [QueryBenchmarkViewEndpointOutputSource.from_dict(_item) for _item in obj["sources"]] if obj.get("sources") is not None else None,
+            "dimensions": [QueryBenchmarkViewEndpointOutputDimension.from_dict(_item) for _item in obj["dimensions"]] if obj.get("dimensions") is not None else None,
             "models": [QueryBenchmarkViewEndpointOutputModelGroup.from_dict(_item) for _item in obj["models"]] if obj.get("models") is not None else None,
+            "unmappedLeaderboards": [QueryBenchmarkViewEndpointOutputUnmappedLeaderboard.from_dict(_item) for _item in obj["unmappedLeaderboards"]] if obj.get("unmappedLeaderboards") is not None else None,
             "unmappedParticipants": [QueryBenchmarkViewEndpointOutputUnmappedParticipant.from_dict(_item) for _item in obj["unmappedParticipants"]] if obj.get("unmappedParticipants") is not None else None,
             "totalResponses": obj.get("totalResponses")
         }

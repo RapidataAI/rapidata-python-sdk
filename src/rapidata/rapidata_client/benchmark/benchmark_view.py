@@ -1,22 +1,29 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Sequence, TYPE_CHECKING, Union
+from typing import Mapping, Sequence, TYPE_CHECKING, TypedDict, Union
 
 from rapidata.api_client.models.query_benchmark_view_endpoint_input import (
     QueryBenchmarkViewEndpointInput,
 )
-from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark import (
-    QueryBenchmarkViewEndpointInputBenchmark,
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_dimension import (
+    QueryBenchmarkViewEndpointInputDimension,
 )
 from rapidata.api_client.models.query_benchmark_view_endpoint_input_model_group import (
     QueryBenchmarkViewEndpointInputModelGroup,
 )
+from rapidata.api_client.models.query_benchmark_view_endpoint_input_source import (
+    QueryBenchmarkViewEndpointInputSource,
+)
 
 if TYPE_CHECKING:
     import pandas as pd
+    from typing_extensions import NotRequired
     from rapidata.api_client.models.query_benchmark_view_endpoint_output import (
         QueryBenchmarkViewEndpointOutput,
+    )
+    from rapidata.rapidata_client.benchmark.leaderboard.rapidata_leaderboard import (
+        RapidataLeaderboard,
     )
     from rapidata.rapidata_client.benchmark.participant.participant import (
         BenchmarkParticipant,
@@ -26,52 +33,81 @@ if TYPE_CHECKING:
     )
 
     BenchmarkRef = Union[RapidataBenchmark, str]
+    LeaderboardRef = Union[RapidataLeaderboard, str]
     ParticipantRef = Union[BenchmarkParticipant, str]
+
+    class DimensionSpec(TypedDict):
+        leaderboard_ids: Sequence[LeaderboardRef]
+        weight: NotRequired[float]
+
+
+class BenchmarkViewDimension(TypedDict):
+    weight: float
+    leaderboard_ids: list[str]
 
 
 @dataclass(frozen=True)
 class BenchmarkViewResult:
-    """The standings of several benchmarks combined into one view.
+    """Several benchmarks (the view's sources) scored as one virtual benchmark.
 
     Attributes:
         standings: One row per model, strongest first: ``name``, ``participant_ids``,
-            ``wins``, ``total_matches``, ``score``, and ``benchmarks``, which maps each
-            benchmark id to the model's ``{"wins", "total_matches"}`` inside that
-            benchmark's own overall standings.
+            ``wins``, ``total_matches``, ``score``, one score column per dimension
+            (named after it), and ``sources``, which maps each source benchmark id to
+            the model's ``{"wins", "total_matches"}`` in that benchmark.
         matrix: Square DataFrame indexed by model name on both axes; cell ``[i, j]``
             holds the weighted wins of model ``i`` over model ``j``.
-        models: The mapping used, model name to participant ids. When the query
-            passed no ``models``, this is the server's name-based suggestion.
-        unmapped_participants: Participants of the listed benchmarks that belong to no
-            model and were left out of every score: ``participant_id``,
-            ``benchmark_id``, ``name``.
+        sources: ``benchmark_id``, ``weight``, ``total_responses``; a source with 0
+            responses did not count.
+        dimensions: The dimensions used, name to ``{"weight", "leaderboard_ids"}``.
+        models: The models used, name to participant ids.
+        unmapped_participants: Participants in no model, left out of every score:
+            ``participant_id``, ``benchmark_id``, ``name``.
+        unmapped_leaderboards: Source leaderboards in no dimension, left out of
+            every score: ``leaderboard_id``, ``benchmark_id``, ``name``.
         total_responses: The number of votes behind the view.
     """
 
     standings: pd.DataFrame
     matrix: pd.DataFrame
+    sources: pd.DataFrame
+    dimensions: dict[str, BenchmarkViewDimension]
     models: dict[str, list[str]]
     unmapped_participants: pd.DataFrame
+    unmapped_leaderboards: pd.DataFrame
     total_responses: int
 
 
 def build_benchmark_view_input(
-    benchmarks: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
+    sources: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
+    dimensions: Mapping[str, DimensionSpec] | None,
     models: Mapping[str, Sequence[ParticipantRef]] | None,
     use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
     weights = (
-        dict(benchmarks)
-        if isinstance(benchmarks, Mapping)
-        else {benchmark: 1.0 for benchmark in benchmarks}
+        dict(sources)
+        if isinstance(sources, Mapping)
+        else {source: 1.0 for source in sources}
     )
     return QueryBenchmarkViewEndpointInput(
-        benchmarks=[
-            QueryBenchmarkViewEndpointInputBenchmark(
-                benchmarkId=_resolve_id(benchmark), weight=float(weight)
+        sources=[
+            QueryBenchmarkViewEndpointInputSource(
+                benchmarkId=_resolve_id(source), weight=float(weight)
             )
-            for benchmark, weight in weights.items()
+            for source, weight in weights.items()
         ],
+        dimensions=(
+            None
+            if dimensions is None
+            else [
+                QueryBenchmarkViewEndpointInputDimension(
+                    name=name,
+                    weight=float(spec.get("weight", 1.0)),
+                    leaderboardIds=[_resolve_id(lb) for lb in spec["leaderboard_ids"]],
+                )
+                for name, spec in dimensions.items()
+            ]
+        ),
         models=(
             None
             if models is None
@@ -91,6 +127,7 @@ def convert_benchmark_view_output(
 ) -> BenchmarkViewResult:
     import pandas as pd
 
+    dimension_names = [dimension.name for dimension in output.dimensions]
     standings = pd.DataFrame(
         [
             {
@@ -98,54 +135,84 @@ def convert_benchmark_view_output(
                 "participant_ids": list(standing.participant_ids),
                 "wins": standing.wins,
                 "total_matches": standing.total_matches,
-                "score": (
-                    round(standing.score, 2) if standing.score is not None else None
-                ),
-                "benchmarks": {
+                "score": _round_score(standing.score),
+                **{
+                    dimension.name: _round_score(dimension.score)
+                    for dimension in standing.dimensions
+                },
+                "sources": {
                     record.benchmark_id: {
                         "wins": record.wins,
                         "total_matches": record.total_matches,
                     }
-                    for record in standing.benchmarks
+                    for record in standing.sources
                 },
             }
             for standing in output.standings
         ],
         columns=pd.Index(
-            [
-                "name",
-                "participant_ids",
-                "wins",
-                "total_matches",
-                "score",
-                "benchmarks",
-            ]
+            ["name", "participant_ids", "wins", "total_matches", "score"]
+            + dimension_names
+            + ["sources"]
         ),
-    )
-    matrix = pd.DataFrame(
-        data=output.matrix.data,
-        index=pd.Index(output.matrix.index),
-        columns=pd.Index(output.matrix.columns),
-    )
-    unmapped = pd.DataFrame(
-        [
-            {
-                "participant_id": participant.participant_id,
-                "benchmark_id": participant.benchmark_id,
-                "name": participant.name,
-            }
-            for participant in output.unmapped_participants
-        ],
-        columns=pd.Index(["participant_id", "benchmark_id", "name"]),
     )
     return BenchmarkViewResult(
         standings=standings,
-        matrix=matrix,
+        matrix=pd.DataFrame(
+            data=output.matrix.data,
+            index=pd.Index(output.matrix.index),
+            columns=pd.Index(output.matrix.columns),
+        ),
+        sources=pd.DataFrame(
+            [
+                {
+                    "benchmark_id": source.benchmark_id,
+                    "weight": source.weight,
+                    "total_responses": source.total_responses,
+                }
+                for source in output.sources
+            ],
+            columns=pd.Index(["benchmark_id", "weight", "total_responses"]),
+        ),
+        dimensions={
+            dimension.name: BenchmarkViewDimension(
+                weight=dimension.weight,
+                leaderboard_ids=list(dimension.leaderboard_ids),
+            )
+            for dimension in output.dimensions
+        },
         models={model.name: list(model.participant_ids) for model in output.models},
-        unmapped_participants=unmapped,
+        unmapped_participants=pd.DataFrame(
+            [
+                {
+                    "participant_id": participant.participant_id,
+                    "benchmark_id": participant.benchmark_id,
+                    "name": participant.name,
+                }
+                for participant in output.unmapped_participants
+            ],
+            columns=pd.Index(["participant_id", "benchmark_id", "name"]),
+        ),
+        unmapped_leaderboards=pd.DataFrame(
+            [
+                {
+                    "leaderboard_id": leaderboard.leaderboard_id,
+                    "benchmark_id": leaderboard.benchmark_id,
+                    "name": leaderboard.name,
+                }
+                for leaderboard in output.unmapped_leaderboards
+            ],
+            columns=pd.Index(["leaderboard_id", "benchmark_id", "name"]),
+        ),
         total_responses=output.total_responses,
     )
 
 
-def _resolve_id(ref: RapidataBenchmark | BenchmarkParticipant | str) -> str:
+def _round_score(score: float | None) -> float | None:
+    return round(score, 2) if score is not None else None
+
+
+def _resolve_id(
+    ref: RapidataBenchmark | RapidataLeaderboard | BenchmarkParticipant | str,
+) -> str:
     return ref if isinstance(ref, str) else ref.id

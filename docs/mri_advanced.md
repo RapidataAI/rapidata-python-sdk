@@ -536,35 +536,43 @@ matrix = leaderboard.get_win_loss_matrix(
 
 ## Combining Benchmarks
 
-`client.mri.query_benchmark_view` ranks models across several benchmarks at once.
-Each benchmark is scored as its own overall standings, scaled to the same number of
-match-ups and multiplied by its weight, so a large benchmark does not drown out a
-small one.
+`client.mri.query_benchmark_view` scores several benchmarks, its **sources**, as one
+virtual benchmark. A **dimension** groups one leaderboard per source, such as every
+source's "Realism" board. Each board weighs `source weight x dimension weight`, all
+boards are blended with equal match-up mass, and every dimension is also scored on its
+own across the sources.
 
 ```python
 view = client.mri.query_benchmark_view(
     {"benchmark_id_1": 1.0, "benchmark_id_2": 0.5},  # or a list for equal weights
 )
 
-print(view.standings)              # name, participant_ids, wins, total_matches, score, benchmarks
-print(view.matrix)                 # weighted head-to-head wins, as in get_win_loss_matrix
-print(view.models)                 # model name -> participant ids used
-print(view.unmapped_participants)  # left out of every score
+print(view.standings)              # name, participant_ids, wins, total_matches, score,
+                                   # one score column per dimension, sources
+print(view.sources)                # benchmark_id, weight, total_responses (0 = did not count)
+print(view.dimensions)             # dimension name -> {"weight", "leaderboard_ids"}
+print(view.models)                 # model name -> participant ids
+print(view.unmapped_leaderboards)  # in no dimension, left out of every score
+print(view.unmapped_participants)  # in no model, left out of every score
+print(view.matrix)                 # weighted head-to-head wins
 ```
 
-The same model is a different participant in every benchmark. Without `models`,
-participants whose names match (trimmed, case ignored) count as one model. When the
-names differ, pass the mapping yourself:
+Without `dimensions`, source leaderboards with matching names (trimmed, case
+ignored) form one dimension; without `models`, participants with matching names form
+one model. When names differ, pass the mapping yourself, in the same shape the result
+returns:
 
 ```python
 view = client.mri.query_benchmark_view(
     ["benchmark_id_1", "benchmark_id_2"],
+    dimensions={"Realism": {"leaderboard_ids": ["leaderboard_id_1", "leaderboard_id_2"], "weight": 2.0}},
     models={"Model A": ["participant_id_1", "participant_id_2"]},
 )
 ```
 
-It accepts the same `tags`, `leaderboard_ids`, demographic, `run_id` and
-`include_deprecated` filters as `get_overall_standings`, plus `use_weighted_scoring`.
+It filters like a benchmark page: `tags`, `benchmark_ids` (a subset of the sources),
+`leaderboard_ids`, the demographic filters, `run_id` and `include_deprecated`, plus
+`use_weighted_scoring`.
 
 ## Accessing the Underlying Jobs
 

@@ -30,31 +30,35 @@ for job in leaderboard.jobs:
 
 ## Combine several benchmarks
 
-`client.mri.query_benchmark_view(benchmarks, models=None, use_weighted_scoring=False, ...)` ranks models across benchmarks: each benchmark is scored as its own overall standings, scaled to equal match-up mass, multiplied by its weight, then fitted together. Needs a current SDK (`pip install -U rapidata`); older versions lack the method.
+`client.mri.query_benchmark_view(sources, dimensions=None, models=None, use_weighted_scoring=False, ...)` scores several benchmarks (**sources**) as one virtual benchmark. A **dimension** is one leaderboard per source (e.g. every source's "Realism" board); each board weighs `source weight × dimension weight`, all are blended with equal match-up mass, and each dimension is also scored on its own. Needs a current SDK (`pip install -U rapidata`); older versions lack the method.
 
-1. Find the benchmarks: `client.mri.find_benchmarks(name="Video Editing", amount=50)` (the default `amount` is 10, so a large set gets cut off).
-2. Run once without `models`. Participants whose names match (trimmed, case ignored) become one model.
-3. Read `view.models` (name → participant ids used) and `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`). Unmapped participants count in **no** score: a model named differently in one benchmark silently loses that benchmark.
-4. Fix the mapping: copy `view.models`, add the stray ids, pass it as `models=`.
-5. Set weights: a dict `{benchmark_or_id: weight}`; a list weighs each 1.0. Weights ≥ 0, at least one > 0, ids distinct, at most 100.
+1. Find the sources: `client.mri.find_benchmarks(name="Video Editing", amount=50)` (the default `amount` is 10, so a large set gets cut off).
+2. Run once without `dimensions` and `models`: leaderboards, and participants, whose names match (trimmed, case ignored) are grouped.
+3. Check the grouping before trusting any score; each of these is left out **silently**:
+   - `view.sources`: a source with `total_responses == 0` did not count.
+   - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no dimension.
+   - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
+4. Fix the mapping: copy `view.dimensions` (name → `{"weight", "leaderboard_ids"}`, at most one board per source) or `view.models` (name → participant ids), add the strays, pass them back.
+5. Set weights: sources as `{benchmark_or_id: weight}` (a list weighs each 1.0), dimensions via their `"weight"` (default 1.0). Weights ≥ 0 with one > 0; at most 100 sources.
 
 ```python
-benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
-view = client.mri.query_benchmark_view(benchmarks)   # equal weights, models matched by name
-print(view.unmapped_participants)                     # check before trusting the scores
+sources = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
+view = client.mri.query_benchmark_view(sources)        # grouped by name
+print(view.sources, view.unmapped_leaderboards, view.unmapped_participants)
 
+dimensions = {name: dict(d) for name, d in view.dimensions.items()}
+dimensions["Realism"]["weight"] = 2.0
 models = dict(view.models)
 models["Seedance 2 R2V"] = models["Seedance 2 R2V"] + ["participant_id_named_differently"]
 view = client.mri.query_benchmark_view(
-    {b: (2.0 if "Motion" in b.name else 1.0) for b in benchmarks},
-    models=models,
-    country=["US"],                                   # same filters as get_overall_standings
+    {b: 1.0 for b in sources}, dimensions=dimensions, models=models,
+    country=["US"],                                    # filters like a benchmark page
 )
-view.standings   # name, participant_ids, wins, total_matches, score, benchmarks
+view.standings   # name, participant_ids, wins, total_matches, score, <one column per dimension>, sources
 view.matrix      # weighted wins of row over column
 ```
 
-`standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` inside that benchmark. A benchmark the caller cannot read (or a deleted one) fails the whole call with 403; a 400 names the offending field, e.g. `models[2].participantIds[0]`.
+Filters: `tags`, `benchmark_ids` (score only some sources), `leaderboard_ids`, the voter-demographic filters, `run_id`, `include_deprecated`. `standings["sources"]` maps each source id to the model's `{"wins", "total_matches"}` there. A source the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `dimensions[1].leaderboardIds[0]`.
 
 ## Vote aggregation (`VoteAggregation`)
 

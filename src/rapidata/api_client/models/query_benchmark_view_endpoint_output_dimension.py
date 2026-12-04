@@ -22,13 +22,14 @@ from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
 from typing_extensions import Self
 
-class QueryBenchmarkViewEndpointInputBenchmark(LazyValidatedModel):
+class QueryBenchmarkViewEndpointOutputDimension(LazyValidatedModel):
     """
-    QueryBenchmarkViewEndpointInputBenchmark
+    QueryBenchmarkViewEndpointOutputDimension
     """ # noqa: E501
-    benchmark_id: StrictStr = Field(alias="benchmarkId")
+    name: StrictStr
     weight: Union[StrictFloat, StrictInt]
-    __properties: ClassVar[List[str]] = ["benchmarkId", "weight"]
+    leaderboard_ids: List[StrictStr] = Field(alias="leaderboardIds")
+    __properties: ClassVar[List[str]] = ["name", "weight", "leaderboardIds"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -44,7 +45,7 @@ class QueryBenchmarkViewEndpointInputBenchmark(LazyValidatedModel):
 
     @classmethod
     def from_json(cls, json_str: str) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointInputBenchmark from a JSON string"""
+        """Create an instance of QueryBenchmarkViewEndpointOutputDimension from a JSON string"""
         return cls.from_dict(json.loads(json_str))
 
     def to_dict(self) -> Dict[str, Any]:
@@ -69,7 +70,7 @@ class QueryBenchmarkViewEndpointInputBenchmark(LazyValidatedModel):
 
     @classmethod
     def from_dict(cls, obj: Optional[Dict[str, Any]]) -> Optional[Self]:
-        """Create an instance of QueryBenchmarkViewEndpointInputBenchmark from a dict"""
+        """Create an instance of QueryBenchmarkViewEndpointOutputDimension from a dict"""
         if obj is None:
             return None
 
@@ -77,8 +78,9 @@ class QueryBenchmarkViewEndpointInputBenchmark(LazyValidatedModel):
             return cls.model_validate(obj)
 
         _data = {
-            "benchmarkId": obj.get("benchmarkId"),
-            "weight": obj.get("weight")
+            "name": obj.get("name"),
+            "weight": obj.get("weight"),
+            "leaderboardIds": obj.get("leaderboardIds")
         }
         try:
             _obj = cls.model_validate(_data)

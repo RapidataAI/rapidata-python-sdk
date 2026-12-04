@@ -19,7 +19,8 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, Stri
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.confidence_interval import ConfidenceInterval
 from rapidata.api_client.models.model_license_type import ModelLicenseType
-from rapidata.api_client.models.query_benchmark_view_endpoint_output_benchmark_record import QueryBenchmarkViewEndpointOutputBenchmarkRecord
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_dimension_score import QueryBenchmarkViewEndpointOutputDimensionScore
+from rapidata.api_client.models.query_benchmark_view_endpoint_output_source_record import QueryBenchmarkViewEndpointOutputSourceRecord
 from rapidata.api_client.models.standing_status import StandingStatus
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -46,8 +47,9 @@ class QueryBenchmarkViewEndpointOutputStanding(LazyValidatedModel):
     is_deprecated: StrictBool = Field(alias="isDeprecated")
     is_public: StrictBool = Field(alias="isPublic")
     is_candidate: StrictBool = Field(alias="isCandidate")
-    benchmarks: List[QueryBenchmarkViewEndpointOutputBenchmarkRecord]
-    __properties: ClassVar[List[str]] = ["name", "participantIds", "family", "lab", "proprietaryName", "licenseType", "logo", "status", "score", "confidenceInterval", "wins", "totalMatches", "responseCount", "isDeprecated", "isPublic", "isCandidate", "benchmarks"]
+    dimensions: List[QueryBenchmarkViewEndpointOutputDimensionScore]
+    sources: List[QueryBenchmarkViewEndpointOutputSourceRecord]
+    __properties: ClassVar[List[str]] = ["name", "participantIds", "family", "lab", "proprietaryName", "licenseType", "logo", "status", "score", "confidenceInterval", "wins", "totalMatches", "responseCount", "isDeprecated", "isPublic", "isCandidate", "dimensions", "sources"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -87,13 +89,20 @@ class QueryBenchmarkViewEndpointOutputStanding(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of confidence_interval
         if self.confidence_interval:
             _dict['confidenceInterval'] = self.confidence_interval.to_dict()
-        # override the default output from pydantic by calling `to_dict()` of each item in benchmarks (list)
+        # override the default output from pydantic by calling `to_dict()` of each item in dimensions (list)
         _items = []
-        if self.benchmarks:
-            for _item_benchmarks in self.benchmarks:
-                if _item_benchmarks:
-                    _items.append(_item_benchmarks.to_dict())
-            _dict['benchmarks'] = _items
+        if self.dimensions:
+            for _item_dimensions in self.dimensions:
+                if _item_dimensions:
+                    _items.append(_item_dimensions.to_dict())
+            _dict['dimensions'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in sources (list)
+        _items = []
+        if self.sources:
+            for _item_sources in self.sources:
+                if _item_sources:
+                    _items.append(_item_sources.to_dict())
+            _dict['sources'] = _items
         # set to None if family (nullable) is None
         # and model_fields_set contains the field
         if self.family is None and "family" in self.model_fields_set:
@@ -157,7 +166,8 @@ class QueryBenchmarkViewEndpointOutputStanding(LazyValidatedModel):
             "isDeprecated": obj.get("isDeprecated"),
             "isPublic": obj.get("isPublic"),
             "isCandidate": obj.get("isCandidate"),
-            "benchmarks": [QueryBenchmarkViewEndpointOutputBenchmarkRecord.from_dict(_item) for _item in obj["benchmarks"]] if obj.get("benchmarks") is not None else None
+            "dimensions": [QueryBenchmarkViewEndpointOutputDimensionScore.from_dict(_item) for _item in obj["dimensions"]] if obj.get("dimensions") is not None else None,
+            "sources": [QueryBenchmarkViewEndpointOutputSourceRecord.from_dict(_item) for _item in obj["sources"]] if obj.get("sources") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)
