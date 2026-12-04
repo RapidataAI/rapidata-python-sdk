@@ -48,3 +48,24 @@ client.flow.preheat()  # ~5 minutes before a latency-sensitive batch of flow ite
 It applies to ranking and classify flows alike (`python -m rapidata skill flows`).
 
 <!-- end capability -->
+<!-- capability: OpenRapidAuthoring -->
+## Revising Open job definitions from an instruction
+
+For an Open job definition (a custom rapid UI), an authoring agent can rewrite and verify a new revision from a plain-words change instead of editing the bundle by hand. Authoring takes about 5 to 15 minutes and is billed once the revision reaches `Review`.
+
+<!-- when enabled -->
+```python
+revision = job_def.revise("Make the answer buttons larger on phones.")  # ≤4000 chars; bases on newest revision with a rapid
+revision.wait(timeout=1800)                   # Authoring -> Pending -> Review; raises RuntimeError on Failed
+print(revision.summary)                       # what the agent changed
+print(revision.preview_url(language="en"))
+revision.download_screenshots("screenshots")  # or read revision.screenshots (URLs)
+revision.accept()                             # Review -> Completed
+job_def.reload(revision.revision)             # job_def stays on its old revision until reloaded
+```
+
+- On `Failed`, `wait()` raises `RuntimeError`; inspect `revision.failure_message` and `revision.failure_category`.
+- `revise()` raises `SpendLimitError` (402), `AuthoringInProgressError` (another revision is authoring), `RevisionConflictError`, or `PermissionError` (capability not enabled).
+- Authored revisions also pass through `Authoring` and `Review` states. A `job_def` loaded at an `Authoring`/`Failed` revision has no workflow: its getters raise until you `reload()` a finished revision.
+
+<!-- end capability -->

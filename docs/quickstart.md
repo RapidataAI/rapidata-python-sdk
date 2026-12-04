@@ -172,22 +172,6 @@ job = audience.assign_job(job_definition)   # runs job_definition.revision
 
 Editable properties are `instruction`, `answer_options` (classification), `responses_per_datapoint`, `settings` and `validation_set_id`; `set_datapoints(...)` stages a new dataset. Changes another user saved after you loaded are not merged in. Pass `save(require_latest=True)` to raise `RevisionConflictError` instead of saving over them.
 
-### Revise an Open Job Definition from an Instruction
-
-For an Open job definition (a custom rapid UI), you can describe a change instead of editing the bundle. An authoring agent writes and verifies the new revision, which then waits in `Review` until you accept it. Authoring takes about 5 to 15 minutes and is billed once the revision reaches `Review`; it must be enabled for your organization.
-
-```py
-revision = job_definition.revise("Make the answer buttons larger on phones.")
-revision.wait()                  # Authoring -> Pending -> Review; raises if it failed
-print(revision.summary)          # what the agent changed
-print(revision.preview_url())    # try the new rapid as a labeler
-revision.download_screenshots("screenshots")
-revision.accept()                # Review -> Completed
-job_definition.reload(revision.revision)  # load the accepted revision before assign_job
-```
-
-`revise()` raises `SpendLimitError` when your spend limit does not cover a run, and `AuthoringInProgressError` while another revision of the same definition is being authored.
-
 ### Find Jobs
 
 ```py
