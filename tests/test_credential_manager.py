@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 import stat
 import threading
 import webbrowser
@@ -59,6 +60,26 @@ def test_written_file_is_owner_only(manager: CredentialManager):
     manager._write_credentials({manager.endpoint: [_credential()]})
 
     assert stat.S_IMODE(manager.config_path.stat().st_mode) == 0o600
+
+
+def test_client_secret_stays_out_of_repr_and_debug_logs(
+    manager: CredentialManager, caplog: pytest.LogCaptureFixture
+):
+    secret = "s3cr3t-value-0123456789"
+    stored = _credential().model_copy(update={"client_secret": secret})
+    manager._write_credentials({manager.endpoint: [stored]})
+
+    with caplog.at_level(logging.DEBUG, logger="rapidata"):
+        credential = manager.get_client_credentials()
+
+    assert credential is not None
+    assert credential.client_secret == secret
+    assert secret not in repr(credential)
+    assert secret not in str(credential)
+    assert secret not in repr({manager.endpoint: [credential]})
+    assert caplog.records
+    assert secret not in caplog.text
+    assert manager._read_credentials()[manager.endpoint][0].client_secret == secret
 
 
 def _jwt(claims: dict) -> str:
