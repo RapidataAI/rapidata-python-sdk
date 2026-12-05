@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.11.26.1400-79c56d4d"
+    "version": "2026.12.03.1005-c97e91a"
   },
   "servers": [
     {
@@ -96,16 +96,8 @@
       "x-displayName": "SimpleFlowItem"
     },
     {
-      "name": "Rapidata.Identity.API",
-      "x-displayName": "Rapidata.Identity.API"
-    },
-    {
       "name": "Capabilities",
       "x-displayName": "Capabilities"
-    },
-    {
-      "name": "ClickHouse",
-      "x-displayName": "ClickHouse"
     },
     {
       "name": "Client",
@@ -114,10 +106,6 @@
     {
       "name": "Customer",
       "x-displayName": "Customer"
-    },
-    {
-      "name": "ExternalApps",
-      "x-displayName": "ExternalApps"
     },
     {
       "name": "Iam",
@@ -138,10 +126,6 @@
     {
       "name": "Permissions",
       "x-displayName": "Permissions"
-    },
-    {
-      "name": "Platform",
-      "x-displayName": "Platform"
     },
     {
       "name": "Survey",
@@ -6208,7 +6192,7 @@
           "Datapoints"
         ],
         "summary": "Creates a new datapoint in the specified dataset.",
-        "description": "Send either segments or the legacy fields, which fill the default segments.\n Returns 400 when the content does not fit the dataset's schema.",
+        "description": "Returns 400 when the content does not fit the dataset's schema.",
         "parameters": [
           {
             "name": "datasetId",
@@ -6894,7 +6878,7 @@
           "DatasetGroup"
         ],
         "summary": "Creates a new dataset group.",
-        "description": "Send either segments or the legacy fields, which fill the default segments.\n Returns 400 when the content does not fit the dataset's schema.",
+        "description": "Returns 400 when the content does not fit the dataset's schema.",
         "parameters": [
           {
             "name": "datasetId",
@@ -8511,25 +8495,6 @@
         ]
       }
     },
-    "/": {
-      "get": {
-        "tags": [
-          "Rapidata.Identity.API"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
     "/capabilities/{capability}/grantees": {
       "get": {
         "tags": [
@@ -8788,213 +8753,6 @@
         ]
       }
     },
-    "/authorization/relations/clickhouse": {
-      "get": {
-        "tags": [
-          "ClickHouse"
-        ],
-        "summary": "Lists every grantable ClickHouse database with its members and agent ceiling.",
-        "description": "Databases with no grants are included, with no members and a None ceiling.",
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/GetClickHouseAccessEndpoint_Output"
-                  }
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "ClickHouse"
-        ],
-        "summary": "Sets a customer's access to a ClickHouse database to exactly the given relation.",
-        "description": "Replaces the customer's other relation on the same database. Idempotent. 400 when the database is not grantable.",
-        "requestBody": {
-          "description": "The customer, the database and the relation to grant.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GrantClickHouseRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "ClickHouse"
-        ],
-        "summary": "Revokes a relation on a ClickHouse database from a customer.",
-        "description": "Idempotent: revoking a relation that was never granted is a no-op. 400 when the database is not grantable.",
-        "requestBody": {
-          "description": "The customer, the database and the relation to revoke.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevokeClickHouseRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
-    "/authorization/relations/clickhouse/agent": {
-      "put": {
-        "tags": [
-          "ClickHouse"
-        ],
-        "summary": "Sets the agent ceiling on a ClickHouse database; an agent gets the lesser of this and its owner's access.",
-        "description": "None denies agents the database. Idempotent. 400 when the database is not grantable.",
-        "requestBody": {
-          "description": "The database and the ceiling to set.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/SetClickHouseAgentCeilingEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
     "/client": {
       "post": {
         "tags": [
@@ -9046,11 +8804,6 @@
             "OpenIdConnect": [
               "client:write"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       }
@@ -9097,11 +8850,6 @@
           {
             "OpenIdConnect": [
               "client:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -9887,192 +9635,6 @@
           {
             "OpenIdConnect": [
               "organization:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
-    "/authorization/relations/external-app": {
-      "get": {
-        "tags": [
-          "ExternalApps"
-        ],
-        "summary": "Lists the customers holding relations on one app, one cursor page at a time.",
-        "description": "app is required: each app is a separate object in the graph, so there is no combined\n listing. Returns every relation unless relation narrows it. Follow nextCursor to page.",
-        "parameters": [
-          {
-            "name": "app",
-            "in": "query",
-            "description": "The app whose members to list.",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/ExternalAppId"
-            }
-          },
-          {
-            "name": "relation",
-            "in": "query",
-            "description": "Optional relation to filter by.",
-            "schema": {
-              "$ref": "#/components/schemas/AuthorizationRelations_ExternalApp"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "description": "The opaque cursor from the previous page; omit for the first page.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "The number of items per page.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetExternalAppRelationMembersEndpoint_CursorPagedResultOfOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "ExternalApps"
-        ],
-        "summary": "Grants an external app relation to a customer.",
-        "description": "Idempotent: re-granting an existing relation is a no-op. The app must be one of the known\n values — an unrecognised app is rejected rather than written, since a grant against an object\n nothing reads would look like access was granted while conferring nothing.",
-        "requestBody": {
-          "description": "The customer, the app, and the relation to grant.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GrantExternalAppRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "ExternalApps"
-        ],
-        "summary": "Revokes an external app relation from a customer.",
-        "description": "Idempotent: revoking a relation that was never granted is a no-op.",
-        "requestBody": {
-          "description": "The customer, the app, and the relation to revoke.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevokeExternalAppRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
             ]
           },
           {
@@ -12020,183 +11582,6 @@
           {
             "OpenIdConnect": [
               "profile:read"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
-    "/authorization/relations/platform": {
-      "get": {
-        "tags": [
-          "Platform"
-        ],
-        "summary": "Lists the customers holding platform relations, one cursor page at a time.",
-        "description": "Returns every relation unless relation narrows it. Follow nextCursor to page.",
-        "parameters": [
-          {
-            "name": "relation",
-            "in": "query",
-            "description": "Optional relation to filter by.",
-            "schema": {
-              "$ref": "#/components/schemas/AuthorizationRelations_Platform"
-            }
-          },
-          {
-            "name": "cursor",
-            "in": "query",
-            "description": "The opaque cursor from the previous page; omit for the first page.",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "page_size",
-            "in": "query",
-            "description": "The number of items per page.",
-            "schema": {
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetPlatformRelationMembersEndpoint_CursorPagedResultOfOutput"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "put": {
-        "tags": [
-          "Platform"
-        ],
-        "summary": "Grants a platform relation to a customer.",
-        "description": "Idempotent: re-granting an existing relation is a no-op.",
-        "requestBody": {
-          "description": "The customer and the platform relation to grant.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GrantPlatformRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      },
-      "delete": {
-        "tags": [
-          "Platform"
-        ],
-        "summary": "Revokes a platform relation from a customer.",
-        "description": "Idempotent: revoking a relation that was never granted is a no-op.",
-        "requestBody": {
-          "description": "The customer and the platform relation to revoke.",
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/RevokePlatformRelationEndpoint_Input"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "platform:admin"
             ]
           },
           {
@@ -29276,6 +28661,68 @@
         ]
       }
     },
+    "/job/definition/{definitionId}/revision/{revisionNumber}/accept": {
+      "post": {
+        "tags": [
+          "Job"
+        ],
+        "summary": "Accepts a revision in Review, which makes it Completed.",
+        "parameters": [
+          {
+            "name": "definitionId",
+            "in": "path",
+            "description": "The id of the job definition.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionNumber",
+            "in": "path",
+            "description": "The revision to accept.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "job:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
     "/job/{jobId}/approve": {
       "post": {
         "tags": [
@@ -29530,7 +28977,7 @@
           "Job"
         ],
         "summary": "Creates a new revision for an existing job definition.",
-        "description": "Unspecified fields are inherited from the latest revision. Revision numbers are allocated\n atomically; set requireLatest to get 409 instead of overwriting a newer revision.",
+        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring and must be accepted before jobs run it.",
         "parameters": [
           {
             "name": "definitionId",
@@ -38163,11 +37610,6 @@
             "OpenIdConnect": [
               "platform:admin"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       }
@@ -38332,6 +37774,7 @@
           "CustomerRapid"
         ],
         "summary": "Queries all rapids that have been flagged.",
+        "description": "Staff also get rapids flagged without being removed, each with its `flag` breakdown.",
         "parameters": [
           {
             "name": "page",
@@ -39097,11 +38540,6 @@
             "OpenIdConnect": [
               "platform:admin"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       },
@@ -39142,11 +38580,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -39194,11 +38627,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -39256,11 +38684,6 @@
             "OpenIdConnect": [
               "platform:admin"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       }
@@ -39309,11 +38732,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -39404,11 +38822,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -39517,11 +38930,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -39918,11 +39326,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -42356,7 +41759,9 @@
                   "correct_validation_count",
                   "-correct_validation_count",
                   "invalid_validation_count",
-                  "-invalid_validation_count"
+                  "-invalid_validation_count",
+                  "flag",
+                  "-flag"
                 ],
                 "type": "string"
               }
@@ -50248,6 +49653,9 @@
         }
       },
       "CreateDatapointEndpoint_Input": {
+        "required": [
+          "segments"
+        ],
         "type": "object",
         "properties": {
           "segments": {
@@ -50256,11 +49664,10 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/DatasetSegmentInput"
-                },
-                "nullable": true
+                }
               }
             ],
-            "description": "The datapoint's values, keyed by the dataset's schema. Replaces the legacy fields below."
+            "description": "The datapoint's values, keyed by the dataset's schema."
           },
           "sortIndex": {
             "type": "integer",
@@ -50359,7 +49766,8 @@
       },
       "CreateDatasetGroupEndpoint_Input": {
         "required": [
-          "group"
+          "group",
+          "segments"
         ],
         "type": "object",
         "properties": {
@@ -50373,11 +49781,10 @@
                 "type": "array",
                 "items": {
                   "$ref": "#/components/schemas/DatasetSegmentInput"
-                },
-                "nullable": true
+                }
               }
             ],
-            "description": "The group's values, keyed by the dataset's schema. Replaces the legacy fields below."
+            "description": "The group's values, keyed by the dataset's schema."
           }
         }
       },
@@ -52462,44 +51869,6 @@
           }
         }
       },
-      "AuthorizationRelations_ClickHouseAgentCeiling": {
-        "enum": [
-          "None",
-          "Reader",
-          "Writer"
-        ],
-        "description": "The most an `agent` may do on a `clickhouse_database`, whoever it acts for.\nClickHouseAgentCeiling.None means no agent tuple exists on the database."
-      },
-      "AuthorizationRelations_ClickHouseDatabase": {
-        "enum": [
-          "Reader",
-          "Writer"
-        ],
-        "description": "Relations a customer holds on a `clickhouse_database`, one object per ClickHouse\ndatabase name. `writer` folds into `reader`."
-      },
-      "AuthorizationRelations_ExternalApp": {
-        "enum": [
-          "Admin",
-          "User",
-          "Viewer"
-        ],
-        "description": "Relations on an `external_app` object — one object per third-party app that federates\non the OIDC `groups` claim. The apps themselves are `ExternalAppId`. The ladder is hierarchical: `admin` folds into `user`, and `user` into `viewer`.\nGrants are direct and, like `Bidder`, are never folded in from platform staff —\nholding platform admin must not confer administration of a separate system."
-      },
-      "AuthorizationRelations_Platform": {
-        "enum": [
-          "Admin",
-          "Editor",
-          "Viewer"
-        ],
-        "description": "Relations on the singleton `platform` object. The model is hierarchical: `admin`\nfolds into `editor`, and `editor` into `viewer`."
-      },
-      "AuthorizationScope": {
-        "enum": [
-          "Platform",
-          "Bidder",
-          "ExternalApp"
-        ]
-      },
       "Capability": {
         "enum": [
           "SkipContentCheck",
@@ -52510,7 +51879,8 @@
           "Faucets",
           "BringYourOwnAudience",
           "LowResponseCount",
-          "OpenRapids"
+          "OpenRapids",
+          "OpenRapidAuthoring"
         ],
         "description": "The named platform-wide capability entitlements a customer can be granted. Each maps to a\n`capability` object in the authorization graph; convert to its object id with\nstring CapabilityExtensions.ToObjectId(Capability capability). Kept as a typed enum so\ncapability grants read explicitly at call sites (and, later, on endpoint contracts) instead of\npassing raw id strings around."
       },
@@ -52815,15 +52185,6 @@
         },
         "description": "The request body for dynamic client registration."
       },
-      "ExternalAppId": {
-        "enum": [
-          "ArgoCd",
-          "Grafana",
-          "Headscale",
-          "Poseidon"
-        ],
-        "description": "                The third-party applications that federate on our OIDC `groups` claim and can therefore\n                be administered through a grant here. Each maps to an `external_app` object in the\n                authorization graph.\n                A closed enum rather than a free-form id on purpose: an arbitrary string would let a typo\nwrite a grant against an object nothing consumes, which looks like access was granted but\nsilently is not. Adding an app is a value here plus a tuple — no model change.This is the app itself; the relation vocabulary defined on these objects is\nAuthorizationRelations.ExternalApp. The Id suffix here keeps the two\ndistinguishable: a file with using static AuthorizationRelations imports that\nnested enum, and identical short names would make every bare mention ambiguous."
-      },
       "GetCapabilityGranteesEndpoint_CursorPagedResultOfOutput": {
         "required": [
           "items"
@@ -52860,124 +52221,6 @@
             "description": "The human-readable name of the organization."
           },
           "timestamp": {
-            "type": "string",
-            "description": "When the grant was written.",
-            "format": "date-time"
-          }
-        }
-      },
-      "GetClickHouseAccessEndpoint_Member": {
-        "required": [
-          "customer",
-          "email",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ClickHouseDatabase"
-          }
-        }
-      },
-      "GetClickHouseAccessEndpoint_Output": {
-        "required": [
-          "database",
-          "members",
-          "agentCeiling"
-        ],
-        "type": "object",
-        "properties": {
-          "database": {
-            "type": "string",
-            "description": "The ClickHouse database name."
-          },
-          "members": {
-            "allOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/GetClickHouseAccessEndpoint_Member"
-                }
-              }
-            ],
-            "description": "The customers holding a relation on the database."
-          },
-          "agentCeiling": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ClickHouseAgentCeiling"
-          }
-        }
-      },
-      "GetExternalAppRelationMembersEndpoint_CursorPagedResultOfOutput": {
-        "required": [
-          "items"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GetExternalAppRelationMembersEndpoint_Output"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "description": "A page of results identified by an opaque cursor rather than an offset. Used where the\nunderlying store pages by continuation token and a total count is unavailable or expensive.\nstring? CursorPagedResult&lt;T&gt;.NextCursor is null on the last page."
-      },
-      "GetExternalAppRelationMembersEndpoint_Output": {
-        "required": [
-          "customer",
-          "email",
-          "organizationName",
-          "organizationId",
-          "scope",
-          "app",
-          "relation",
-          "grantedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer holding the relation.",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string",
-            "description": "The email address of the customer."
-          },
-          "organizationName": {
-            "type": "string",
-            "description": "The name of the customer's active organization."
-          },
-          "organizationId": {
-            "type": "string",
-            "description": "The identifier of the customer's active organization."
-          },
-          "scope": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuthorizationScope"
-              }
-            ],
-            "description": "The object the relation is on."
-          },
-          "app": {
-            "$ref": "#/components/schemas/ExternalAppId"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ExternalApp"
-          },
-          "grantedAt": {
             "type": "string",
             "description": "When the grant was written.",
             "format": "date-time"
@@ -53079,72 +52322,6 @@
           }
         }
       },
-      "GetPlatformRelationMembersEndpoint_CursorPagedResultOfOutput": {
-        "required": [
-          "items"
-        ],
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/GetPlatformRelationMembersEndpoint_Output"
-            }
-          },
-          "nextCursor": {
-            "type": "string",
-            "nullable": true
-          }
-        },
-        "description": "A page of results identified by an opaque cursor rather than an offset. Used where the\nunderlying store pages by continuation token and a total count is unavailable or expensive.\nstring? CursorPagedResult&lt;T&gt;.NextCursor is null on the last page."
-      },
-      "GetPlatformRelationMembersEndpoint_Output": {
-        "required": [
-          "customer",
-          "email",
-          "organizationName",
-          "organizationId",
-          "scope",
-          "relation",
-          "grantedAt"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer holding the relation.",
-            "format": "uuid"
-          },
-          "email": {
-            "type": "string",
-            "description": "The email address of the customer."
-          },
-          "organizationName": {
-            "type": "string",
-            "description": "The name of the customer's active organization."
-          },
-          "organizationId": {
-            "type": "string",
-            "description": "The identifier of the customer's active organization."
-          },
-          "scope": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/AuthorizationScope"
-              }
-            ],
-            "description": "The object the relation is on."
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_Platform"
-          },
-          "grantedAt": {
-            "type": "string",
-            "description": "When the grant was written.",
-            "format": "date-time"
-          }
-        }
-      },
       "GoogleOneTapLoginEndpoint_Input": {
         "required": [
           "idToken"
@@ -53181,66 +52358,6 @@
             "type": "string",
             "description": "The email of the signed-in user, if available.",
             "nullable": true
-          }
-        }
-      },
-      "GrantClickHouseRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "database",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to grant the relation to.",
-            "format": "uuid"
-          },
-          "database": {
-            "type": "string",
-            "description": "The ClickHouse database name."
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ClickHouseDatabase"
-          }
-        }
-      },
-      "GrantExternalAppRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "app",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to grant the relation to.",
-            "format": "uuid"
-          },
-          "app": {
-            "$ref": "#/components/schemas/ExternalAppId"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ExternalApp"
-          }
-        }
-      },
-      "GrantPlatformRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to grant the relation to.",
-            "format": "uuid"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_Platform"
           }
         }
       },
@@ -53900,66 +53017,6 @@
           }
         }
       },
-      "RevokeClickHouseRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "database",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to revoke the relation from.",
-            "format": "uuid"
-          },
-          "database": {
-            "type": "string",
-            "description": "The ClickHouse database name."
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ClickHouseDatabase"
-          }
-        }
-      },
-      "RevokeExternalAppRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "app",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to revoke the relation from.",
-            "format": "uuid"
-          },
-          "app": {
-            "$ref": "#/components/schemas/ExternalAppId"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ExternalApp"
-          }
-        }
-      },
-      "RevokePlatformRelationEndpoint_Input": {
-        "required": [
-          "customer",
-          "relation"
-        ],
-        "type": "object",
-        "properties": {
-          "customer": {
-            "type": "string",
-            "description": "The customer to revoke the relation from.",
-            "format": "uuid"
-          },
-          "relation": {
-            "$ref": "#/components/schemas/AuthorizationRelations_Platform"
-          }
-        }
-      },
       "SendSurveyEndpoint_Input": {
         "required": [
           "fields"
@@ -53976,22 +53033,6 @@
               }
             ],
             "description": "The fields of the survey."
-          }
-        }
-      },
-      "SetClickHouseAgentCeilingEndpoint_Input": {
-        "required": [
-          "database",
-          "ceiling"
-        ],
-        "type": "object",
-        "properties": {
-          "database": {
-            "type": "string",
-            "description": "The ClickHouse database name."
-          },
-          "ceiling": {
-            "$ref": "#/components/schemas/AuthorizationRelations_ClickHouseAgentCeiling"
           }
         }
       },
@@ -62098,6 +61139,10 @@
             ],
             "description": "The workflow configuration. If not provided, inherits from the previous revision.\n Must be provided together with Referee if either is specified."
           },
+          "instruction": {
+            "type": "string",
+            "description": "A change for the authoring agent to make to the base revision's Open rapid, instead of\n a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest."
+          },
           "referee": {
             "allOf": [
               {
@@ -62167,8 +61212,7 @@
       },
       "CreateJobRevisionEndpoint_Output": {
         "required": [
-          "revisionNumber",
-          "pipelineId"
+          "revisionNumber"
         ],
         "type": "object",
         "properties": {
@@ -62179,7 +61223,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The id of the created preview pipeline."
+            "description": "The id of the created preview pipeline, or null while the revision is authored.",
+            "nullable": true
           }
         },
         "description": "The result when a job revision has been created."
@@ -63091,6 +62136,25 @@
           }
         }
       },
+      "GetJobResultNavigationEndpoint_Item": {
+        "required": [
+          "rapidId",
+          "asset",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          }
+        }
+      },
       "GetJobResultNavigationEndpoint_Output": {
         "required": [
           "current",
@@ -63104,7 +62168,7 @@
           "current": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/JobRapidResult"
+                "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Rapid"
               }
             ],
             "description": "The anchor rapid, as a full result."
@@ -63114,7 +62178,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/JobNavigationItem"
+                  "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Item"
                 }
               }
             ],
@@ -63125,7 +62189,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/JobNavigationItem"
+                  "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Item"
                 }
               }
             ],
@@ -63143,15 +62207,337 @@
           }
         }
       },
+      "GetJobResultNavigationEndpoint_Rapid": {
+        "required": [
+          "rapidId",
+          "asset",
+          "responses",
+          "totalResponseCount",
+          "state",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Response"
+            }
+          },
+          "totalResponseCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/IRapidPayload"
+          },
+          "context": {
+            "type": "string",
+            "nullable": true
+          },
+          "contextAsset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "decisiveness": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "aggregation": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IResponseAggregation"
+              }
+            ],
+            "nullable": true
+          },
+          "adaptiveStoppingState": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdaptiveStoppingState"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "GetJobResultNavigationEndpoint_Response": {
+        "required": [
+          "id",
+          "userId",
+          "country",
+          "language",
+          "age",
+          "gender",
+          "occupation",
+          "result",
+          "userScore",
+          "userScores",
+          "demographicInformation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "age": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "$ref": "#/components/schemas/IRapidResult"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "userScores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "demographicInformation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_GroupedRankingResults_Group": {
+        "required": [
+          "id",
+          "name",
+          "state",
+          "pairMakerInformation",
+          "datapoints",
+          "totalVotes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "pairMakerInformation": {
+            "$ref": "#/components/schemas/IPairMakerInformation"
+          },
+          "datapoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingDatapoint"
+            }
+          },
+          "totalVotes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_RapidResults_Card": {
+        "required": [
+          "rapidId",
+          "asset",
+          "responses",
+          "totalResponseCount",
+          "state",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobResultsGridEndpoint_RapidResults_Response"
+            }
+          },
+          "totalResponseCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/IRapidPayload"
+          },
+          "context": {
+            "type": "string",
+            "nullable": true
+          },
+          "contextAsset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "decisiveness": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "aggregation": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IResponseAggregation"
+              }
+            ],
+            "nullable": true
+          },
+          "adaptiveStoppingState": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdaptiveStoppingState"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_RapidResults_Response": {
+        "required": [
+          "id",
+          "userId",
+          "country",
+          "language",
+          "age",
+          "gender",
+          "occupation",
+          "result",
+          "userScore",
+          "userScores",
+          "demographicInformation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "age": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "$ref": "#/components/schemas/IRapidResult"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "userScores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "demographicInformation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GetJobRevisionEndpoint_Output": {
         "required": [
           "definitionId",
           "revisionNumber",
           "state",
-          "pipelineId",
           "datasetId",
-          "workflow",
-          "referee",
           "featureFlags",
           "campaignFeatureFlags",
           "createdAt",
@@ -63179,7 +62565,13 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The pipeline id."
+            "description": "The preview pipeline id, or null while the revision is authored.",
+            "nullable": true
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "The preview campaign id, or null until the preview pipeline completes.",
+            "nullable": true
           },
           "datasetId": {
             "type": "string",
@@ -63201,7 +62593,7 @@
                 "$ref": "#/components/schemas/IOrderWorkflowInput"
               }
             ],
-            "description": "The workflow configuration. Can be used directly to create a new revision."
+            "description": "The workflow configuration, or null until an authored revision has one."
           },
           "referee": {
             "allOf": [
@@ -63209,7 +62601,7 @@
                 "$ref": "#/components/schemas/IReferee"
               }
             ],
-            "description": "The referee configuration. Can be used directly to create a new revision."
+            "description": "The referee configuration, or null until an authored revision has one."
           },
           "featureFlags": {
             "allOf": [
@@ -63273,6 +62665,19 @@
           "createdByMail": {
             "type": "string",
             "description": "The email of the user who created the revision."
+          },
+          "failureMessage": {
+            "type": "string",
+            "description": "Why the revision failed, when it did.",
+            "nullable": true
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           },
           "isInstructionComplex": {
             "type": "boolean",
@@ -63454,41 +62859,6 @@
           }
         }
       },
-      "GroupedRankingGroup": {
-        "required": [
-          "id",
-          "name",
-          "state",
-          "pairMakerInformation",
-          "datapoints",
-          "totalVotes"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "pairMakerInformation": {
-            "$ref": "#/components/schemas/IPairMakerInformation"
-          },
-          "datapoints": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RankingDatapoint"
-            }
-          },
-          "totalVotes": {
-            "type": "integer",
-            "format": "int64"
-          }
-        }
-      },
       "IDataset": {
         "required": [
           "_t"
@@ -63534,26 +62904,26 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/IJobResultsGroupedRankingResults"
-          },
-          {
             "$ref": "#/components/schemas/IJobResultsRankingResults"
           },
           {
-            "$ref": "#/components/schemas/IJobResultsRapidResults"
+            "$ref": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_RapidResults"
+          },
+          {
+            "$ref": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults"
           }
         ],
         "description": "The unified job results payload, discriminated by the job's rapid type.",
         "discriminator": {
           "propertyName": "_t",
           "mapping": {
-            "GroupedRankingResults": "#/components/schemas/IJobResultsGroupedRankingResults",
             "RankingResults": "#/components/schemas/IJobResultsRankingResults",
-            "RapidResults": "#/components/schemas/IJobResultsRapidResults"
+            "RapidResults": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_RapidResults",
+            "GroupedRankingResults": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults"
           }
         }
       },
-      "IJobResultsGroupedRankingResults": {
+      "IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults": {
         "required": [
           "total",
           "page",
@@ -63588,7 +62958,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/GroupedRankingGroup"
+                  "$ref": "#/components/schemas/GetJobResultsGridEndpoint_GroupedRankingResults_Group"
                 }
               }
             ],
@@ -63596,6 +62966,50 @@
           }
         },
         "description": "Results for a grouped-ranking job: a paged list of sub-rankings."
+      },
+      "IJobResultsGetJobResultsGridEndpoint_RapidResults": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items",
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "RapidResults"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "The total number of rapids.",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "The page size.",
+            "format": "int32"
+          },
+          "items": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetJobResultsGridEndpoint_RapidResults_Card"
+                }
+              }
+            ],
+            "description": "The rapid cards on this page."
+          }
+        },
+        "description": "Results for a simple or evaluation job: a paged grid of per-rapid cards."
       },
       "IJobResultsRankingResults": {
         "required": [
@@ -63646,50 +63060,6 @@
           }
         },
         "description": "Results for a compare (ranking) job: a paged list of Elo-ranked datapoints."
-      },
-      "IJobResultsRapidResults": {
-        "required": [
-          "total",
-          "page",
-          "pageSize",
-          "items",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "RapidResults"
-            ],
-            "type": "string"
-          },
-          "total": {
-            "type": "integer",
-            "description": "The total number of rapids.",
-            "format": "int64"
-          },
-          "page": {
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "The page size.",
-            "format": "int32"
-          },
-          "items": {
-            "allOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/JobRapidResult"
-                }
-              }
-            ],
-            "description": "The rapid cards on this page."
-          }
-        },
-        "description": "Results for a simple or evaluation job: a paged grid of per-rapid cards."
       },
       "IOpenInput": {
         "required": [
@@ -66563,172 +65933,10 @@
         "enum": [
           "Pending",
           "Completed",
-          "Failed"
+          "Failed",
+          "Authoring",
+          "Review"
         ]
-      },
-      "JobNavigationItem": {
-        "required": [
-          "rapidId",
-          "asset",
-          "state"
-        ],
-        "type": "object",
-        "properties": {
-          "rapidId": {
-            "type": "string"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/IAsset"
-          },
-          "state": {
-            "$ref": "#/components/schemas/RapidState"
-          }
-        }
-      },
-      "JobRapidResult": {
-        "required": [
-          "rapidId",
-          "asset",
-          "responses",
-          "totalResponseCount",
-          "state",
-          "payload"
-        ],
-        "type": "object",
-        "properties": {
-          "rapidId": {
-            "type": "string"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/IAsset"
-          },
-          "responses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/JobResponse"
-            }
-          },
-          "totalResponseCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "state": {
-            "$ref": "#/components/schemas/RapidState"
-          },
-          "payload": {
-            "$ref": "#/components/schemas/IRapidPayload"
-          },
-          "context": {
-            "type": "string",
-            "nullable": true
-          },
-          "contextAsset": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "nullable": true
-          },
-          "decisiveness": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "aggregation": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IResponseAggregation"
-              }
-            ],
-            "nullable": true
-          },
-          "adaptiveStoppingState": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AdaptiveStoppingState"
-              }
-            ],
-            "nullable": true
-          }
-        }
-      },
-      "JobResponse": {
-        "required": [
-          "id",
-          "userId",
-          "country",
-          "language",
-          "age",
-          "gender",
-          "occupation",
-          "result",
-          "userScore",
-          "userScores",
-          "demographicInformation"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "userId": {
-            "type": "string"
-          },
-          "country": {
-            "type": "string",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Country"
-              }
-            ],
-            "nullable": true
-          },
-          "language": {
-            "type": "string",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Language"
-              }
-            ],
-            "nullable": true
-          },
-          "age": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "occupation": {
-            "type": "string",
-            "nullable": true
-          },
-          "result": {
-            "$ref": "#/components/schemas/IRapidResult"
-          },
-          "userScore": {
-            "type": "number",
-            "format": "double"
-          },
-          "userScores": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number",
-              "format": "double"
-            }
-          },
-          "demographicInformation": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        }
       },
       "JobScope": {
         "enum": [
@@ -66851,6 +66059,58 @@
             "nullable": true
           }
         }
+      },
+      "OpenRapidAuthoring": {
+        "required": [
+          "instruction",
+          "attempt",
+          "screenshotFileNames"
+        ],
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "screenshotFileNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failureCategory": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoringFailureCategory"
+              }
+            ],
+            "nullable": true
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "OpenRapidAuthoringFailureCategory": {
+        "enum": [
+          "LeakBlocked",
+          "VerifyFailed",
+          "BudgetExhausted",
+          "AgentError",
+          "Timeout",
+          "ValidationFailed"
+        ],
+        "description": "Why the authoring agent could not produce the revision."
       },
       "OptionsBinding": {
         "type": "object",
@@ -67197,6 +66457,11 @@
             "description": "The revision number.",
             "format": "int32"
           },
+          "campaignId": {
+            "type": "string",
+            "description": "The preview campaign id, or null until the preview pipeline completes.",
+            "nullable": true
+          },
           "baseRevisionNumber": {
             "type": "integer",
             "description": "The revision this one was edited from, when the caller supplied it.",
@@ -67215,6 +66480,14 @@
               }
             ],
             "description": "The current state of the revision."
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           }
         }
       },
@@ -68740,7 +68013,8 @@
       "ExternalServiceKind": {
         "enum": [
           "ContextShortening",
-          "ImageGeneration"
+          "ImageGeneration",
+          "OpenRapidAuthoring"
         ]
       },
       "GetActiveBillingPeriodOverviewEndpoint_Output": {
@@ -74404,6 +73678,14 @@
               }
             ],
             "description": "The feature flags enabled for the rapid."
+          },
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RapidFlag"
+              }
+            ],
+            "description": "Why the rapid was flagged, with live answer counts per group; staff only."
           }
         }
       },
@@ -74675,6 +73957,78 @@
             "format": "int32"
           }
         }
+      },
+      "RapidFlag": {
+        "required": [
+          "reason",
+          "flaggedAt",
+          "dismissed",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/RapidFlagReason"
+          },
+          "flaggedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dismissed": {
+            "type": "boolean"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RapidFlag_Group"
+            }
+          }
+        }
+      },
+      "RapidFlag_Group": {
+        "required": [
+          "correct",
+          "incorrect",
+          "isLow"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "incorrect": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isLow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RapidFlagReason": {
+        "enum": [
+          "LowAccuracy",
+          "Reports"
+        ]
       },
       "RapidIssue": {
         "enum": [
@@ -75844,6 +75198,14 @@
               }
             ],
             "description": "The state of the rapid."
+          },
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RapidFlag"
+              }
+            ],
+            "description": "Why the rapid was flagged, with live answer counts per group; staff only."
           }
         }
       },
@@ -76128,9 +75490,9 @@
             "type": "boolean",
             "description": "Whether the validation set should be public."
           },
-          "isFlagOverruled": {
+          "removeWhenFlagged": {
             "type": "boolean",
-            "description": "Whether flags on validation rapids should be overruled."
+            "description": "Whether a flagged rapid of the set is also removed from serving."
           }
         }
       },
@@ -76205,18 +75567,14 @@
     {
       "name": "Rapidata Identity API",
       "tags": [
-        "Rapidata.Identity.API",
         "Capabilities",
-        "ClickHouse",
         "Client",
         "Customer",
-        "ExternalApps",
         "Iam",
         "Identity",
         "Newsletter",
         "Organization",
         "Permissions",
-        "Platform",
         "Survey"
       ]
     },

@@ -26,6 +26,8 @@ from rapidata.rapidata_client.job._revision_body import (
     _get_answer_options,
     _get_instruction,
     _get_stopping,
+    _referee_of,
+    _workflow_of,
     _with_answer_options,
     _with_instruction,
     _with_responses,
@@ -43,9 +45,12 @@ if TYPE_CHECKING:
     )
     from rapidata.rapidata_client.job.adaptive_stopping import AdaptiveStopping
     from rapidata.rapidata_client.job.quorum_stopping import QuorumStopping
+    from rapidata.rapidata_client.job.rapidata_job_revision import (
+        RapidataJobRevision,
+    )
     from rapidata.rapidata_client.settings import RapidataSetting
 
-RevisionState = Literal["Pending", "Completed", "Failed"]
+RevisionState = Literal["Authoring", "Pending", "Review", "Completed", "Failed"]
 
 
 @dataclass(frozen=True)
@@ -197,7 +202,9 @@ class RapidataJobDefinition:
     @property
     def instruction(self) -> str | None:
         """The instruction shown to labelers. None when it is set per datapoint."""
-        return self._effective("instruction", _get_instruction(self._snapshot.workflow))
+        return self._effective(
+            "instruction", _get_instruction(_workflow_of(self._snapshot))
+        )
 
     @instruction.setter
     def instruction(self, value: str) -> None:
@@ -208,7 +215,7 @@ class RapidataJobDefinition:
         )
 
         validate_instruction_length(value)
-        _with_instruction(self._snapshot.workflow, value)
+        _with_instruction(_workflow_of(self._snapshot), value)
         self._pending["instruction"] = value
 
     @property
@@ -220,7 +227,7 @@ class RapidataJobDefinition:
         Setting it shows the same options for every datapoint.
         """
         options = self._effective(
-            "answer_options", _get_answer_options(self._snapshot.workflow)
+            "answer_options", _get_answer_options(_workflow_of(self._snapshot))
         )
         return list(options) if options is not None else None
 
@@ -230,7 +237,7 @@ class RapidataJobDefinition:
             raise ValueError("answer_options must be a list of strings")
         if not 2 <= len(value) <= 8 or len(set(value)) != len(value):
             raise ValueError("answer_options needs between 2 and 8 unique options")
-        _with_answer_options(self._snapshot.workflow, value)
+        _with_answer_options(_workflow_of(self._snapshot), value)
         self._pending["answer_options"] = list(value)
 
     @property
@@ -243,7 +250,7 @@ class RapidataJobDefinition:
         cap, and an int changes that cap.
         """
         return self._effective(
-            "responses_per_datapoint", _get_stopping(self._snapshot.referee)
+            "responses_per_datapoint", _get_stopping(_referee_of(self._snapshot))
         )
 
     @responses_per_datapoint.setter
@@ -260,8 +267,8 @@ class RapidataJobDefinition:
                 "responses_per_datapoint must be a positive integer, "
                 "AdaptiveStopping or QuorumStopping"
             )
-        _check_stopping_fits(self._snapshot.workflow, value)
-        _with_responses(self._snapshot.referee, value)
+        _check_stopping_fits(_workflow_of(self._snapshot), value)
+        _with_responses(_referee_of(self._snapshot), value)
         self._pending["responses_per_datapoint"] = value
 
     @property
@@ -364,7 +371,7 @@ class RapidataJobDefinition:
                 _required_segments,
             )
 
-            workflow = self._snapshot.workflow
+            workflow = _workflow_of(self._snapshot)
             if "answer_options" in self._pending:
                 workflow = _with_answer_options(
                     workflow, self._pending["answer_options"]
@@ -473,6 +480,90 @@ class RapidataJobDefinition:
             )
             return response.revision_number
 
+    def revise(self, instruction: str) -> RapidataJobRevision:
+        """Ask the authoring agent to change this Open job definition's rapid.
+
+        The agent edits the newest revision that has a rapid, verifies the result and
+        leaves it in ``Review``; ``wait()`` on the returned revision, check it, then
+        ``accept()`` it. Authoring is billed once the revision reaches ``Review``.
+
+        Args:
+            instruction (str): The change to make, in plain words (at most 4000 characters).
+
+        Raises:
+            SpendLimitError: The organization's spend limit does not cover an authoring run.
+            AuthoringInProgressError: Another revision of this definition is being authored.
+            RevisionConflictError: A revision was saved while this request was sent.
+            PermissionError: Authoring is not enabled for your organization.
+        """
+        if not isinstance(instruction, str) or not instruction.strip():
+            raise ValueError("instruction must be a non-empty string")
+        if len(instruction) > 4000:
+            raise ValueError("instruction must be at most 4000 characters")
+        with tracer.start_as_current_span("RapidataJobDefinition.revise"):
+            from rapidata.api_client.models.create_job_revision_endpoint_input import (
+                CreateJobRevisionEndpointInput,
+            )
+            from rapidata.rapidata_client.api.rapidata_api_client import (
+                suppress_rapidata_error_logging,
+            )
+            from rapidata.rapidata_client.exceptions.authoring_errors import (
+                AuthoringInProgressError,
+                SpendLimitError,
+            )
+            from rapidata.rapidata_client.exceptions.rapidata_error import (
+                RapidataError,
+            )
+            from rapidata.rapidata_client.job.rapidata_job_revision import (
+                RapidataJobRevision,
+            )
+
+            base = self._fetch_revision(None)
+            while base.workflow is None and base.revision_number > 1:
+                base = self._fetch_revision(base.revision_number - 1)
+            try:
+                with suppress_rapidata_error_logging():
+                    response = self._openapi_service.order.job_api.job_definition_definition_id_revision_post(
+                        definition_id=self.id,
+                        create_job_revision_endpoint_input=CreateJobRevisionEndpointInput(
+                            instruction=instruction,
+                            baseRevisionNumber=base.revision_number,
+                            requireLatest=True,
+                        ),
+                    )
+            except RapidataError as e:
+                details = e.details if isinstance(e.details, dict) else {}
+                if e.status_code == 402:
+                    raise SpendLimitError(self.id) from None
+                if e.status_code == 409 and "latestRevisionNumber" in details:
+                    raise RevisionConflictError(
+                        job_definition_id=self.id,
+                        base_revision=base.revision_number,
+                        latest_revision=details["latestRevisionNumber"],
+                    ) from None
+                if e.status_code == 409:
+                    raise AuthoringInProgressError(
+                        self.id, details.get("detail") or details.get("title")
+                    ) from None
+                if e.status_code == 403:
+                    raise PermissionError(
+                        f"Cannot revise job definition '{self.id}' from an instruction: "
+                        f"{e.get_reason()} Ask Rapidata to enable Open rapid authoring "
+                        "for your organization."
+                    ) from None
+                logger.error("Error: %s", e)
+                raise
+
+            logger.info(
+                "Authoring revision %s of job definition '%s' from revision %s",
+                response.revision_number,
+                self.id,
+                base.revision_number,
+            )
+            return RapidataJobRevision(
+                self.id, response.revision_number, self._openapi_service
+            )
+
     def reload(self, revision: int | None = None) -> RapidataJobDefinition:
         """Load a revision into this object, the latest one by default.
 
@@ -524,16 +615,16 @@ class RapidataJobDefinition:
         """Block until this revision's preview is built.
 
         Raises:
-            TimeoutError: If it is still ``Pending`` after ``timeout`` seconds.
+            TimeoutError: If it is still ``Authoring`` or ``Pending`` after ``timeout`` seconds.
             RuntimeError: If the revision failed.
         """
         with tracer.start_as_current_span("RapidataJobDefinition.wait_until_ready"):
             deadline = time.monotonic() + timeout
-            while (state := self.state) == "Pending":
+            while (state := self.state) in ("Authoring", "Pending"):
                 if time.monotonic() >= deadline:
                     raise TimeoutError(
                         f"Revision {self.revision} of job definition '{self.id}' "
-                        f"is still Pending after {timeout} seconds."
+                        f"is still {state} after {timeout} seconds."
                     )
                 time.sleep(2)
             if state == "Failed":

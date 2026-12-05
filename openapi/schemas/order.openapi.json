@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Order API",
     "description": "The API for the Rapidata Order service",
-    "version": "2026.11.26.1400-79c56d4d"
+    "version": "2026.12.03.1005-c97e91a"
   },
   "servers": [
     {
@@ -49,6 +49,68 @@
             "description": "Forbidden"
           }
         }
+      }
+    },
+    "/job/definition/{definitionId}/revision/{revisionNumber}/accept": {
+      "post": {
+        "tags": [
+          "Job"
+        ],
+        "summary": "Accepts a revision in Review, which makes it Completed.",
+        "parameters": [
+          {
+            "name": "definitionId",
+            "in": "path",
+            "description": "The id of the job definition.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "revisionNumber",
+            "in": "path",
+            "description": "The revision to accept.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "job:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
       }
     },
     "/job/{jobId}/approve": {
@@ -305,7 +367,7 @@
           "Job"
         ],
         "summary": "Creates a new revision for an existing job definition.",
-        "description": "Unspecified fields are inherited from the latest revision. Revision numbers are allocated\n atomically; set requireLatest to get 409 instead of overwriting a newer revision.",
+        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring and must be accepted before jobs run it.",
         "parameters": [
           {
             "name": "definitionId",
@@ -7134,6 +7196,10 @@
             ],
             "description": "The workflow configuration. If not provided, inherits from the previous revision.\n Must be provided together with Referee if either is specified."
           },
+          "instruction": {
+            "type": "string",
+            "description": "A change for the authoring agent to make to the base revision's Open rapid, instead of\n a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest."
+          },
           "referee": {
             "allOf": [
               {
@@ -7215,8 +7281,7 @@
       },
       "CreateJobRevisionEndpoint_Output": {
         "required": [
-          "revisionNumber",
-          "pipelineId"
+          "revisionNumber"
         ],
         "type": "object",
         "properties": {
@@ -7227,7 +7292,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The id of the created preview pipeline."
+            "description": "The id of the created preview pipeline, or null while the revision is authored.",
+            "nullable": true
           }
         },
         "description": "The result when a job revision has been created."
@@ -7880,27 +7946,6 @@
           "datasetId": {
             "type": "string"
           },
-          "asset": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "deprecated": true
-          },
-          "context": {
-            "type": "string",
-            "nullable": true,
-            "deprecated": true
-          },
-          "contextAsset": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "deprecated": true
-          },
           "segments": {
             "type": "array",
             "items": {
@@ -8315,6 +8360,25 @@
           }
         }
       },
+      "GetJobResultNavigationEndpoint_Item": {
+        "required": [
+          "rapidId",
+          "asset",
+          "state"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          }
+        }
+      },
       "GetJobResultNavigationEndpoint_Output": {
         "required": [
           "current",
@@ -8328,7 +8392,7 @@
           "current": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/JobRapidResult"
+                "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Rapid"
               }
             ],
             "description": "The anchor rapid, as a full result."
@@ -8338,7 +8402,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/JobNavigationItem"
+                  "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Item"
                 }
               }
             ],
@@ -8349,7 +8413,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/JobNavigationItem"
+                  "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Item"
                 }
               }
             ],
@@ -8367,15 +8431,337 @@
           }
         }
       },
+      "GetJobResultNavigationEndpoint_Rapid": {
+        "required": [
+          "rapidId",
+          "asset",
+          "responses",
+          "totalResponseCount",
+          "state",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobResultNavigationEndpoint_Response"
+            }
+          },
+          "totalResponseCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/IRapidPayload"
+          },
+          "context": {
+            "type": "string",
+            "nullable": true
+          },
+          "contextAsset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "decisiveness": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "aggregation": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IResponseAggregation"
+              }
+            ],
+            "nullable": true
+          },
+          "adaptiveStoppingState": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdaptiveStoppingState"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "GetJobResultNavigationEndpoint_Response": {
+        "required": [
+          "id",
+          "userId",
+          "country",
+          "language",
+          "age",
+          "gender",
+          "occupation",
+          "result",
+          "userScore",
+          "userScores",
+          "demographicInformation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "age": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "$ref": "#/components/schemas/IRapidResult"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "userScores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "demographicInformation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_GroupedRankingResults_Group": {
+        "required": [
+          "id",
+          "name",
+          "state",
+          "pairMakerInformation",
+          "datapoints",
+          "totalVotes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "pairMakerInformation": {
+            "$ref": "#/components/schemas/IPairMakerInformation"
+          },
+          "datapoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RankingDatapoint"
+            }
+          },
+          "totalVotes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_RapidResults_Card": {
+        "required": [
+          "rapidId",
+          "asset",
+          "responses",
+          "totalResponseCount",
+          "state",
+          "payload"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          },
+          "responses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobResultsGridEndpoint_RapidResults_Response"
+            }
+          },
+          "totalResponseCount": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "state": {
+            "$ref": "#/components/schemas/RapidState"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/IRapidPayload"
+          },
+          "context": {
+            "type": "string",
+            "nullable": true
+          },
+          "contextAsset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "decisiveness": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "aggregation": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IResponseAggregation"
+              }
+            ],
+            "nullable": true
+          },
+          "adaptiveStoppingState": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/AdaptiveStoppingState"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "GetJobResultsGridEndpoint_RapidResults_Response": {
+        "required": [
+          "id",
+          "userId",
+          "country",
+          "language",
+          "age",
+          "gender",
+          "occupation",
+          "result",
+          "userScore",
+          "userScores",
+          "demographicInformation"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "age": {
+            "type": "string",
+            "nullable": true
+          },
+          "gender": {
+            "type": "string",
+            "nullable": true
+          },
+          "occupation": {
+            "type": "string",
+            "nullable": true
+          },
+          "result": {
+            "$ref": "#/components/schemas/IRapidResult"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double"
+          },
+          "userScores": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
+            }
+          },
+          "demographicInformation": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "GetJobRevisionEndpoint_Output": {
         "required": [
           "definitionId",
           "revisionNumber",
           "state",
-          "pipelineId",
           "datasetId",
-          "workflow",
-          "referee",
           "featureFlags",
           "campaignFeatureFlags",
           "createdAt",
@@ -8403,7 +8789,13 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The pipeline id."
+            "description": "The preview pipeline id, or null while the revision is authored.",
+            "nullable": true
+          },
+          "campaignId": {
+            "type": "string",
+            "description": "The preview campaign id, or null until the preview pipeline completes.",
+            "nullable": true
           },
           "datasetId": {
             "type": "string",
@@ -8425,7 +8817,7 @@
                 "$ref": "#/components/schemas/IOrderWorkflowInput"
               }
             ],
-            "description": "The workflow configuration. Can be used directly to create a new revision."
+            "description": "The workflow configuration, or null until an authored revision has one."
           },
           "referee": {
             "allOf": [
@@ -8433,7 +8825,7 @@
                 "$ref": "#/components/schemas/IReferee"
               }
             ],
-            "description": "The referee configuration. Can be used directly to create a new revision."
+            "description": "The referee configuration, or null until an authored revision has one."
           },
           "featureFlags": {
             "allOf": [
@@ -8497,6 +8889,19 @@
           "createdByMail": {
             "type": "string",
             "description": "The email of the user who created the revision."
+          },
+          "failureMessage": {
+            "type": "string",
+            "description": "Why the revision failed, when it did.",
+            "nullable": true
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           },
           "isInstructionComplex": {
             "type": "boolean",
@@ -8675,41 +9080,6 @@
           "createdAt": {
             "type": "string",
             "format": "date-time"
-          }
-        }
-      },
-      "GroupedRankingGroup": {
-        "required": [
-          "id",
-          "name",
-          "state",
-          "pairMakerInformation",
-          "datapoints",
-          "totalVotes"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "name": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          },
-          "pairMakerInformation": {
-            "$ref": "#/components/schemas/IPairMakerInformation"
-          },
-          "datapoints": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/RankingDatapoint"
-            }
-          },
-          "totalVotes": {
-            "type": "integer",
-            "format": "int64"
           }
         }
       },
@@ -9013,26 +9383,26 @@
         "type": "object",
         "oneOf": [
           {
-            "$ref": "#/components/schemas/IJobResultsGroupedRankingResults"
-          },
-          {
             "$ref": "#/components/schemas/IJobResultsRankingResults"
           },
           {
-            "$ref": "#/components/schemas/IJobResultsRapidResults"
+            "$ref": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_RapidResults"
+          },
+          {
+            "$ref": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults"
           }
         ],
         "description": "The unified job results payload, discriminated by the job's rapid type.",
         "discriminator": {
           "propertyName": "_t",
           "mapping": {
-            "GroupedRankingResults": "#/components/schemas/IJobResultsGroupedRankingResults",
             "RankingResults": "#/components/schemas/IJobResultsRankingResults",
-            "RapidResults": "#/components/schemas/IJobResultsRapidResults"
+            "RapidResults": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_RapidResults",
+            "GroupedRankingResults": "#/components/schemas/IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults"
           }
         }
       },
-      "IJobResultsGroupedRankingResults": {
+      "IJobResultsGetJobResultsGridEndpoint_GroupedRankingResults": {
         "required": [
           "total",
           "page",
@@ -9067,7 +9437,7 @@
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/GroupedRankingGroup"
+                  "$ref": "#/components/schemas/GetJobResultsGridEndpoint_GroupedRankingResults_Group"
                 }
               }
             ],
@@ -9075,6 +9445,50 @@
           }
         },
         "description": "Results for a grouped-ranking job: a paged list of sub-rankings."
+      },
+      "IJobResultsGetJobResultsGridEndpoint_RapidResults": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items",
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "RapidResults"
+            ],
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "The total number of rapids.",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "description": "The 1-based page number.",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "description": "The page size.",
+            "format": "int32"
+          },
+          "items": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetJobResultsGridEndpoint_RapidResults_Card"
+                }
+              }
+            ],
+            "description": "The rapid cards on this page."
+          }
+        },
+        "description": "Results for a simple or evaluation job: a paged grid of per-rapid cards."
       },
       "IJobResultsRankingResults": {
         "required": [
@@ -9125,50 +9539,6 @@
           }
         },
         "description": "Results for a compare (ranking) job: a paged list of Elo-ranked datapoints."
-      },
-      "IJobResultsRapidResults": {
-        "required": [
-          "total",
-          "page",
-          "pageSize",
-          "items",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "RapidResults"
-            ],
-            "type": "string"
-          },
-          "total": {
-            "type": "integer",
-            "description": "The total number of rapids.",
-            "format": "int64"
-          },
-          "page": {
-            "type": "integer",
-            "description": "The 1-based page number.",
-            "format": "int32"
-          },
-          "pageSize": {
-            "type": "integer",
-            "description": "The page size.",
-            "format": "int32"
-          },
-          "items": {
-            "allOf": [
-              {
-                "type": "array",
-                "items": {
-                  "$ref": "#/components/schemas/JobRapidResult"
-                }
-              }
-            ],
-            "description": "The rapid cards on this page."
-          }
-        },
-        "description": "Results for a simple or evaluation job: a paged grid of per-rapid cards."
       },
       "IMetadata": {
         "required": [
@@ -12349,172 +12719,10 @@
         "enum": [
           "Pending",
           "Completed",
-          "Failed"
+          "Failed",
+          "Authoring",
+          "Review"
         ]
-      },
-      "JobNavigationItem": {
-        "required": [
-          "rapidId",
-          "asset",
-          "state"
-        ],
-        "type": "object",
-        "properties": {
-          "rapidId": {
-            "type": "string"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/IAsset"
-          },
-          "state": {
-            "$ref": "#/components/schemas/RapidState"
-          }
-        }
-      },
-      "JobRapidResult": {
-        "required": [
-          "rapidId",
-          "asset",
-          "responses",
-          "totalResponseCount",
-          "state",
-          "payload"
-        ],
-        "type": "object",
-        "properties": {
-          "rapidId": {
-            "type": "string"
-          },
-          "asset": {
-            "$ref": "#/components/schemas/IAsset"
-          },
-          "responses": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/JobResponse"
-            }
-          },
-          "totalResponseCount": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "state": {
-            "$ref": "#/components/schemas/RapidState"
-          },
-          "payload": {
-            "$ref": "#/components/schemas/IRapidPayload"
-          },
-          "context": {
-            "type": "string",
-            "nullable": true
-          },
-          "contextAsset": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IAsset"
-              }
-            ],
-            "nullable": true
-          },
-          "decisiveness": {
-            "type": "number",
-            "format": "double",
-            "nullable": true
-          },
-          "aggregation": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/IResponseAggregation"
-              }
-            ],
-            "nullable": true
-          },
-          "adaptiveStoppingState": {
-            "type": "object",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/AdaptiveStoppingState"
-              }
-            ],
-            "nullable": true
-          }
-        }
-      },
-      "JobResponse": {
-        "required": [
-          "id",
-          "userId",
-          "country",
-          "language",
-          "age",
-          "gender",
-          "occupation",
-          "result",
-          "userScore",
-          "userScores",
-          "demographicInformation"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string"
-          },
-          "userId": {
-            "type": "string"
-          },
-          "country": {
-            "type": "string",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Country"
-              }
-            ],
-            "nullable": true
-          },
-          "language": {
-            "type": "string",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/Language"
-              }
-            ],
-            "nullable": true
-          },
-          "age": {
-            "type": "string",
-            "nullable": true
-          },
-          "gender": {
-            "type": "string",
-            "nullable": true
-          },
-          "occupation": {
-            "type": "string",
-            "nullable": true
-          },
-          "result": {
-            "$ref": "#/components/schemas/IRapidResult"
-          },
-          "userScore": {
-            "type": "number",
-            "format": "double"
-          },
-          "userScores": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "number",
-              "format": "double"
-            }
-          },
-          "demographicInformation": {
-            "type": "object",
-            "additionalProperties": {
-              "type": "string"
-            }
-          }
-        }
       },
       "JobScope": {
         "enum": [
@@ -12852,6 +13060,58 @@
             "nullable": true
           }
         }
+      },
+      "OpenRapidAuthoring": {
+        "required": [
+          "instruction",
+          "attempt",
+          "screenshotFileNames"
+        ],
+        "type": "object",
+        "properties": {
+          "instruction": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "summary": {
+            "type": "string",
+            "nullable": true
+          },
+          "screenshotFileNames": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "failureCategory": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoringFailureCategory"
+              }
+            ],
+            "nullable": true
+          },
+          "costUsd": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "OpenRapidAuthoringFailureCategory": {
+        "enum": [
+          "LeakBlocked",
+          "VerifyFailed",
+          "BudgetExhausted",
+          "AgentError",
+          "Timeout",
+          "ValidationFailed"
+        ],
+        "description": "Why the authoring agent could not produce the revision."
       },
       "OptionsBinding": {
         "type": "object",
@@ -13224,6 +13484,11 @@
             "description": "The revision number.",
             "format": "int32"
           },
+          "campaignId": {
+            "type": "string",
+            "description": "The preview campaign id, or null until the preview pipeline completes.",
+            "nullable": true
+          },
           "baseRevisionNumber": {
             "type": "integer",
             "description": "The revision this one was edited from, when the caller supplied it.",
@@ -13242,6 +13507,14 @@
               }
             ],
             "description": "The current state of the revision."
+          },
+          "authoring": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRapidAuthoring"
+              }
+            ],
+            "description": "How the authoring agent wrote the revision, when it was asked to."
           }
         }
       },

@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.11.26.1400-79c56d4d"
+    "version": "2026.12.03.1005-c97e91a"
   },
   "servers": [
     {

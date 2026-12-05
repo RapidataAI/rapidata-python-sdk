@@ -38,6 +38,25 @@ _VOTES_FIELD_BY_REFEREE = {
 }
 
 
+def _workflow_of(snapshot: GetJobRevisionEndpointOutput) -> IOrderWorkflowInput:
+    if snapshot.workflow is None:
+        raise RuntimeError(_not_authored_message(snapshot))
+    return snapshot.workflow
+
+
+def _referee_of(snapshot: GetJobRevisionEndpointOutput) -> IReferee:
+    if snapshot.referee is None:
+        raise RuntimeError(_not_authored_message(snapshot))
+    return snapshot.referee
+
+
+def _not_authored_message(snapshot: GetJobRevisionEndpointOutput) -> str:
+    return (
+        f"Revision {snapshot.revision_number} of job definition '{snapshot.definition_id}' "
+        f"has no workflow: it is {snapshot.state.value}. Load a finished revision with reload()."
+    )
+
+
 def _as_dict(model: IOrderWorkflowInput | IReferee) -> dict[str, Any]:
     return cast(dict[str, Any], model.to_dict())
 
@@ -185,13 +204,13 @@ def _full_body(
     pending: dict[str, Any],
     require_latest: bool,
 ) -> CreateJobRevisionEndpointInput:
-    workflow = snapshot.workflow
+    workflow = _workflow_of(snapshot)
     if "instruction" in pending:
         workflow = _with_instruction(workflow, pending["instruction"])
     if "answer_options" in pending:
         workflow = _with_answer_options(workflow, pending["answer_options"])
 
-    referee = snapshot.referee
+    referee = _referee_of(snapshot)
     if "responses_per_datapoint" in pending:
         referee = _with_responses(referee, pending["responses_per_datapoint"])
 

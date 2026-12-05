@@ -23,6 +23,7 @@ from rapidata.api_client.models.i_asset import IAsset
 from rapidata.api_client.models.i_rapid_payload import IRapidPayload
 from rapidata.api_client.models.i_referee_info import IRefereeInfo
 from rapidata.api_client.models.i_validation_truth import IValidationTruth
+from rapidata.api_client.models.rapid_flag import RapidFlag
 from rapidata.api_client.models.rapid_state import RapidState
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -46,7 +47,8 @@ class QueryFlaggedRapidsEndpointOutput(LazyValidatedModel):
     key: Optional[StrictStr] = Field(description="An optional key for the rapid.")
     completed_at: Optional[datetime] = Field(description="The timestamp when the rapid was completed.", alias="completedAt")
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
-    __properties: ClassVar[List[str]] = ["id", "payload", "referee", "asset", "state", "hasResponses", "shouldAcceptIncorrect", "truth", "explanation", "randomCorrectProbability", "key", "completedAt", "featureFlags"]
+    flag: Optional[RapidFlag] = Field(default=None, description="Why the rapid was flagged, with live answer counts per group; staff only.")
+    __properties: ClassVar[List[str]] = ["id", "payload", "referee", "asset", "state", "hasResponses", "shouldAcceptIncorrect", "truth", "explanation", "randomCorrectProbability", "key", "completedAt", "featureFlags", "flag"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -102,6 +104,9 @@ class QueryFlaggedRapidsEndpointOutput(LazyValidatedModel):
                 if _item_feature_flags:
                     _items.append(_item_feature_flags.to_dict())
             _dict['featureFlags'] = _items
+        # override the default output from pydantic by calling `to_dict()` of flag
+        if self.flag:
+            _dict['flag'] = self.flag.to_dict()
         # set to None if explanation (nullable) is None
         # and model_fields_set contains the field
         if self.explanation is None and "explanation" in self.model_fields_set:
@@ -146,7 +151,8 @@ class QueryFlaggedRapidsEndpointOutput(LazyValidatedModel):
             "randomCorrectProbability": obj.get("randomCorrectProbability"),
             "key": obj.get("key"),
             "completedAt": obj.get("completedAt"),
-            "featureFlags": [FeatureFlag.from_dict(_item) for _item in obj["featureFlags"]] if obj.get("featureFlags") is not None else None
+            "featureFlags": [FeatureFlag.from_dict(_item) for _item in obj["featureFlags"]] if obj.get("featureFlags") is not None else None,
+            "flag": RapidFlag.from_dict(obj["flag"]) if obj.get("flag") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)
