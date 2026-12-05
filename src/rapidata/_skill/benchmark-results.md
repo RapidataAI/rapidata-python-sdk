@@ -39,7 +39,7 @@ for job in leaderboard.jobs:
    - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no dimension.
    - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
 4. Fix the mapping: copy `view.dimensions` (name → `{"weight", "leaderboard_ids"}`, at most one board per benchmark) or `view.models` (name → participant ids), add the strays, pass them back.
-5. Set weights: benchmarks as `{benchmark_or_id: weight}` (a list weighs each 1.0), dimensions via their `"weight"` (default 1.0). Weights ≥ 0 with one > 0; at most 100 benchmarks.
+5. Set weights: benchmarks as `{benchmark_or_id: weight}` (a list weighs each 1.0), dimensions via their `"weight"` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
 
 ```python
 benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)

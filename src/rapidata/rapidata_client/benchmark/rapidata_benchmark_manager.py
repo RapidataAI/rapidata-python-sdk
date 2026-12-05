@@ -185,7 +185,7 @@ class RapidataBenchmarkManager:
 
         Args:
             benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
-                benchmark 1.0. Weights must be >= 0 with at least one above 0.
+                benchmark 1.0. Weights must be 0 to 1,000,000 with at least one above 0.
             dimensions: Dimension name to ``{"leaderboard_ids": [...], "weight": 1.0}``
                 (leaderboards or ids, at most one per benchmark). If None or empty, the benchmarks'
                 leaderboards whose names match (trimmed, case ignored) form one
