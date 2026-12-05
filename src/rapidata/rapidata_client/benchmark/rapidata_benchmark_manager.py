@@ -187,11 +187,11 @@ class RapidataBenchmarkManager:
             benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
                 benchmark 1.0. Weights must be >= 0 with at least one above 0.
             dimensions: Dimension name to ``{"leaderboard_ids": [...], "weight": 1.0}``
-                (leaderboards or ids, at most one per benchmark). If None, the benchmarks'
+                (leaderboards or ids, at most one per benchmark). If None or empty, the benchmarks'
                 leaderboards whose names match (trimmed, case ignored) form one
                 dimension. The result's ``dimensions`` has the same shape.
             models: Model name to its participants (or participant ids) across the
-                benchmarks. If None, participants whose names match form one model.
+                benchmarks. If None or empty, participants whose names match form one model.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
             tags: Only count match-ups on prompts carrying one of these tags.
             benchmark_ids: Only count match-ups from these of ``benchmarks``.

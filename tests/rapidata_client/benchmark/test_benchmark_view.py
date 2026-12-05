@@ -76,7 +76,11 @@ _OUTPUT = {
             },
         ),
         (
-            {"benchmarks": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())]},
+            {
+                "benchmarks": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())],
+                "dimensions": {},
+                "models": {},
+            },
             {
                 "benchmarks": [
                     {"benchmarkId": "bmk_a", "weight": 1.0},

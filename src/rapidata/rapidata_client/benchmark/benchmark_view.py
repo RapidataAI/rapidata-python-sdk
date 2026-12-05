@@ -95,7 +95,7 @@ def build_benchmark_view_input(
         ],
         dimensions=(
             None
-            if dimensions is None
+            if not dimensions
             else [
                 QueryBenchmarkViewEndpointInputDimension(
                     name=name,
@@ -107,7 +107,7 @@ def build_benchmark_view_input(
         ),
         models=(
             None
-            if models is None
+            if not models
             else [
                 QueryBenchmarkViewEndpointInputModelGroup(
                     name=name, participantIds=[_resolve_id(p) for p in participants]
