@@ -19,6 +19,7 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.job_definition_revision_state import JobDefinitionRevisionState
+from rapidata.api_client.models.open_rapid_authoring import OpenRapidAuthoring
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -30,10 +31,12 @@ class QueryJobRevisionsEndpointOutput(LazyValidatedModel):
     """ # noqa: E501
     definition_id: StrictStr = Field(description="The id of the job definition this revision belongs to.", alias="definitionId")
     revision_number: StrictInt = Field(description="The revision number.", alias="revisionNumber")
+    campaign_id: Optional[StrictStr] = Field(default=None, description="The preview campaign id, or null until the preview pipeline completes.", alias="campaignId")
     base_revision_number: Optional[StrictInt] = Field(default=None, description="The revision this one was edited from, when the caller supplied it.", alias="baseRevisionNumber")
     created_at: datetime = Field(description="The timestamp when this revision was created.", alias="createdAt")
     state: JobDefinitionRevisionState = Field(description="The current state of the revision.")
-    __properties: ClassVar[List[str]] = ["definitionId", "revisionNumber", "baseRevisionNumber", "createdAt", "state"]
+    authoring: Optional[OpenRapidAuthoring] = Field(default=None, description="How the authoring agent wrote the revision, when it was asked to.")
+    __properties: ClassVar[List[str]] = ["definitionId", "revisionNumber", "campaignId", "baseRevisionNumber", "createdAt", "state", "authoring"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -70,6 +73,14 @@ class QueryJobRevisionsEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of authoring
+        if self.authoring:
+            _dict['authoring'] = self.authoring.to_dict()
+        # set to None if campaign_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.campaign_id is None and "campaign_id" in self.model_fields_set:
+            _dict['campaignId'] = None
+
         # set to None if base_revision_number (nullable) is None
         # and model_fields_set contains the field
         if self.base_revision_number is None and "base_revision_number" in self.model_fields_set:
@@ -89,9 +100,11 @@ class QueryJobRevisionsEndpointOutput(LazyValidatedModel):
         _data = {
             "definitionId": obj.get("definitionId"),
             "revisionNumber": obj.get("revisionNumber"),
+            "campaignId": obj.get("campaignId"),
             "baseRevisionNumber": obj.get("baseRevisionNumber"),
             "createdAt": obj.get("createdAt"),
-            "state": obj.get("state")
+            "state": obj.get("state"),
+            "authoring": OpenRapidAuthoring.from_dict(obj["authoring"]) if obj.get("authoring") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)
