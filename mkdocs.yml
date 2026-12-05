@@ -88,6 +88,7 @@ plugins:
           - flows.md
           - flows/classify.md
           - flows/ranking.md
+          - flows/open.md
           - distributed_training.md
         AI Agents:
           - ai_agents.md
@@ -152,6 +153,7 @@ nav:
       - Overview: flows.md
       - Classify: flows/classify.md
       - Ranking: flows/ranking.md
+      - Open: flows/open.md
       - Distributed Training: distributed_training.md
     - Model Ranking:
       - Getting Started: mri.md

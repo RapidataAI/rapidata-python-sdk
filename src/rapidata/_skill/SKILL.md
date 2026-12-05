@@ -35,7 +35,7 @@ Each guide describes the installed SDK version.
 | Benchmark standings, win/loss matrices, voter demographics | `benchmark-results` |
 | Custom or qualified audiences, qualification examples, recruiting, queueing jobs | `audiences` |
 | Country / language recruitment filters, filtered audiences by age, gender, device | `filters` |
-| Continuous small-batch collection (ranking and classify flows), validation sets | `flows` |
+| Small-batch flows (ranking, classify), validation sets; Open flows | `flows`, `open-flows` |
 | DPO / RLHF preference data, best-of-N with flows | `flows-for-preference-data` |
 | Run a labeling job on a schedule | `signals` |
 | Cost estimates, billing period, remaining credit | `billing` |

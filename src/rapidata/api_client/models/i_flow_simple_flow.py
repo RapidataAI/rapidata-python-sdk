@@ -20,7 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, Stric
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from uuid import UUID
 from rapidata.api_client.models.feature_flag import FeatureFlag
-from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import IFlowRapidBlueprintClassifyBlueprint
+from rapidata.api_client.models.i_flow_rapid_blueprint import IFlowRapidBlueprint
 from rapidata.api_client.models.pid_batch_mode import PidBatchMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -47,7 +47,7 @@ class IFlowSimpleFlow(LazyValidatedModel):
     serve_timeout_seconds: Optional[StrictInt] = Field(description="Maximum time in seconds a user has to submit an answer after loading the task. Null uses the system-wide default.", alias="serveTimeoutSeconds")
     drain_duration_seconds: Optional[StrictInt] = Field(description="Seconds before an item\\'s time to live at which it stops serving new users. Null follows the serve timeout.", alias="drainDurationSeconds")
     serve_to_response_ratio: Optional[Union[StrictFloat, StrictInt]] = Field(description="Ratio of serves to responses used to calculate how many tasks to serve per expected response.", alias="serveToResponseRatio")
-    blueprint: IFlowRapidBlueprintClassifyBlueprint = Field(description="The blueprint of the rapids every item of this flow generates.")
+    blueprint: IFlowRapidBlueprint = Field(description="The blueprint of the rapids every item of this flow generates.")
     min_responses: StrictInt = Field(description="The minimum average number of accepted responses per image for an item ending by time-to-live or stop to count as completed.", alias="minResponses")
     max_responses: StrictInt = Field(description="The number of accepted responses per image after which the image stops collecting.", alias="maxResponses")
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
@@ -157,7 +157,7 @@ class IFlowSimpleFlow(LazyValidatedModel):
             "serveTimeoutSeconds": obj.get("serveTimeoutSeconds"),
             "drainDurationSeconds": obj.get("drainDurationSeconds"),
             "serveToResponseRatio": obj.get("serveToResponseRatio"),
-            "blueprint": IFlowRapidBlueprintClassifyBlueprint.from_dict(obj["blueprint"]) if obj.get("blueprint") is not None else None,
+            "blueprint": IFlowRapidBlueprint.from_dict(obj["blueprint"]) if obj.get("blueprint") is not None else None,
             "minResponses": obj.get("minResponses"),
             "maxResponses": obj.get("maxResponses"),
             "featureFlags": [FeatureFlag.from_dict(_item) for _item in obj["featureFlags"]] if obj.get("featureFlags") is not None else None,
