@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Mapping, Sequence, TYPE_CHECKING, TypedDict, Union
+from typing import Any, Mapping, Sequence, TYPE_CHECKING, TypedDict, Union
 
 from rapidata.api_client.models.query_benchmark_view_endpoint_input import (
     QueryBenchmarkViewEndpointInput,
@@ -18,7 +18,6 @@ from rapidata.api_client.models.query_benchmark_view_endpoint_input_benchmark im
 
 if TYPE_CHECKING:
     import pandas as pd
-    from typing_extensions import NotRequired
     from rapidata.api_client.models.query_benchmark_view_endpoint_output import (
         QueryBenchmarkViewEndpointOutput,
     )
@@ -33,12 +32,7 @@ if TYPE_CHECKING:
     )
 
     BenchmarkRef = Union[RapidataBenchmark, str]
-    LeaderboardRef = Union[RapidataLeaderboard, str]
     ParticipantRef = Union[BenchmarkParticipant, str]
-
-    class DimensionSpec(TypedDict):
-        leaderboard_ids: Sequence[LeaderboardRef]
-        weight: NotRequired[float]
 
 
 class BenchmarkViewDimension(TypedDict):
@@ -53,7 +47,8 @@ class BenchmarkViewResult:
     Attributes:
         standings: One row per model, strongest first: ``name``, ``participant_ids``,
             ``wins``, ``total_matches``, ``score``, one score column per dimension
-            (named after it), and ``benchmarks``, which maps each benchmark id to
+            (named after it, or ``dimension: <name>`` when that name is one of
+            these columns), and ``benchmarks``, which maps each benchmark id to
             the model's ``{"wins", "total_matches"}`` in that benchmark.
         matrix: Square DataFrame indexed by model name on both axes; cell ``[i, j]``
             holds the weighted wins of model ``i`` over model ``j``.
@@ -80,10 +75,12 @@ class BenchmarkViewResult:
 
 def build_benchmark_view_input(
     benchmarks: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
-    dimensions: Mapping[str, DimensionSpec] | None,
+    dimensions: Mapping[str, Mapping[str, Any]] | None,
     models: Mapping[str, Sequence[ParticipantRef]] | None,
     use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
+    if isinstance(benchmarks, str):
+        benchmarks = [benchmarks]
     weights = (
         dict(benchmarks)
         if isinstance(benchmarks, Mapping)
@@ -127,7 +124,9 @@ def convert_benchmark_view_output(
 ) -> BenchmarkViewResult:
     import pandas as pd
 
-    dimension_names = [dimension.name for dimension in output.dimensions]
+    dimension_columns = [
+        _label_dimension_column(dimension.name) for dimension in output.dimensions
+    ]
     standings = pd.DataFrame(
         [
             {
@@ -137,7 +136,9 @@ def convert_benchmark_view_output(
                 "total_matches": standing.total_matches,
                 "score": _round_score(standing.score),
                 **{
-                    dimension.name: _round_score(dimension.score)
+                    _label_dimension_column(dimension.name): _round_score(
+                        dimension.score
+                    )
                     for dimension in standing.dimensions
                 },
                 "benchmarks": {
@@ -152,7 +153,7 @@ def convert_benchmark_view_output(
         ],
         columns=pd.Index(
             ["name", "participant_ids", "wins", "total_matches", "score"]
-            + dimension_names
+            + dimension_columns
             + ["benchmarks"]
         ),
     )
@@ -206,6 +207,15 @@ def convert_benchmark_view_output(
         ),
         total_responses=output.total_responses,
     )
+
+
+_FIXED_STANDINGS_COLUMNS = frozenset(
+    {"name", "participant_ids", "wins", "total_matches", "score", "benchmarks"}
+)
+
+
+def _label_dimension_column(name: str) -> str:
+    return f"dimension: {name}" if name in _FIXED_STANDINGS_COLUMNS else name
 
 
 def _round_score(score: float | None) -> float | None:

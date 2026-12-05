@@ -34,7 +34,8 @@ _OUTPUT = {
             "isPublic": True,
             "isCandidate": False,
             "dimensions": [
-                {"name": "Realism", "score": 1003.456, "wins": 12, "totalMatches": 20}
+                {"name": "Realism", "score": 1003.456, "wins": 12, "totalMatches": 20},
+                {"name": "score", "score": 990.0, "wins": 3, "totalMatches": 10},
             ],
             "benchmarks": [
                 {"benchmarkId": "bmk_a", "wins": 20, "totalMatches": 30},
@@ -48,7 +49,8 @@ _OUTPUT = {
         {"benchmarkId": "bmk_b", "weight": 0.5, "totalResponses": 0},
     ],
     "dimensions": [
-        {"name": "Realism", "weight": 1.0, "leaderboardIds": ["lb_a", "lb_b"]}
+        {"name": "Realism", "weight": 1.0, "leaderboardIds": ["lb_a", "lb_b"]},
+        {"name": "score", "weight": 1.0, "leaderboardIds": ["lb_s"]},
     ],
     "models": [{"name": "Seedance", "participantIds": ["p1", "p2"]}],
     "unmappedLeaderboards": [
@@ -64,6 +66,15 @@ _OUTPUT = {
 @pytest.mark.parametrize(
     "call, expected_body",
     [
+        (
+            {"benchmarks": "bmk_a"},
+            {
+                "benchmarks": [{"benchmarkId": "bmk_a", "weight": 1.0}],
+                "dimensions": None,
+                "models": None,
+                "useWeightedScoring": False,
+            },
+        ),
         (
             {"benchmarks": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())]},
             {
@@ -148,6 +159,7 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
             "total_matches": 50.0,
             "score": 1012.35,
             "Realism": 1003.46,
+            "dimension: score": 990.0,
             "benchmarks": {
                 "bmk_a": {"wins": 20, "total_matches": 30},
                 "bmk_b": {"wins": 10.5, "total_matches": 20},
@@ -159,7 +171,8 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
         {"benchmark_id": "bmk_b", "weight": 0.5, "total_responses": 0},
     ]
     assert view.dimensions == {
-        "Realism": {"weight": 1.0, "leaderboard_ids": ["lb_a", "lb_b"]}
+        "Realism": {"weight": 1.0, "leaderboard_ids": ["lb_a", "lb_b"]},
+        "score": {"weight": 1.0, "leaderboard_ids": ["lb_s"]},
     }
     assert view.models == {"Seedance": ["p1", "p2"]}
     assert view.unmapped_leaderboards.to_dict("records") == [

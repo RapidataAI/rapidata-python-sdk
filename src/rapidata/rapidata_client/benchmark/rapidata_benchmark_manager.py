@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Mapping, Optional, Sequence, TYPE_CHECKING
+from typing import Any, Mapping, Optional, Sequence, TYPE_CHECKING
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.benchmark.benchmark_view import (
     BenchmarkViewResult,
@@ -23,7 +23,6 @@ from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.config import logger, tracer
 
 if TYPE_CHECKING:
-    from rapidata.rapidata_client.benchmark.benchmark_view import DimensionSpec
     from rapidata.rapidata_client.benchmark.participant.participant import (
         BenchmarkParticipant,
     )
@@ -161,7 +160,7 @@ class RapidataBenchmarkManager:
         benchmarks: (
             Mapping[RapidataBenchmark | str, float] | Sequence[RapidataBenchmark | str]
         ),
-        dimensions: Optional[Mapping[str, DimensionSpec]] = None,
+        dimensions: Optional[Mapping[str, Mapping[str, Any]]] = None,
         models: Optional[Mapping[str, Sequence[BenchmarkParticipant | str]]] = None,
         use_weighted_scoring: bool = False,
         tags: Optional[list[str]] = None,
