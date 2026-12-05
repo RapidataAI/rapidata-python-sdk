@@ -570,6 +570,9 @@ view = client.mri.query_benchmark_view(
 )
 ```
 
+A dimension whose name is already a standings column (such as "score") gets the
+column `dimension: <name>` instead.
+
 It filters like a benchmark page: `tags`, `benchmark_ids` (a subset of the benchmarks),
 `leaderboard_ids`, the demographic filters, `run_id` and `include_deprecated`, plus
 `use_weighted_scoring`.
