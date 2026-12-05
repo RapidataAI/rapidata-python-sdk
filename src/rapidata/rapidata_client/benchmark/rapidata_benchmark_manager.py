@@ -1,5 +1,17 @@
-from typing import Optional, Sequence
+from __future__ import annotations
+
+from typing import Any, Mapping, Optional, Sequence, TYPE_CHECKING
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
+from rapidata.rapidata_client.benchmark.benchmark_view import (
+    BenchmarkViewResult,
+    build_benchmark_view_input,
+    convert_benchmark_view_output,
+)
+from rapidata.rapidata_client.benchmark._vote_filters import (
+    demographic_filters,
+    in_filter,
+    include_deprecated_filter,
+)
 from rapidata.rapidata_client.benchmark.prompt_metadata import Origin, Tag
 from rapidata.api_client.models.create_benchmark_endpoint_input import (
     CreateBenchmarkEndpointInput,
@@ -9,6 +21,13 @@ from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter i
 )
 from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.config import logger, tracer
+
+if TYPE_CHECKING:
+    from rapidata.rapidata_client.benchmark.participant.participant import (
+        BenchmarkParticipant,
+    )
+    from rapidata.rapidata_client.filter.models.gender import Gender
+    from rapidata.rapidata_client.filter.models.age_group import AgeGroup
 
 
 class RapidataBenchmarkManager:
@@ -135,3 +154,83 @@ class RapidataBenchmarkManager:
                 RapidataBenchmark(benchmark.name, benchmark.id, self.__openapi_service)
                 for benchmark in benchmark_result.items
             ]
+
+    def query_benchmark_view(
+        self,
+        benchmarks: (
+            Mapping[RapidataBenchmark | str, float] | Sequence[RapidataBenchmark | str]
+        ),
+        dimensions: Optional[Mapping[str, Mapping[str, Any]]] = None,
+        models: Optional[Mapping[str, Sequence[BenchmarkParticipant | str]]] = None,
+        use_weighted_scoring: bool = False,
+        tags: Optional[list[str]] = None,
+        benchmark_ids: Optional[list[str]] = None,
+        leaderboard_ids: Optional[list[str]] = None,
+        country: Optional[list[str]] = None,
+        language: Optional[list[str]] = None,
+        gender: Optional[list[Gender]] = None,
+        age_bucket: Optional[list[AgeGroup]] = None,
+        occupation: Optional[list[str]] = None,
+        run_id: Optional[str] = None,
+        include_deprecated: bool = False,
+    ) -> BenchmarkViewResult:
+        """
+        Scores several benchmarks as one virtual benchmark.
+
+        A dimension groups one leaderboard per benchmark, e.g. every benchmark's
+        "Realism" board. Each (benchmark, dimension) board weighs
+        ``benchmark weight x dimension weight``; all boards are blended with equal
+        match-up mass and fitted like a benchmark's overall standings. Every
+        dimension is also scored on its own across the benchmarks.
+
+        Args:
+            benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
+                benchmark 1.0. Weights must be 0 to 1,000,000 with at least one above 0.
+            dimensions: Dimension name to ``{"leaderboard_ids": [...], "weight": 1.0}``
+                (leaderboards or ids, at most one per benchmark). If None or empty, the benchmarks'
+                leaderboards whose names match (trimmed, case ignored) form one
+                dimension. The result's ``dimensions`` has the same shape.
+            models: Model name to its participants (or participant ids) across the
+                benchmarks. If None or empty, participants whose names match form one model.
+            use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
+            tags: Only count match-ups on prompts carrying one of these tags.
+            benchmark_ids: Only count match-ups from these of ``benchmarks``.
+            leaderboard_ids: Only count match-ups from these leaderboards.
+            country: Only count votes from these countries (ISO-2 codes).
+            language: Only count votes from these languages.
+            gender: Only count votes from voters of these (estimated) genders.
+            age_bucket: Only count votes from voters in these (estimated) age buckets.
+            occupation: Only count votes from voters of these (estimated) occupations.
+            run_id: Only count votes from this evaluation run.
+            include_deprecated: Also count deprecated models and their votes. (default: False)
+
+        Returns:
+            A :class:`BenchmarkViewResult`. Check ``benchmarks`` (0 responses = did not
+            count), ``unmapped_leaderboards`` and ``unmapped_participants`` before
+            trusting the scores.
+
+        Example:
+            ```python
+            view = client.mri.query_benchmark_view({"bmk_a": 1.0, "bmk_b": 0.5})
+            print(view.standings)
+            print(view.unmapped_leaderboards, view.unmapped_participants)
+            ```
+        """
+        with tracer.start_as_current_span(
+            "RapidataBenchmarkManager.query_benchmark_view"
+        ):
+            output = self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
+                query_benchmark_view_endpoint_input=build_benchmark_view_input(
+                    benchmarks, dimensions, models, use_weighted_scoring
+                ),
+                tags=in_filter(tags),
+                benchmark_id=in_filter(benchmark_ids),
+                leaderboard_id=in_filter(leaderboard_ids),
+                **demographic_filters(
+                    country, language, gender, age_bucket, occupation, run_id
+                ),
+                include_deprecated_participants=include_deprecated_filter(
+                    include_deprecated
+                ),
+            )
+            return convert_benchmark_view_output(output)
