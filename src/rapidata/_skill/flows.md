@@ -60,6 +60,8 @@ flow_item = flow.create_new_flow_batch(
 result = flow_item.get_results()      # Blocks until completed/failed/stopped/incomplete
 # result.datapoints: dict[str, int]   # asset → Bradley-Terry strength estimate on Elo-scale (default start 1200);
 #                                     # keyed by source URL when provided, otherwise by original filename
+#                                     # (file name only, no folder): two different local files with the same
+#                                     # name in one batch raise ValueError before anything is uploaded
 # result.total_votes: int             # total pairwise comparisons collected across all items
 
 # Items sorted from best to worst
@@ -145,7 +147,8 @@ flow_item = flow.create_new_flow_batch(
 # Get results — classify flow items return ClassifyFlowItemResult
 result = flow_item.get_results()      # Blocks until terminal state
 # result.datapoints: dict[str, ClassifyDatapointResult]  # asset identifier → outcome; keyed by source URL
-#                                     # when available, else original filename
+#                                     # when available, else original filename (same rule as ranking:
+#                                     # local file names must be distinct within a batch)
 # result.total_responses: int
 
 for key, dp in result.datapoints.items():
