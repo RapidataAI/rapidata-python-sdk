@@ -17,7 +17,7 @@ jobs:
           repositories: "rapids-frontend,rapidata-python-sdk"
 
       - name: Checkout SDK
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           token: ${{ steps.generate-token.outputs.token }}
 
