@@ -65,6 +65,16 @@ class RapidataDataset:
         self.openapi_service = openapi_service
         self.datapoint_uploader = DatapointUploader(openapi_service)
         self.asset_orchestrator = AssetUploadOrchestrator(openapi_service)
+        # Keyed by id(); the datapoint is kept so that its id is not reused while it is listed here.
+        self._sort_indices: dict[int, tuple[Datapoint, int]] = {}
+
+    def _sort_index_of(self, datapoint: Datapoint) -> int:
+        """The datapoint's place in the dataset, fixed the first time it is handed to add_datapoints."""
+        known = self._sort_indices.get(id(datapoint))
+        if known is None:
+            known = (datapoint, len(self._sort_indices))
+            self._sort_indices[id(datapoint)] = known
+        return known[1]
 
     def add_datapoints(
         self,
@@ -84,6 +94,10 @@ class RapidataDataset:
         """
         if not datapoints:
             return [], []
+
+        # In list order, before any upload: a retried datapoint keeps its index, a new one continues the count.
+        for datapoint in datapoints:
+            self._sort_index_of(datapoint)
 
         # 1. Build asset-to-datapoint mappings
         asset_to_datapoints, datapoint_pending_count = (
@@ -372,7 +386,7 @@ class RapidataDataset:
                     self.datapoint_uploader.upload_datapoint(
                         dataset_id=self.id,
                         datapoint=datapoints[dp_idx],
-                        index=dp_idx,
+                        index=self._sort_index_of(datapoints[dp_idx]),
                     )
                 finally:
                     otel_context.detach(token)
