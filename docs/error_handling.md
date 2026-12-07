@@ -200,6 +200,22 @@ except FailedUploadException as e:
 
 Note that this only re-uploads the datapoints; it does not create the job definition. Prefer `exception.retry()` unless you specifically need the lower-level control.
 
+## API errors
+
+A request the API rejects raises `RapidataError`. Printing it gives the reason; it also carries the HTTP `status_code`, the parsed `details` of the response and the `trace_id` to quote when you contact support.
+
+```py
+from rapidata import RapidataClient, RapidataError
+
+client = RapidataClient()
+
+try:
+    job = client.job.get_job_by_id("job_123")
+except RapidataError as e:
+    print(e.status_code, e.trace_id)
+    print(e)
+```
+
 ## Too many open files
 
 If uploads fail with `OSError: [Errno 24] Too many open files`, the process has hit its file-descriptor limit — the upload cache, worker pool, and HTTP connections all consume descriptors. When the SDK detects this it appends a hint to the `FailedUploadException` message pointing at the relevant knobs.

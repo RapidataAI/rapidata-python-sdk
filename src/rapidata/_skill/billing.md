@@ -115,8 +115,7 @@ left. Billing is settled per **organization**, so these figures cover everything
 the organization spent, not only the jobs this client created.
 
 ```python
-from rapidata import RapidataClient
-from rapidata.rapidata_client.exceptions import RapidataError
+from rapidata import RapidataClient, RapidataError
 
 client = RapidataClient()
 
