@@ -9,6 +9,8 @@ from rapidata.rapidata_client.config import (
 )
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from rapidata.service.openapi_service import OpenAPIService
     from rapidata.rapidata_client.filter import RapidataFilter
     from rapidata.rapidata_client.job.rapidata_job_definition import (
@@ -20,6 +22,16 @@ if TYPE_CHECKING:
     )
     from rapidata.api_client.models.run_job_definition_endpoint_cost_warning import (
         RunJobDefinitionEndpointCostWarning,
+    )
+
+_NO_ANSWER_STATUS_CODES = {502, 503, 504}
+
+
+def _job_may_exist(name: str, started: datetime) -> str:
+    return (
+        "No answer from Rapidata, so the job may have been created. Look for it with "
+        f"audience.find_jobs({name!r}) before calling assign_job again: it would be "
+        f"created after {started:%Y-%m-%d %H:%M:%S} UTC."
     )
 
 
@@ -109,11 +121,16 @@ class RapidataAudienceBase:
         Returns:
             RapidataJob: The created job instance.
         """
+        from httpx2 import ConnectError, ConnectTimeout, PoolTimeout
+
+        from rapidata.api_client.exceptions import ApiException
+        from rapidata.api_client.rest import without_unsafe_retries
+        from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
         from rapidata.api_client.models.create_job_endpoint_input import (
             CreateJobEndpointInput,
         )
         from rapidata.rapidata_client.job.rapidata_job import RapidataJob
-        from datetime import datetime
+        from datetime import datetime, timezone
 
         if job_definition.has_unsaved_changes:
             raise RuntimeError(
@@ -125,16 +142,36 @@ class RapidataAudienceBase:
         preceding_job_id = (
             run_after.id if isinstance(run_after, RapidataJob) else run_after
         )
-        response = self._openapi_service.order.job_api.job_post(
-            create_job_endpoint_input=CreateJobEndpointInput(
-                audienceId=self.id,
-                jobDefinitionId=job_definition.id,
-                revisionNumber=job_definition.revision,
-                checkForExplicitContent=rapidata_config.upload.checkForExplicitContent,
-                experimentId=experiment_id,
-                precedingJobId=preceding_job_id,
-            ),
-        )
+        started = datetime.now(timezone.utc)
+        try:
+            with without_unsafe_retries():
+                response = self._openapi_service.order.job_api.job_post(
+                    create_job_endpoint_input=CreateJobEndpointInput(
+                        audienceId=self.id,
+                        jobDefinitionId=job_definition.id,
+                        revisionNumber=job_definition.revision,
+                        checkForExplicitContent=rapidata_config.upload.checkForExplicitContent,
+                        experimentId=experiment_id,
+                        precedingJobId=preceding_job_id,
+                    ),
+                )
+        except RapidataError as e:
+            if e.status_code not in _NO_ANSWER_STATUS_CODES:
+                raise
+            raise RapidataError(
+                status_code=e.status_code,
+                message=_job_may_exist(job_definition.name, started),
+                original_exception=e,
+                trace_id=e.trace_id,
+            ) from e
+        except ApiException as e:
+            # These fail before the request leaves the client, so calling again is safe.
+            if isinstance(e.__context__, (ConnectError, ConnectTimeout, PoolTimeout)):
+                raise
+            raise RapidataError(
+                message=_job_may_exist(job_definition.name, started),
+                original_exception=e,
+            ) from e
         job = RapidataJob(
             job_id=response.job_id,
             name=job_definition.name,
