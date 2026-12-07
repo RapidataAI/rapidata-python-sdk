@@ -573,9 +573,8 @@ view = client.mri.query_benchmark_view(
 A view leaderboard whose name is already a standings column (such as "score") gets the
 column `leaderboard: <name>` instead.
 
-It filters like a benchmark page: `tags`, `benchmark_ids` (a subset of the benchmarks),
-`leaderboard_ids`, the demographic filters, `run_id` and `include_deprecated`, plus
-`use_weighted_scoring`.
+It filters like a benchmark page: `tags`, the demographic filters, and `include_deprecated`,
+plus `use_weighted_scoring`.
 
 ## Accessing the Underlying Jobs
 

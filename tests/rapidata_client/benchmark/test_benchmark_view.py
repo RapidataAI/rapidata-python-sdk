@@ -112,13 +112,14 @@ _OUTPUT = {
                             ),
                         ]
                     },
-                    "Motion": {"leaderboard_ids": ["lb_x"], "weight": 0.5},
+                    "Motion": {"leaderboard_ids": "lb_x", "weight": 0.5},
                 },
                 "models": {
                     "Seedance": [
                         "p1",
                         BenchmarkParticipant("x", "p2", MagicMock(), "bmk_a"),
-                    ]
+                    ],
+                    "Solo": "p3",
                 },
                 "use_weighted_scoring": True,
             },
@@ -135,7 +136,10 @@ _OUTPUT = {
                     },
                     {"name": "Motion", "weight": 0.5, "leaderboardIds": ["lb_x"]},
                 ],
-                "models": [{"name": "Seedance", "participantIds": ["p1", "p2"]}],
+                "models": [
+                    {"name": "Seedance", "participantIds": ["p1", "p2"]},
+                    {"name": "Solo", "participantIds": ["p3"]},
+                ],
                 "useWeightedScoring": True,
             },
         ),
@@ -147,12 +151,12 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
     post.return_value = QueryBenchmarkViewEndpointOutput.from_dict(_OUTPUT)
 
     view = RapidataBenchmarkManager(svc).query_benchmark_view(
-        **call, benchmark_ids=["bmk_a"], country=["US"]
+        **call, tags=["t1"], country=["US"]
     )
 
     sent = post.call_args.kwargs
     assert sent["query_benchmark_view_endpoint_input"].to_dict() == expected_body
-    assert sent["benchmark_id"].var_in == ["bmk_a"]
+    assert sent["tags"].var_in == ["t1"]
     assert sent["country"].var_in == ["US"]
     assert sent["include_deprecated_participants"] is None
     assert view.standings.to_dict("records") == [

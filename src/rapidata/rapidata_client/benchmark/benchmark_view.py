@@ -100,7 +100,10 @@ def build_benchmark_view_input(
                 QueryBenchmarkViewEndpointInputLeaderboard(
                     name=name,
                     weight=float(spec.get("weight", 1.0)),
-                    leaderboardIds=[_resolve_id(lb) for lb in spec["leaderboard_ids"]],
+                    leaderboardIds=[
+                        _resolve_id(lb)
+                        for lb in _wrap_single_ref(spec["leaderboard_ids"])
+                    ],
                 )
                 for name, spec in leaderboards.items()
             ]
@@ -110,7 +113,10 @@ def build_benchmark_view_input(
             if not models
             else [
                 QueryBenchmarkViewEndpointInputModelGroup(
-                    name=name, participantIds=[_resolve_id(p) for p in participants]
+                    name=name,
+                    participantIds=[
+                        _resolve_id(p) for p in _wrap_single_ref(participants)
+                    ],
                 )
                 for name, participants in models.items()
             ]
@@ -218,6 +224,10 @@ def _label_leaderboard_column(name: str) -> str:
 
 def _round_score(score: float | None) -> float | None:
     return round(score, 2) if score is not None else None
+
+
+def _wrap_single_ref(refs: Sequence[Any] | Any) -> Sequence[Any]:
+    return [refs] if isinstance(refs, str) else refs
 
 
 def _resolve_id(

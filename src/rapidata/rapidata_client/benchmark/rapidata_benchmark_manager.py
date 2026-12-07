@@ -164,14 +164,11 @@ class RapidataBenchmarkManager:
         models: Optional[Mapping[str, Sequence[BenchmarkParticipant | str]]] = None,
         use_weighted_scoring: bool = False,
         tags: Optional[list[str]] = None,
-        benchmark_ids: Optional[list[str]] = None,
-        leaderboard_ids: Optional[list[str]] = None,
         country: Optional[list[str]] = None,
         language: Optional[list[str]] = None,
         gender: Optional[list[Gender]] = None,
         age_bucket: Optional[list[AgeGroup]] = None,
         occupation: Optional[list[str]] = None,
-        run_id: Optional[str] = None,
         include_deprecated: bool = False,
     ) -> BenchmarkViewResult:
         """
@@ -194,14 +191,11 @@ class RapidataBenchmarkManager:
                 benchmarks. If None or empty, participants whose names match form one model.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
             tags: Only count match-ups on prompts carrying one of these tags.
-            benchmark_ids: Only count match-ups from these of ``benchmarks``.
-            leaderboard_ids: Only count match-ups from these leaderboards.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
             gender: Only count votes from voters of these (estimated) genders.
             age_bucket: Only count votes from voters in these (estimated) age buckets.
             occupation: Only count votes from voters of these (estimated) occupations.
-            run_id: Only count votes from this evaluation run.
             include_deprecated: Also count deprecated models and their votes. (default: False)
 
         Returns:
@@ -224,10 +218,8 @@ class RapidataBenchmarkManager:
                     benchmarks, leaderboards, models, use_weighted_scoring
                 ),
                 tags=in_filter(tags),
-                benchmark_id=in_filter(benchmark_ids),
-                leaderboard_id=in_filter(leaderboard_ids),
                 **demographic_filters(
-                    country, language, gender, age_bucket, occupation, run_id
+                    country, language, gender, age_bucket, occupation
                 ),
                 include_deprecated_participants=include_deprecated_filter(
                     include_deprecated

@@ -58,7 +58,7 @@ view.standings   # name, participant_ids, wins, total_matches, score, <one colum
 view.matrix      # weighted wins of row over column
 ```
 
-Filters: `tags`, `benchmark_ids` (score only some of them), `leaderboard_ids`, the voter-demographic filters, `run_id`, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.
+Filters: `tags`, the voter-demographic filters, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.
 
 ## Vote aggregation (`VoteAggregation`)
 
