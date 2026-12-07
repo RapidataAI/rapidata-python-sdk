@@ -64,7 +64,7 @@ class CredentialManager:
         self.config_dir = Path.home() / ".config" / "rapidata"
         self.config_path = self.config_dir / "credentials.json"
 
-        # Ensure config directory exists and is only user-accessible.
+    def _ensure_config_dir(self) -> None:
         self.config_dir.mkdir(parents=True, exist_ok=True)
         try:
             os.chmod(self.config_dir, 0o700)
@@ -75,7 +75,10 @@ class CredentialManager:
     def _read_credentials(self) -> Dict[str, List[ClientCredential]]:
         """Read all stored credentials from the config file."""
         logger.debug("Reading credentials from %s", self.config_path)
-        if not self.config_path.exists():
+        try:
+            if not self.config_path.exists():
+                return {}
+        except OSError:
             return {}
 
         try:
@@ -96,6 +99,7 @@ class CredentialManager:
             for env, creds in credentials.items()
         }
 
+        self._ensure_config_dir()
         # A fresh 0o600 temp file per write, then an atomic rename: clients built
         # concurrently in one process each rewrite this file, so a shared temp name races.
         fd, tmp_name = tempfile.mkstemp(
