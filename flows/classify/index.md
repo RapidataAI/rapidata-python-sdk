@@ -115,7 +115,7 @@ ClassifyFlowItemResult(
 
 It has two fields:
 
-- `datapoints`: a mapping of each item to its `ClassifyDatapointResult`. Items are keyed by their source URL when provided, otherwise by their original filename. `majority_value` is the category value chosen most often, or `None` when the top categories are tied. `distribution` counts the responses for every category of the flow, in the flow's category order (categories nobody chose show `0`), and `response_count` is the number of responses collected for that item.
+- `datapoints`: a mapping of each item to its `ClassifyDatapointResult`. Items are keyed by their source URL when provided, otherwise by their original filename (the file name without its folder). Local files in one batch therefore need distinct file names: a batch with two different files of the same name raises a `ValueError` before anything is uploaded. `majority_value` is the category value chosen most often, or `None` when the top categories are tied. `distribution` counts the responses for every category of the flow, in the flow's category order (categories nobody chose show `0`), and `response_count` is the number of responses collected for that item.
 - `total_responses`: the total number of responses collected across all items.
 
 ```python

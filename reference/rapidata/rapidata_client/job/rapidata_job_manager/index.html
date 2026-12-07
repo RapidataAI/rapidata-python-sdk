@@ -1860,7 +1860,7 @@ Used to create and retrieve job definitions.</p>
     <div class="doc doc-contents ">
 
         <p>Create a classification job definition.</p>
-<p>With this order you can have a datapoint (image, text, video, audio) be classified into one of the answer options.
+<p>With this job you can have a datapoint (image, text, video, audio) be classified into one of the answer options.
 Each response will be exactly one of the answer options.</p>
 
 
@@ -2234,7 +2234,7 @@ If provided has to be the same length as datapoints.</p>
 </span><span id="__span-0-242"><a id="__codelineno-0-242" name="__codelineno-0-242"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-243"><a id="__codelineno-0-243" name="__codelineno-0-243"></a><span class="w">    </span><span class="sd">"""Create a classification job definition.</span>
 </span><span id="__span-0-244"><a id="__codelineno-0-244" name="__codelineno-0-244"></a>
-</span><span id="__span-0-245"><a id="__codelineno-0-245" name="__codelineno-0-245"></a><span class="sd">    With this order you can have a datapoint (image, text, video, audio) be classified into one of the answer options.</span>
+</span><span id="__span-0-245"><a id="__codelineno-0-245" name="__codelineno-0-245"></a><span class="sd">    With this job you can have a datapoint (image, text, video, audio) be classified into one of the answer options.</span>
 </span><span id="__span-0-246"><a id="__codelineno-0-246" name="__codelineno-0-246"></a><span class="sd">    Each response will be exactly one of the answer options.</span>
 </span><span id="__span-0-247"><a id="__codelineno-0-247" name="__codelineno-0-247"></a>
 </span><span id="__span-0-248"><a id="__codelineno-0-248" name="__codelineno-0-248"></a><span class="sd">    Args:</span>
@@ -2380,7 +2380,7 @@ If provided has to be the same length as datapoints.</p>
     <div class="doc doc-contents ">
 
         <p>Create a compare job definition.</p>
-<p>With this order you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.</p>
+<p>With this job you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.</p>
 
 
 <p><span class="doc-section-title">Parameters:</span></p>
@@ -2778,7 +2778,7 @@ If not provided, the results will be shown as "A" and "B".<p></p>
 </span><span id="__span-0-343"><a id="__codelineno-0-343" name="__codelineno-0-343"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-344"><a id="__codelineno-0-344" name="__codelineno-0-344"></a><span class="w">    </span><span class="sd">"""Create a compare job definition.</span>
 </span><span id="__span-0-345"><a id="__codelineno-0-345" name="__codelineno-0-345"></a>
-</span><span id="__span-0-346"><a id="__codelineno-0-346" name="__codelineno-0-346"></a><span class="sd">    With this order you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.</span>
+</span><span id="__span-0-346"><a id="__codelineno-0-346" name="__codelineno-0-346"></a><span class="sd">    With this job you compare two datapoints (image, text, video, audio) and the annotators will choose one of the two based on the instruction.</span>
 </span><span id="__span-0-347"><a id="__codelineno-0-347" name="__codelineno-0-347"></a>
 </span><span id="__span-0-348"><a id="__codelineno-0-348" name="__codelineno-0-348"></a><span class="sd">    Args:</span>
 </span><span id="__span-0-349"><a id="__codelineno-0-349" name="__codelineno-0-349"></a><span class="sd">        name (str): The name of the job. (Will not be shown to the labeler)</span>
@@ -2911,7 +2911,7 @@ If not provided, the results will be shown as "A" and "B".<p></p>
     <div class="doc doc-contents ">
 
         <p>Create a ranking job definition.</p>
-<p>With this order you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.
+<p>With this job you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.
 Each list will be ranked independently, based on comparison matchups.</p>
 
 
@@ -3264,7 +3264,7 @@ Use a single-element inner list for one image per ranking, or multiple entries t
 </span><span id="__span-0-442"><a id="__codelineno-0-442" name="__codelineno-0-442"></a><span class="w">    </span><span class="sd">"""</span>
 </span><span id="__span-0-443"><a id="__codelineno-0-443" name="__codelineno-0-443"></a><span class="sd">    Create a ranking job definition.</span>
 </span><span id="__span-0-444"><a id="__codelineno-0-444" name="__codelineno-0-444"></a>
-</span><span id="__span-0-445"><a id="__codelineno-0-445" name="__codelineno-0-445"></a><span class="sd">    With this order you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.</span>
+</span><span id="__span-0-445"><a id="__codelineno-0-445" name="__codelineno-0-445"></a><span class="sd">    With this job you can have a multiple lists of datapoints (image, text, video, audio) be ranked based on the instruction.</span>
 </span><span id="__span-0-446"><a id="__codelineno-0-446" name="__codelineno-0-446"></a><span class="sd">    Each list will be ranked independently, based on comparison matchups.</span>
 </span><span id="__span-0-447"><a id="__codelineno-0-447" name="__codelineno-0-447"></a>
 </span><span id="__span-0-448"><a id="__codelineno-0-448" name="__codelineno-0-448"></a><span class="sd">    Args:</span>
@@ -3408,7 +3408,7 @@ Use a single-element inner list for one image per ranking, or multiple entries t
     <div class="doc doc-contents ">
 
         <p>Create a free text job definition.</p>
-<p>With this order you can have a datapoint (image, text, video, audio) be labeled with free text.
+<p>With this job you can have a datapoint (image, text, video, audio) be labeled with free text.
 The annotators will be shown a datapoint and will be asked to answer a question with free text.</p>
 
 
@@ -3688,7 +3688,7 @@ Use a single-element inner list for one image per datapoint, or multiple entries
 </span><span id="__span-0-547"><a id="__codelineno-0-547" name="__codelineno-0-547"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-548"><a id="__codelineno-0-548" name="__codelineno-0-548"></a><span class="w">    </span><span class="sd">"""Create a free text job definition.</span>
 </span><span id="__span-0-549"><a id="__codelineno-0-549" name="__codelineno-0-549"></a>
-</span><span id="__span-0-550"><a id="__codelineno-0-550" name="__codelineno-0-550"></a><span class="sd">    With this order you can have a datapoint (image, text, video, audio) be labeled with free text.</span>
+</span><span id="__span-0-550"><a id="__codelineno-0-550" name="__codelineno-0-550"></a><span class="sd">    With this job you can have a datapoint (image, text, video, audio) be labeled with free text.</span>
 </span><span id="__span-0-551"><a id="__codelineno-0-551" name="__codelineno-0-551"></a><span class="sd">    The annotators will be shown a datapoint and will be asked to answer a question with free text.</span>
 </span><span id="__span-0-552"><a id="__codelineno-0-552" name="__codelineno-0-552"></a>
 </span><span id="__span-0-553"><a id="__codelineno-0-553" name="__codelineno-0-553"></a><span class="sd">    Args:</span>
@@ -3772,7 +3772,7 @@ Use a single-element inner list for one image per datapoint, or multiple entries
     <div class="doc doc-contents ">
 
         <p>Create a select words job definition.</p>
-<p>With this order you can have a datapoint (image, text, video, audio) be labeled with a list of words.
+<p>With this job you can have a datapoint (image, text, video, audio) be labeled with a list of words.
 The annotators will be shown a datapoint as well as a list of sentences split up by spaces.
 They will then select specific words based on the instruction.</p>
 
@@ -3991,7 +3991,7 @@ They will then select specific words based on the instruction.</p>
 </span><span id="__span-0-602"><a id="__codelineno-0-602" name="__codelineno-0-602"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-603"><a id="__codelineno-0-603" name="__codelineno-0-603"></a><span class="w">    </span><span class="sd">"""Create a select words job definition.</span>
 </span><span id="__span-0-604"><a id="__codelineno-0-604" name="__codelineno-0-604"></a>
-</span><span id="__span-0-605"><a id="__codelineno-0-605" name="__codelineno-0-605"></a><span class="sd">    With this order you can have a datapoint (image, text, video, audio) be labeled with a list of words.</span>
+</span><span id="__span-0-605"><a id="__codelineno-0-605" name="__codelineno-0-605"></a><span class="sd">    With this job you can have a datapoint (image, text, video, audio) be labeled with a list of words.</span>
 </span><span id="__span-0-606"><a id="__codelineno-0-606" name="__codelineno-0-606"></a><span class="sd">    The annotators will be shown a datapoint as well as a list of sentences split up by spaces.</span>
 </span><span id="__span-0-607"><a id="__codelineno-0-607" name="__codelineno-0-607"></a><span class="sd">    They will then select specific words based on the instruction.</span>
 </span><span id="__span-0-608"><a id="__codelineno-0-608" name="__codelineno-0-608"></a>
@@ -4085,7 +4085,7 @@ They will then select specific words based on the instruction.</p>
     <div class="doc doc-contents ">
 
         <p>Create a locate job definition.</p>
-<p>With this order you can have people locate specific objects in a datapoint (image, text, video, audio).
+<p>With this job you can have people locate specific objects in a datapoint (image, text, video, audio).
 The annotators will be shown a datapoint and will be asked to select locations based on the instruction.</p>
 
 
@@ -4341,7 +4341,7 @@ Use a single-element inner list for one image per datapoint, or multiple entries
 </span><span id="__span-0-657"><a id="__codelineno-0-657" name="__codelineno-0-657"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-658"><a id="__codelineno-0-658" name="__codelineno-0-658"></a><span class="w">    </span><span class="sd">"""Create a locate job definition.</span>
 </span><span id="__span-0-659"><a id="__codelineno-0-659" name="__codelineno-0-659"></a>
-</span><span id="__span-0-660"><a id="__codelineno-0-660" name="__codelineno-0-660"></a><span class="sd">    With this order you can have people locate specific objects in a datapoint (image, text, video, audio).</span>
+</span><span id="__span-0-660"><a id="__codelineno-0-660" name="__codelineno-0-660"></a><span class="sd">    With this job you can have people locate specific objects in a datapoint (image, text, video, audio).</span>
 </span><span id="__span-0-661"><a id="__codelineno-0-661" name="__codelineno-0-661"></a><span class="sd">    The annotators will be shown a datapoint and will be asked to select locations based on the instruction.</span>
 </span><span id="__span-0-662"><a id="__codelineno-0-662" name="__codelineno-0-662"></a>
 </span><span id="__span-0-663"><a id="__codelineno-0-663" name="__codelineno-0-663"></a><span class="sd">    Args:</span>
@@ -4437,7 +4437,7 @@ Use a single-element inner list for one image per datapoint, or multiple entries
     <div class="doc doc-contents ">
 
         <p>Create a draw job definition.</p>
-<p>With this order you can have people draw lines on a datapoint (image, text, video, audio).
+<p>With this job you can have people draw lines on a datapoint (image, text, video, audio).
 The annotators will be shown a datapoint and will be asked to draw lines based on the instruction.</p>
 
 
@@ -4693,7 +4693,7 @@ Use a single-element inner list for one image per datapoint, or multiple entries
 </span><span id="__span-0-714"><a id="__codelineno-0-714" name="__codelineno-0-714"></a><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">RapidataJobDefinition</span><span class="p">:</span>
 </span><span id="__span-0-715"><a id="__codelineno-0-715" name="__codelineno-0-715"></a><span class="w">    </span><span class="sd">"""Create a draw job definition.</span>
 </span><span id="__span-0-716"><a id="__codelineno-0-716" name="__codelineno-0-716"></a>
-</span><span id="__span-0-717"><a id="__codelineno-0-717" name="__codelineno-0-717"></a><span class="sd">    With this order you can have people draw lines on a datapoint (image, text, video, audio).</span>
+</span><span id="__span-0-717"><a id="__codelineno-0-717" name="__codelineno-0-717"></a><span class="sd">    With this job you can have people draw lines on a datapoint (image, text, video, audio).</span>
 </span><span id="__span-0-718"><a id="__codelineno-0-718" name="__codelineno-0-718"></a><span class="sd">    The annotators will be shown a datapoint and will be asked to draw lines based on the instruction.</span>
 </span><span id="__span-0-719"><a id="__codelineno-0-719" name="__codelineno-0-719"></a>
 </span><span id="__span-0-720"><a id="__codelineno-0-720" name="__codelineno-0-720"></a><span class="sd">    Args:</span>
