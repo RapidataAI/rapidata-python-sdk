@@ -73,7 +73,7 @@ module.exports = async function run({ github, context, core, ackLabel, statusCon
   } else if (labelPresent) {
     [state, description, outcome] = ['success', `No skill update needed (${ackLabel}).`, 'acknowledged'];
   } else {
-    [state, description, outcome] = ['failure', `Update ${SKILL_DIR}SKILL.md or apply ${ackLabel}.`, 'pending'];
+    [state, description, outcome] = ['failure', `Update ${SKILL_DIR}SKILL.md or apply the ${ackLabel} label.`, 'pending'];
   }
 
   const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number: pr.number, per_page: 100 });
