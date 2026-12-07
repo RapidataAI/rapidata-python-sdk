@@ -211,6 +211,37 @@ def test_display_progress_bar_raises_on_blocked():
     assert "blocked" in str(excinfo.value)
 
 
+def _fail_on_poll(_seconds: float) -> None:
+    raise AssertionError("display_progress_bar kept polling a finished job")
+
+
+def test_display_progress_bar_returns_for_stale_results(monkeypatch):
+    monkeypatch.setattr(
+        "rapidata.rapidata_client.job.rapidata_job.sleep", _fail_on_poll
+    )
+    job, service = _make_job(_job_get("StaleResults"))
+
+    job.display_progress_bar()
+
+    assert service.order.job_api.job_job_id_get.call_count == 1
+
+
+def test_display_progress_bar_stops_once_results_are_stale(monkeypatch):
+    monkeypatch.setattr(
+        "rapidata.rapidata_client.job.rapidata_job.sleep", lambda _s: None
+    )
+    job, service = _make_job(_job_get("Running"))
+    service.order.job_api.job_job_id_get.side_effect = [
+        _job_get("Running"),
+        _job_get("Running"),
+        _job_get("StaleResults"),
+    ]
+
+    job.display_progress_bar()
+
+    assert service.order.job_api.job_job_id_get.call_count == 3
+
+
 def test_pause_and_resume_call_endpoints_and_chain():
     job, openapi_service = _make_job(_job_get("Running"))
 

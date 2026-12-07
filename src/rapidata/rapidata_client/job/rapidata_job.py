@@ -89,6 +89,13 @@ class RapidataJob:
         AudienceJobState.BLOCKED,
     )
 
+    # A StaleResults job collects no more responses and never turns Completed by itself:
+    # only get_results() regenerates its result file. Polling it for progress never ends.
+    _FINISHED_STATUSES = (
+        AudienceJobState.COMPLETED,
+        AudienceJobState.STALERESULTS,
+    )
+
     def _fetch_job(self) -> GetJobByIdEndpointOutput:
         """Fetches the job's GET output (state, failure message, review reason)."""
         return self._openapi_service.order.job_api.job_job_id_get(self.id)
@@ -470,6 +477,9 @@ class RapidataJob:
         """
         Displays a progress bar for the job processing using tqdm.
 
+        Returns at once for a job that has finished collecting responses, also when
+        its results have gone stale (``get_results()`` regenerates those).
+
         Args:
             refresh_rate: How often to refresh the progress bar, in seconds.
 
@@ -484,7 +494,7 @@ class RapidataJob:
             raise ValueError("refresh_rate must be at least 1")
 
         job = self._fetch_job()
-        if job.state == AudienceJobState.COMPLETED:
+        if job.state in self._FINISHED_STATUSES:
             managed_print(f"Job '{self}' is already completed.")
             return
 
@@ -507,7 +517,7 @@ class RapidataJob:
             while True:
                 job = self._fetch_job()
 
-                if job.state == AudienceJobState.COMPLETED:
+                if job.state in self._FINISHED_STATUSES:
                     pbar.update(100 - last_percentage)
                     break
 
