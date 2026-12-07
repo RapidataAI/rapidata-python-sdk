@@ -35,6 +35,15 @@ class RapidataError(Exception):
 
         super().__init__(error_msg)
 
+    @property
+    def is_client_error(self) -> bool:
+        """True for HTTP 4xx client errors, excluding 408 request timeouts."""
+        return (
+            self.status_code is not None
+            and 400 <= self.status_code < 500
+            and self.status_code != 408
+        )
+
     @staticmethod
     def _trace_id_from_details(details: Any) -> str | None:
         """Read the `traceId` ProblemDetails member, when the body carried one."""

@@ -14,6 +14,7 @@ from rapidata._agent_hint import agent_trace_attributes, detected_coding_agent
 from .logging_config import LoggingConfig, register_config_handler
 from ._telemetry import OTEL_SERVICE_NAME
 from rapidata.rapidata_client.config import logger
+from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
 
 
 def get_system_attributes() -> dict[str, str | int | bool | None]:
@@ -109,12 +110,14 @@ class SpanContextManagerWrapper:
         email: str | None = None,
     ):
         self._context_manager = context_manager
+        self._span: Any = None
         self.session_id = session_id
         self.client_id = client_id
         self.email = email
 
     def __enter__(self):
         span = self._context_manager.__enter__()
+        self._span = span
         if hasattr(span, "set_attribute"):
             if self.session_id:
                 span.set_attribute("SDK.session.id", self.session_id)
@@ -124,8 +127,18 @@ class SpanContextManagerWrapper:
                 span.set_attribute("email", self.email)
         return span
 
-    def __exit__(self, *args):
-        return self._context_manager.__exit__(*args)
+    def __exit__(self, exc_type, exc_val, exc_tb):
+        if isinstance(exc_val, RapidataError) and exc_val.is_client_error:
+            if (
+                self._span is not None
+                and hasattr(self._span, "set_attribute")
+                and exc_val.status_code is not None
+            ):
+                self._span.set_attribute(
+                    "http.response.status_code", exc_val.status_code
+                )
+            return self._context_manager.__exit__(None, None, None)
+        return self._context_manager.__exit__(exc_type, exc_val, exc_tb)
 
 
 class RapidataTracer:
