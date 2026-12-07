@@ -53,7 +53,7 @@ logger.info("This will be shown") # (2)!
 | `cacheTimeout` | `float` | `1` | Cache operation timeout in seconds |
 | `cacheLocation` | `Path` | `~/.cache/rapidata/upload_cache` | Directory for cache storage (immutable) |
 | `cacheShards` | `int` | `32` | Number of disk-cache shards for concurrent access (immutable). Each shard holds open file handles — see [Too many open files](#too-many-open-files) |
-| `batchSize` | `int` | `1000` | Number of URLs per batch (100–5000) |
+| `batchSize` | `int` | `1000` | Number of URLs per batch (100–10000) |
 | `batchPollInterval` | `float` | `0.5` | Batch polling interval in seconds |
 | `compression` | `CompressionConfig \| None` | `None` | Per-upload compression settings; `enabled=False` preserves the original image and video. See [Compression override](#compression-override) below. |
 | `contextShortening` | `bool` | `False` | Shorten every datapoint context for the job instruction before upload. Contexts longer than the 400-character backend limit are always shortened regardless of this setting, with a warning. See [contexts](job_definition_parameters.md#contexts). |
