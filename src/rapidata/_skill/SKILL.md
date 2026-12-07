@@ -71,7 +71,7 @@ Labelers answer validation tasks in the same session, mostly on phones, and with
 ```python
 from rapidata import RapidataClient
 client = RapidataClient()  # env vars → ~/.config/rapidata/credentials.json → browser login
-client = RapidataClient(client_id="...", client_secret="...")  # saved to ~/.config/rapidata/credentials.json
+client = RapidataClient(client_id="...", client_secret="...")  # not saved; works with a read-only home
 client = RapidataClient(organization_id="org_...")  # pin saved credentials to one organization
 # Env vars: RAPIDATA_CLIENT_ID + RAPIDATA_CLIENT_SECRET (no browser), RAPIDATA_ENVIRONMENT (default rapidata.ai),
 # RAPIDATA_TOKEN_FILE (shared access token, same as token_file=). Empty values count as unset.
