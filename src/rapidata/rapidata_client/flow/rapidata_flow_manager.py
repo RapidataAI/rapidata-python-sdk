@@ -9,6 +9,11 @@ from rapidata.rapidata_client.flow.rapidata_classify_flow import RapidataClassif
 from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.settings._rapidata_setting import RapidataSetting
 
+PREHEAT_NOT_ENABLED = (
+    "Preheating is not enabled for your organization. Flows work without it: leave "
+    "client.flow.preheat() out, or contact Rapidata (info@rapidata.ai) to enable it."
+)
+
 
 class RapidataFlowManager:
     """Handles everything regarding flows from creation to retrieval."""
@@ -199,10 +204,34 @@ class RapidataFlowManager:
             ]
 
     def preheat(self) -> None:
-        """Preheat the boost system to reduce latency for upcoming flow items."""
+        """Preheat the boost system to reduce latency for upcoming flow items.
+
+        Enabled per organization. Flows work without it.
+
+        Raises:
+            RapidataError: With status 403 when preheating is not enabled for your organization.
+        """
         with tracer.start_as_current_span("RapidataFlowManager.preheat"):
+            from rapidata.rapidata_client.api.rapidata_api_client import (
+                suppress_rapidata_error_logging,
+            )
+            from rapidata.rapidata_client.exceptions.rapidata_error import (
+                RapidataError,
+            )
+
             logger.debug("Preheating boost")
-            self._openapi_service.campaign.campaign_api.campaign_boost_preheat_post()
+            try:
+                with suppress_rapidata_error_logging():
+                    self._openapi_service.campaign.campaign_api.campaign_boost_preheat_post()
+            except RapidataError as e:
+                if e.status_code != 403:
+                    raise
+                raise RapidataError(
+                    status_code=403,
+                    message=PREHEAT_NOT_ENABLED,
+                    original_exception=e,
+                    trace_id=e.trace_id,
+                ) from e
 
     def __str__(self) -> str:
         return "RapidataFlowManager"

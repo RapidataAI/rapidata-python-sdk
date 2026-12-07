@@ -220,8 +220,9 @@ flow = client.flow.create_ranking_flow(
     min_response_threshold=50,   # Accept as few as 50; fewer → item marked Incomplete
 )
 
-# Preheat for low-latency responses (call ~5 minutes before time-sensitive batches)
-client.flow.preheat()
+# Preheat for low-latency responses, ~5 minutes before time-sensitive batches. Only if your
+# organization has it (python -m rapidata skill capabilities): otherwise it raises a 403.
+# client.flow.preheat()
 
 # Submit batches over time
 batch1 = flow.create_new_flow_batch(
@@ -268,8 +269,9 @@ flow = client.flow.create_classify_flow(
     # Time-to-live is set per batch only (see create_new_flow_batch below).
 )
 
-# Preheat for low-latency responses (call ~5 minutes before time-sensitive batches)
-client.flow.preheat()
+# Preheat for low-latency responses, ~5 minutes before time-sensitive batches. Only if your
+# organization has it (python -m rapidata skill capabilities): otherwise it raises a 403.
+# client.flow.preheat()
 
 # Submit batches over time. Classify flows attach context per datapoint via
 # contexts / context_assets (NOT the ranking-only batch-level context=).
