@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version-file: ".python-version"
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --frozen
       - run: uvx ruff@0.17.5 check src/rapidata
       - run: uv run --frozen black --check src/rapidata/rapidata_client

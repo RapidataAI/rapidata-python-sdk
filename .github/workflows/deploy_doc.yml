@@ -41,7 +41,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version-file: '.python-version'
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --group docs --frozen
       - run: uv run python scripts/check_docs_sri.py
       - run: uv run python -m pytest tests/test_docs_site.py tests/test_docs_analytics.py
