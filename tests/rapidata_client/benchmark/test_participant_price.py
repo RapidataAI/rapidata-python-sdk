@@ -132,10 +132,11 @@ def test_participants_expose_price_from_backend() -> None:
         ParticipantStatus.CREATED,
     )
     unpriced.cost, unpriced.cost_unit = None, None
-    benchmark._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get.return_value.items = [
-        item,
-        unpriced,
-    ]
+    page = (
+        benchmark._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get.return_value
+    )
+    page.items = [item, unpriced]
+    page.total_pages = 1
 
     priced, without = benchmark.participants
 

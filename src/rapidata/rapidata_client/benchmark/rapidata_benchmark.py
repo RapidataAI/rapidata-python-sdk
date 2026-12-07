@@ -405,22 +405,41 @@ class RapidataBenchmark:
 
         with tracer.start_as_current_span("RapidataBenchmark.participants"):
             if not self.__participants:
-                result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get(
-                    benchmark_id=self.id,
-                )
+                participants: list[BenchmarkParticipant] = []
+                current_page = 1
 
-                self.__participants = [
-                    BenchmarkParticipant(
-                        name=p.name,
-                        id=p.id,
-                        openapi_service=self._openapi_service,
+                while True:
+                    result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get(
                         benchmark_id=self.id,
-                        status=p.status,
-                        price=p.cost,
-                        price_unit=to_price_unit(p.cost_unit),
+                        page=current_page,
+                        page_size=100,
+                        sort=["id"],
                     )
-                    for p in result.items
-                ]
+
+                    if result.total_pages is None:
+                        raise ValueError(
+                            "An error occurred while fetching participants: total_pages is None"
+                        )
+
+                    participants.extend(
+                        BenchmarkParticipant(
+                            name=p.name,
+                            id=p.id,
+                            openapi_service=self._openapi_service,
+                            benchmark_id=self.id,
+                            status=p.status,
+                            price=p.cost,
+                            price_unit=to_price_unit(p.cost_unit),
+                        )
+                        for p in result.items
+                    )
+
+                    if current_page >= result.total_pages:
+                        break
+
+                    current_page += 1
+
+                self.__participants = participants
 
             return self.__participants
 
