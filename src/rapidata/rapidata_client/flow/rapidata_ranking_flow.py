@@ -11,7 +11,14 @@ from rapidata.rapidata_client.flow.rapidata_flow import RapidataFlow
 
 if TYPE_CHECKING:
     from rapidata.service.openapi_service import OpenAPIService
+    from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
     from rapidata.rapidata_client.flow.rapidata_flow_item import RapidataFlowItem
+
+
+def _rejects_serve_responses(error: RapidataError) -> bool:
+    """Whether the API refused an update because of the flow's ``serveResponses``."""
+    errors = error.details.get("errors") if isinstance(error.details, dict) else None
+    return isinstance(errors, dict) and "serveResponses" in errors
 
 
 class RapidataRankingFlow(RapidataFlow):
@@ -81,6 +88,12 @@ class RapidataRankingFlow(RapidataFlow):
             from rapidata.api_client.models.update_config_endpoint_input import (
                 UpdateConfigEndpointInput,
             )
+            from rapidata.rapidata_client.api.rapidata_api_client import (
+                suppress_rapidata_error_logging,
+            )
+            from rapidata.rapidata_client.exceptions.rapidata_error import (
+                RapidataError,
+            )
 
             logger.debug("Updating config for flow '%s'", self.name)
 
@@ -96,7 +109,15 @@ class RapidataRankingFlow(RapidataFlow):
             if serve_timeout is not None:
                 update_input.serve_timeout_seconds = serve_timeout
 
-            self._openapi_service.flow.ranking_flow_api.flow_ranking_flow_id_patch(
-                flow_id=self.id,
-                update_config_endpoint_input=update_input,
+            patch = (
+                self._openapi_service.flow.ranking_flow_api.flow_ranking_flow_id_patch
             )
+            try:
+                with suppress_rapidata_error_logging():
+                    patch(flow_id=self.id, update_config_endpoint_input=update_input)
+            except RapidataError as e:
+                if max_responses is None or not _rejects_serve_responses(e):
+                    raise
+                # The flow stops serving at a count above the new maximum, so that count comes down with it.
+                update_input.serve_responses = max_responses
+                patch(flow_id=self.id, update_config_endpoint_input=update_input)
