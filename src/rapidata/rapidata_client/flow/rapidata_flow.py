@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import re
 from typing import TYPE_CHECKING
 
 from rapidata.rapidata_client.config import logger, tracer
@@ -13,6 +15,8 @@ if TYPE_CHECKING:
     from rapidata.rapidata_client.datapoints._datapoint import Datapoint
     from rapidata.rapidata_client.flow._flow_type import FlowType
     from rapidata.rapidata_client.flow.rapidata_flow_item import RapidataFlowItem
+
+_URL_SCHEME_RE = re.compile(r"^https?://", re.IGNORECASE)
 
 
 class RapidataFlow:
@@ -33,6 +37,39 @@ class RapidataFlow:
         if time_to_live is not None and not 10 <= time_to_live <= 3600:
             raise ValueError("Time to live must be between 10 seconds and 1 hour.")
 
+    @staticmethod
+    def _reject_shared_file_names(datapoints: list[Datapoint]) -> None:
+        """Results are keyed by file name: reject different local files that share one."""
+        paths_by_name: dict[str, set[str]] = {}
+        for datapoint in datapoints:
+            if datapoint.data_type != "media":
+                continue
+            assets = (
+                datapoint.asset
+                if isinstance(datapoint.asset, list)
+                else [datapoint.asset]
+            )
+            for asset in assets:
+                if isinstance(asset, str) and not _URL_SCHEME_RE.match(asset):
+                    paths_by_name.setdefault(os.path.basename(asset), set()).add(
+                        os.path.abspath(asset)
+                    )
+
+        shared = {
+            name: sorted(paths)
+            for name, paths in sorted(paths_by_name.items())
+            if len(paths) > 1
+        }
+        if shared:
+            listing = "; ".join(
+                f"'{name}': {', '.join(paths)}" for name, paths in shared.items()
+            )
+            raise ValueError(
+                "Flow results are keyed by file name, so different files that share a "
+                "name cannot be told apart in the results. Give every file in the batch "
+                f"its own name. Shared names: {listing}"
+            )
+
     def _upload_dataset(
         self,
         datapoints: list[Datapoint],
@@ -41,6 +78,8 @@ class RapidataFlow:
         from rapidata.api_client.models.create_dataset_endpoint_input import (
             CreateDatasetEndpointInput,
         )
+
+        self._reject_shared_file_names(datapoints)
 
         dataset = self._openapi_service.dataset.dataset_api.dataset_post(
             create_dataset_endpoint_input=CreateDatasetEndpointInput(
