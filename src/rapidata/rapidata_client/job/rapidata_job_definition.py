@@ -341,7 +341,7 @@ class RapidataJobDefinition:
         """Upload a new dataset now and stage it for the next ``save()``.
 
         Args:
-            datapoints (list[str | UploadedAsset] | list[list[str | UploadedAsset]]): paths, URLs or UploadedAsset references to the datapoints, or strings for text datapoints.
+            datapoints (list[str | UploadedAsset] | list[list[str | UploadedAsset]]): paths, URLs or UploadedAsset references to the datapoints, or strings for text datapoints. A compare job definition takes one list of two per datapoint.
             data_type (Literal["text", "media"]): The type of the datapoints.
             contexts (list[str], optional): One text context per datapoint. Defaults to None.
             media_contexts (list[list[str | UploadedAsset]], optional): Image URLs / paths / UploadedAsset references shown alongside each datapoint, one inner list per datapoint. Defaults to None.
@@ -368,7 +368,9 @@ class RapidataJobDefinition:
                 RapidataDataset,
             )
             from rapidata.rapidata_client.job._revision_body import (
+                _as_dict,
                 _required_segments,
+                _workflow_kind,
             )
 
             workflow = _workflow_of(self._snapshot)
@@ -402,6 +404,7 @@ class RapidataJobDefinition:
                 sentences=sentences,
                 private_metadata=private_metadata,
                 data_type=data_type,
+                multi_asset=_workflow_kind(_as_dict(workflow)) == "Compare",
                 answer_options=per_datapoint_options,
             )
 
