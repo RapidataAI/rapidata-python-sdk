@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Rapid API",
     "description": "The API for the Rapidata Rapid service",
-    "version": "2026.11.26.1400-79c56d4d"
+    "version": "2026.12.07.1005-b68269b"
   },
   "servers": [
     {
@@ -60,11 +60,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -223,6 +218,7 @@
           "CustomerRapid"
         ],
         "summary": "Queries all rapids that have been flagged.",
+        "description": "Staff also get rapids flagged without being removed, each with its `flag` breakdown.",
         "parameters": [
           {
             "name": "page",
@@ -988,11 +984,6 @@
             "OpenIdConnect": [
               "platform:admin"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       },
@@ -1033,11 +1024,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -1085,11 +1071,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -1146,11 +1127,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -1309,11 +1285,6 @@
             "OpenIdConnect": [
               "platform:admin"
             ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
           }
         ]
       }
@@ -1403,11 +1374,6 @@
           {
             "OpenIdConnect": [
               "platform:admin"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -1509,11 +1475,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -1903,11 +1864,6 @@
           {
             "OpenIdConnect": [
               "platform:viewer"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
             ]
           }
         ]
@@ -6344,6 +6300,14 @@
               }
             ],
             "description": "The feature flags enabled for the rapid."
+          },
+          "flag": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RapidFlag"
+              }
+            ],
+            "description": "Why the rapid was flagged, with live answer counts per group; staff only."
           }
         }
       },
@@ -6615,6 +6579,78 @@
             "format": "int32"
           }
         }
+      },
+      "RapidFlag": {
+        "required": [
+          "reason",
+          "flaggedAt",
+          "dismissed",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/RapidFlagReason"
+          },
+          "flaggedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "dismissed": {
+            "type": "boolean"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RapidFlag_Group"
+            }
+          }
+        }
+      },
+      "RapidFlag_Group": {
+        "required": [
+          "correct",
+          "incorrect",
+          "isLow"
+        ],
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "nullable": true
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "nullable": true
+          },
+          "correct": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "incorrect": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isLow": {
+            "type": "boolean"
+          }
+        }
+      },
+      "RapidFlagReason": {
+        "enum": [
+          "LowAccuracy",
+          "Reports"
+        ]
       },
       "RapidIssue": {
         "enum": [

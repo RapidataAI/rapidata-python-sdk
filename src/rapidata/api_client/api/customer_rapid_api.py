@@ -2159,6 +2159,7 @@ class CustomerRapidApi:
     ) -> QueryFlaggedRapidsEndpointPagedResultOfOutput:
         """Queries all rapids that have been flagged.
 
+        Staff also get rapids flagged without being removed, each with its `flag` breakdown.
 
         :param page: The 1-based page index.
         :type page: int
@@ -2260,6 +2261,7 @@ class CustomerRapidApi:
     ) -> ApiResponse[QueryFlaggedRapidsEndpointPagedResultOfOutput]:
         """Queries all rapids that have been flagged.
 
+        Staff also get rapids flagged without being removed, each with its `flag` breakdown.
 
         :param page: The 1-based page index.
         :type page: int
@@ -2361,6 +2363,7 @@ class CustomerRapidApi:
     ) -> RESTResponseType:
         """Queries all rapids that have been flagged.
 
+        Staff also get rapids flagged without being removed, each with its `flag` breakdown.
 
         :param page: The 1-based page index.
         :type page: int
