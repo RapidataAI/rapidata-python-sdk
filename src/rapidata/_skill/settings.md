@@ -68,7 +68,7 @@ rapidata_config.logging.environment = "rapidata.ai"  # API environment; derives 
 
 # Upload tuning
 rapidata_config.upload.maxWorkers = 25        # Concurrent upload threads (warns above 200)
-rapidata_config.upload.maxRetries = 3
+rapidata_config.upload.maxRetries = 3         # Attempts per upload, the first included; 0 is rejected
 rapidata_config.upload.cacheToDisk = True
 rapidata_config.upload.cacheTimeout = 1.0
 rapidata_config.upload.batchSize = 1000       # URLs per batch (100–5000; below 100 raises ValueError)
