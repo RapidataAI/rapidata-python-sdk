@@ -263,3 +263,18 @@ def test_stored_organization_comes_from_the_created_client(
     ).get_client_credentials()
 
     assert credential is not None and credential.organization_id == "org_from_client"
+
+
+def test_read_only_home_does_not_block_construction(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+):
+    home = tmp_path / "home"
+    home.mkdir()
+    home.chmod(0o500)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    try:
+        manager = CredentialManager(endpoint="https://api.rapidata.ai")
+        assert manager.stored_credential() is None
+        assert not manager.config_dir.exists()
+    finally:
+        home.chmod(0o700)
