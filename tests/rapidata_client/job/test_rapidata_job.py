@@ -320,10 +320,11 @@ def test_get_results_preliminary_stops_when_the_download_failed(monkeypatch):
     ]
     monkeypatch.setattr("rapidata.rapidata_client.job.rapidata_job.sleep", lambda _: None)
 
-    with pytest.raises(Exception) as raised:
+    with pytest.raises(RapidataError) as raised:
         job.get_results(preliminary_results=True)
 
-    assert str(raised.value) == (
+    assert raised.value.status_code == 400
+    assert raised.value.message == (
         "Failed to get preliminary results: The preliminary download failed."
     )
     assert poll.call_count == 2

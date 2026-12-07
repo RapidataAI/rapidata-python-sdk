@@ -482,7 +482,13 @@ class RapidataJob:
             )
         except RapidataError as e:
             reason = e.details.get("title") if isinstance(e.details, dict) else None
-            raise Exception(f"Failed to get preliminary results: {reason or e}") from e
+            raise RapidataError(
+                status_code=e.status_code,
+                message=f"Failed to get preliminary results: {reason or e.message}",
+                original_exception=e,
+                details=e.details,
+                trace_id=e.trace_id,
+            ) from e
         except (ApiException, json.JSONDecodeError) as e:
             raise Exception(f"Failed to get preliminary results: {str(e)}") from e
 
