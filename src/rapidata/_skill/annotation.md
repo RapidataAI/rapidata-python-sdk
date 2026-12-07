@@ -30,10 +30,10 @@ job_def = client.job.create_locate_job_definition(
     instruction="Tap on any visual glitches or errors in the image.",
     datapoints=["img1.jpg", "img2.jpg"],
     responses_per_datapoint=35,
-    contexts=["Optional text context"],
-    media_contexts=[["optional_reference.jpg"]],
+    contexts=["Optional context 1", "Optional context 2"],
+    media_contexts=[["optional_ref1.jpg"], ["optional_ref2.jpg"]],
     settings=[LocateMaxPointsSetting(5)],
-    private_metadata=[{"id": "abc"}],
+    private_metadata=[{"id": "abc"}, {"id": "def"}],
 )
 ```
 
@@ -53,9 +53,9 @@ job_def = client.job.create_draw_job_definition(
     instruction="Color in any visual glitches or errors in the image.",
     datapoints=["img1.jpg", "img2.jpg"],
     responses_per_datapoint=35,
-    contexts=["Optional text context"],
-    media_contexts=[["optional_reference.jpg"]],
-    private_metadata=[{"id": "abc"}],
+    contexts=["Optional context 1", "Optional context 2"],
+    media_contexts=[["optional_ref1.jpg"], ["optional_ref2.jpg"]],
+    private_metadata=[{"id": "abc"}, {"id": "def"}],
 )
 ```
 
@@ -96,7 +96,7 @@ job_def = client.job.create_select_words_job_definition(
     datapoints=["img1.jpg", "img2.jpg"],
     sentences=["A cat on a red couch [No_mistakes]", "A blue car in the rain [No_mistakes]"],
     responses_per_datapoint=15,
-    private_metadata=[{"id": "abc"}],
+    private_metadata=[{"id": "abc"}, {"id": "def"}],
 )
 ```
 

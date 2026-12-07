@@ -25,7 +25,7 @@ benchmark = client.mri.create_new_benchmark(
 # Add prompts later if needed (one or many, matched up by index)
 benchmark.add_prompts(
     prompts=["A quiet lake at dawn"],
-    # identifiers=["dawn_lake"],   # Optional: stable id per prompt
+    identifiers=["dawn_lake"],     # Optional: stable id per prompt
     # prompt_assets=[["ref.jpg"]],  # Optional: one list of asset URLs/paths per prompt (or None)
     # tags=[["landscape"]],        # Optional: list of tag lists, one per prompt (str and/or Tag)
     # origins=["coco"],            # Optional: Origin / source string / None, one per prompt
@@ -275,7 +275,7 @@ leaderboard = benchmark.create_leaderboard(
     # tag value only — categories are irrelevant. Applied when a run starts, and fixed
     # at creation: to re-scope, create a new leaderboard.
     included_tags=["outdoor"],
-    excluded_tags=["nsfw"],
+    excluded_tags=["urban"],
     # level_of_detail also accepts a positive integer response budget instead of a
     # named level ("debug" 20, "low" 2000, "medium" 4000, "high" 8000,
     # "very high" 16000).
@@ -307,13 +307,13 @@ leaderboard.update(
 benchmark.evaluate_model(
     name="DALL-E 3",
     media=["dalle_mountain.png", "dalle_city.png", "dalle_wizard.png"],
-    prompts=["A serene mountain landscape", "A futuristic city at night", "A wise wizard portrait"],
+    identifiers=["mountain", "city", "wizard"],
 )
 
 benchmark.evaluate_model(
     name="Midjourney v6",
     media=["mj_mountain.png", "mj_city.png", "mj_wizard.png"],
-    prompts=["A serene mountain landscape", "A futuristic city at night", "A wise wizard portrait"],
+    identifiers=["mountain", "city", "wizard"],
 )
 
 # Pricing is separate participant metadata: add the model first, then attach the
@@ -344,13 +344,13 @@ benchmark = client.mri.get_benchmark_by_id("benchmark_id")
 benchmark.add_model(
     name="DALL-E 3",
     media=["dalle_mountain.png", "dalle_city.png", "dalle_wizard.png"],
-    prompts=["A serene mountain landscape", "A futuristic city at night", "A wise wizard portrait"],
+    identifiers=["mountain", "city", "wizard"],
 )
 
 benchmark.add_model(
     name="Midjourney v6",
     media=["mj_mountain.png", "mj_city.png", "mj_wizard.png"],
-    prompts=["A serene mountain landscape", "A futuristic city at night", "A wise wizard portrait"],
+    identifiers=["mountain", "city", "wizard"],
 )
 
 # Update participant metadata after adding: rename, or set / clear the list price

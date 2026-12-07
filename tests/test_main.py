@@ -173,6 +173,43 @@ def test_every_guide_fits_inline_in_a_coding_agent(guide: str):
     assert len(text.encode()) < 20_000
 
 
+PER_ITEM_LISTS = {
+    "datapoints": ("contexts", "media_contexts", "private_metadata", "sentences"),
+    "media": ("prompts", "identifiers"),
+}
+
+
+@pytest.mark.parametrize("guide", sorted(set(cli.SKILL_GUIDES.values())))
+def test_guide_samples_pass_one_entry_per_datapoint(guide: str):
+    # A sample with two datapoints and one context raises ValueError when an agent copies it.
+    import ast
+    import re
+    from importlib import resources
+
+    text = resources.files("rapidata").joinpath(f"_skill/{guide}").read_text("utf-8")
+    for block in re.findall(r"```python\n(.*?)```", text, re.S):
+        try:
+            tree = ast.parse(block)
+        except SyntaxError:
+            continue
+        for call in (node for node in ast.walk(tree) if isinstance(node, ast.Call)):
+            lists = {
+                keyword.arg: keyword.value.elts
+                for keyword in call.keywords
+                if isinstance(keyword.value, ast.List)
+            }
+            for per_item, paired in PER_ITEM_LISTS.items():
+                for name in paired:
+                    if per_item not in lists or name not in lists:
+                        continue
+                    if any(getattr(e, "value", None) is ... for e in lists[name]):
+                        continue
+                    assert len(lists[name]) == len(lists[per_item]), (
+                        f"{guide}: {ast.unparse(call.func)} passes {len(lists[per_item])} "
+                        f"{per_item} and {len(lists[name])} {name}"
+                    )
+
+
 def _print_capabilities(capsys: pytest.CaptureFixture[str]) -> str:
     assert cli.main(["skill", "capabilities"]) == 0
     return capsys.readouterr().out
