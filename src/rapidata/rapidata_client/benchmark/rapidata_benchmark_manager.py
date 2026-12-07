@@ -74,6 +74,11 @@ class RapidataBenchmarkManager:
             if not isinstance(name, str):
                 raise ValueError("Name must be a string.")
 
+            # Before the benchmark exists: a rejected argument must not leave an empty one behind.
+            to_upload = RapidataBenchmark._validate_and_pair_prompts(
+                identifiers, prompts, prompt_assets, tags, origins
+            )
+
             logger.info("Creating new benchmark %s", name)
 
             benchmark_result = (
@@ -90,7 +95,7 @@ class RapidataBenchmarkManager:
                 name, benchmark_result.id, self.__openapi_service
             )
 
-            benchmark.add_prompts(identifiers, prompts, prompt_assets, tags, origins)
+            benchmark._register_prompts(to_upload)
 
             return benchmark
 
