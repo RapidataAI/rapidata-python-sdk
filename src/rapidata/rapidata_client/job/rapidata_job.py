@@ -186,7 +186,8 @@ class RapidataJob:
             f"({self.audience_id}), which can never produce responses: no annotators "
             f"have graduated and none are being recruited. A job only receives "
             f"responses from graduated annotators, and annotators only graduate once "
-            f"the audience has at least 3 qualification examples and recruiting has "
+            f"the audience has as many qualification examples as its min_tasks (10 by "
+            f"default, never fewer than 3) and recruiting has "
             f"started, so the job will never complete. Add examples and call "
             f'start_recruiting(), or assign the job to the ready-to-go "global" '
             f"audience for tasks that need no special qualification."
