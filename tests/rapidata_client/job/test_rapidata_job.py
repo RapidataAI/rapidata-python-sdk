@@ -165,6 +165,43 @@ def test_get_results_skips_status_probe_when_annotators_graduated():
     openapi_service.audience.audience_api.audience_audience_id_get.assert_not_called()
 
 
+def test_get_results_returns_a_completed_job_whose_audience_has_nobody_left():
+    # Annotators go inactive after idle weeks; the results of a finished job stay readable.
+    job, openapi_service = _make_job(
+        _job_get("Completed"),
+        audience_status=AudienceStatus.READY,
+        users_per_state={"InactiveGraduated": 14},
+    )
+    openapi_service.order.job_api.job_job_id_download_results_get.return_value = (
+        json.dumps({"info": {}, "results": []})
+    )
+
+    assert job.get_results() == {"info": {}, "results": []}
+
+    audience_api = openapi_service.audience.audience_api
+    audience_api.audience_audience_id_user_metrics_get.assert_not_called()
+    audience_api.audience_audience_id_get.assert_not_called()
+
+
+def test_get_results_checks_the_audience_once_while_waiting(monkeypatch):
+    job, openapi_service = _make_job(_job_get("Running"))
+    openapi_service.order.job_api.job_job_id_get.side_effect = [
+        _job_get("Running"),  # get_status() of the stale-results probe
+        _job_get("Running"),
+        _job_get("Running"),
+        _job_get("Completed"),
+    ]
+    openapi_service.order.job_api.job_job_id_download_results_get.return_value = (
+        json.dumps({"info": {}, "results": []})
+    )
+    monkeypatch.setattr("rapidata.rapidata_client.job.rapidata_job.sleep", lambda _: None)
+
+    job.get_results()
+
+    metrics_get = openapi_service.audience.audience_api.audience_audience_id_user_metrics_get
+    assert metrics_get.call_count == 1
+
+
 def test_get_results_happy_path_returns_results():
     job, openapi_service = _make_job(_job_get("Completed"))
     openapi_service.order.job_api.job_job_id_download_results_get.return_value = (

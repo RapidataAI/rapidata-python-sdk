@@ -252,7 +252,7 @@ class RapidataJob:
                 (``ManualApproval``, ``SpendLimited``, ``Paused`` or ``Blocked``) while a different status is
                 being awaited — with the review reason when the API provides one.
         """
-        self._raise_if_audience_cannot_produce_responses()
+        audience_checked = False
         while True:
             job = self._fetch_job()
             current_status = job.state.value
@@ -260,6 +260,10 @@ class RapidataJob:
                 return current_status
             if current_status in self._BLOCKING_STATUSES:
                 self._raise_for_blocking_status(job)
+            # Only a job that still waits needs annotators; a finished one keeps its results.
+            if not audience_checked:
+                self._raise_if_audience_cannot_produce_responses()
+                audience_checked = True
             if status_message:
                 logger.debug(status_message, self, current_status)
             sleep(check_interval)
