@@ -1,0 +1,41 @@
+name: Fresh install
+
+# Every other job installs from uv.lock. A customer runs `pip install rapidata` and gets the
+# newest dependencies the pins allow, so a new upstream release can break only them.
+on:
+  pull_request:
+    branches: [main, 2.x]
+    types: [opened, synchronize, reopened]
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  fresh-install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - run: uv build --wheel --out-dir dist
+      - run: uv venv --python ${{ matrix.python-version }} "$RUNNER_TEMP/fresh"
+      - name: Install the wheel without the lock file
+        run: uv pip install --python "$RUNNER_TEMP/fresh/bin/python" dist/*.whl
+
+      - name: Import the SDK and print the agent skill
+        working-directory: ${{ runner.temp }}
+        env:
+          RAPIDATA_DISABLE_OTLP: "1"
+        run: |
+          fresh/bin/python -c "import rapidata; from rapidata import RapidataClient; print(rapidata.__version__)"
+          fresh/bin/python -m rapidata skill > /dev/null
