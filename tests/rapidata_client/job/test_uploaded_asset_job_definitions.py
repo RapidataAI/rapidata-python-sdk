@@ -61,3 +61,28 @@ def test_ranking_accepts_references_in_rankings_and_media_contexts() -> None:
 
     assert [d.asset for d in datapoints] == [A, B, "https://host/c.png"]
     assert all(d.media_context == [B] for d in datapoints)
+
+
+def test_compare_accepts_pairs_given_as_tuples():
+    """``list(zip(images_a, images_b))`` is the natural way to build pairs, and it yields tuples."""
+    manager = RapidataJobManager(MagicMock())
+    pairs = list(zip(["a1.png", "a2.png"], ["b1.png", "b2.png"]))
+
+    with patch.object(manager, "_create_general_job_definition") as create:
+        manager.create_compare_job_definition(
+            name="Pairs", instruction="Which is better?", datapoints=pairs  # type: ignore[arg-type]
+        )
+
+    assert [datapoint.asset for datapoint in create.call_args.kwargs["datapoints"]] == [
+        ["a1.png", "b1.png"],
+        ["a2.png", "b2.png"],
+    ]
+
+
+def test_compare_still_rejects_a_flat_list():
+    manager = RapidataJobManager(MagicMock())
+
+    with pytest.raises(ValueError, match="Each datapoint must be a list of 2"):
+        manager.create_compare_job_definition(
+            name="Pairs", instruction="Which is better?", datapoints=["a.png", "b.png"]  # type: ignore[list-item]
+        )
