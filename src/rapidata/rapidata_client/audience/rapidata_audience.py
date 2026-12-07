@@ -503,7 +503,10 @@ class RapidataAudience(RapidataAudienceBase):
             )
             asset_url_prefix = f"https://assets.{self._openapi_service.environment}/"
             rows = ExampleFormatter.format_to_csv_rows(response.items, asset_url_prefix)
-            return pd.DataFrame(rows)
+            return pd.DataFrame(
+                rows,
+                columns=pd.Index(["id", "asset", "truth", "context", "contextAsset"]),
+            )
 
     def delete_example(self, example_id: str) -> RapidataAudience:
         """Delete a qualification example from this audience.

@@ -1286,7 +1286,10 @@ class RapidataBenchmark:
                     }
                 )
 
-            return pd.DataFrame(standings)
+            return pd.DataFrame(
+                standings,
+                columns=pd.Index(["name", "wins", "total_matches", "score"]),
+            )
 
     def get_win_loss_matrix(
         self,
