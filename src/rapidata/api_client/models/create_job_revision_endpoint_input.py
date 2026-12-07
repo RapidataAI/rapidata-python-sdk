@@ -31,6 +31,7 @@ class CreateJobRevisionEndpointInput(LazyValidatedModel):
     The input for the create job revision endpoint.
     """ # noqa: E501
     workflow: Optional[IOrderWorkflowInput] = Field(default=None, description="The workflow configuration. If not provided, inherits from the previous revision.  Must be provided together with Referee if either is specified.")
+    instruction: Optional[StrictStr] = Field(default=None, description="A change for the authoring agent to make to the base revision's Open rapid, instead of  a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest.")
     referee: Optional[IReferee] = Field(default=None, description="The referee configuration. If not provided, inherits from the previous revision.  Must be provided together with Workflow if either is specified.")
     dataset_id: Optional[StrictStr] = Field(default=None, description="The dataset id. If not provided, inherits from the previous revision.", alias="datasetId")
     rapid_feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="rapidFeatureFlags")
@@ -40,7 +41,7 @@ class CreateJobRevisionEndpointInput(LazyValidatedModel):
     audience_id: Optional[StrictStr] = Field(default=None, description="The audience that runs of this revision start their jobs on. POST /job ignores it.  Must refer to an existing audience. If not provided, inherits from the previous  revision; a wrapped null clears it.", alias="audienceId")
     base_revision_number: Optional[StrictInt] = Field(default=None, description="The revision this one was edited from. Stored as lineage only; fields are never  inherited from it. Must refer to an existing revision of this definition.", alias="baseRevisionNumber")
     require_latest: Optional[StrictBool] = Field(default=None, description="When true, the revision is only created if baseRevisionNumber is still the latest  revision; otherwise 409 with a latestRevisionNumber member. Requires baseRevisionNumber.", alias="requireLatest")
-    __properties: ClassVar[List[str]] = ["workflow", "referee", "datasetId", "rapidFeatureFlags", "campaignFeatureFlags", "aggregatorType", "validationSetId", "audienceId", "baseRevisionNumber", "requireLatest"]
+    __properties: ClassVar[List[str]] = ["workflow", "instruction", "referee", "datasetId", "rapidFeatureFlags", "campaignFeatureFlags", "aggregatorType", "validationSetId", "audienceId", "baseRevisionNumber", "requireLatest"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -130,6 +131,7 @@ class CreateJobRevisionEndpointInput(LazyValidatedModel):
 
         _data = {
             "workflow": IOrderWorkflowInput.from_dict(obj["workflow"]) if obj.get("workflow") is not None else None,
+            "instruction": obj.get("instruction"),
             "referee": IReferee.from_dict(obj["referee"]) if obj.get("referee") is not None else None,
             "datasetId": obj.get("datasetId"),
             "rapidFeatureFlags": [FeatureFlag.from_dict(_item) for _item in obj["rapidFeatureFlags"]] if obj.get("rapidFeatureFlags") is not None else None,

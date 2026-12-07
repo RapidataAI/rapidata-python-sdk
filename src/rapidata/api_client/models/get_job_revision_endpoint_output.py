@@ -24,6 +24,7 @@ from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_order_workflow_input import IOrderWorkflowInput
 from rapidata.api_client.models.i_referee import IReferee
 from rapidata.api_client.models.job_definition_revision_state import JobDefinitionRevisionState
+from rapidata.api_client.models.open_rapid_authoring import OpenRapidAuthoring
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -36,11 +37,12 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
     definition_id: StrictStr = Field(description="The job definition id.", alias="definitionId")
     revision_number: StrictInt = Field(description="The revision number.", alias="revisionNumber")
     state: JobDefinitionRevisionState = Field(description="The state of the revision.")
-    pipeline_id: StrictStr = Field(description="The pipeline id.", alias="pipelineId")
+    pipeline_id: Optional[StrictStr] = Field(default=None, description="The preview pipeline id, or null while the revision is authored.", alias="pipelineId")
+    campaign_id: Optional[StrictStr] = Field(default=None, description="The preview campaign id, or null until the preview pipeline completes.", alias="campaignId")
     dataset_id: StrictStr = Field(description="The dataset id.", alias="datasetId")
     aggregator_type: Optional[AggregatorType] = Field(default=None, description="The aggregator type.", alias="aggregatorType")
-    workflow: IOrderWorkflowInput = Field(description="The workflow configuration. Can be used directly to create a new revision.")
-    referee: IReferee = Field(description="The referee configuration. Can be used directly to create a new revision.")
+    workflow: Optional[IOrderWorkflowInput] = Field(default=None, description="The workflow configuration, or null until an authored revision has one.")
+    referee: Optional[IReferee] = Field(default=None, description="The referee configuration, or null until an authored revision has one.")
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
     campaign_feature_flags: List[FeatureFlag] = Field(alias="campaignFeatureFlags")
     validation_set_id: Optional[StrictStr] = Field(default=None, description="The validation set pinned on this revision, or null when none is pinned.", alias="validationSetId")
@@ -51,9 +53,11 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
     created_at: datetime = Field(description="The creation timestamp.", alias="createdAt")
     created_by_id: UUID = Field(description="The id of the user who created the revision.", alias="createdById")
     created_by_mail: StrictStr = Field(description="The email of the user who created the revision.", alias="createdByMail")
+    failure_message: Optional[StrictStr] = Field(default=None, description="Why the revision failed, when it did.", alias="failureMessage")
+    authoring: Optional[OpenRapidAuthoring] = Field(default=None, description="How the authoring agent wrote the revision, when it was asked to.")
     is_instruction_complex: Optional[StrictBool] = Field(default=None, description="Whether the instruction was flagged as too complex for the average annotator to  understand. Null until the asynchronous complexity check has completed.", alias="isInstructionComplex")
     instruction_complexity_reason: Optional[StrictStr] = Field(default=None, description="A short explanation of why the instruction was flagged, when applicable.", alias="instructionComplexityReason")
-    __properties: ClassVar[List[str]] = ["definitionId", "revisionNumber", "state", "pipelineId", "datasetId", "aggregatorType", "workflow", "referee", "featureFlags", "campaignFeatureFlags", "validationSetId", "audienceId", "sourceDefinitionId", "sourceRevisionNumber", "baseRevisionNumber", "createdAt", "createdById", "createdByMail", "isInstructionComplex", "instructionComplexityReason"]
+    __properties: ClassVar[List[str]] = ["definitionId", "revisionNumber", "state", "pipelineId", "campaignId", "datasetId", "aggregatorType", "workflow", "referee", "featureFlags", "campaignFeatureFlags", "validationSetId", "audienceId", "sourceDefinitionId", "sourceRevisionNumber", "baseRevisionNumber", "createdAt", "createdById", "createdByMail", "failureMessage", "authoring", "isInstructionComplex", "instructionComplexityReason"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -110,6 +114,19 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
                 if _item_campaign_feature_flags:
                     _items.append(_item_campaign_feature_flags.to_dict())
             _dict['campaignFeatureFlags'] = _items
+        # override the default output from pydantic by calling `to_dict()` of authoring
+        if self.authoring:
+            _dict['authoring'] = self.authoring.to_dict()
+        # set to None if pipeline_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.pipeline_id is None and "pipeline_id" in self.model_fields_set:
+            _dict['pipelineId'] = None
+
+        # set to None if campaign_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.campaign_id is None and "campaign_id" in self.model_fields_set:
+            _dict['campaignId'] = None
+
         # set to None if aggregator_type (nullable) is None
         # and model_fields_set contains the field
         if self.aggregator_type is None and "aggregator_type" in self.model_fields_set:
@@ -140,6 +157,11 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
         if self.base_revision_number is None and "base_revision_number" in self.model_fields_set:
             _dict['baseRevisionNumber'] = None
 
+        # set to None if failure_message (nullable) is None
+        # and model_fields_set contains the field
+        if self.failure_message is None and "failure_message" in self.model_fields_set:
+            _dict['failureMessage'] = None
+
         # set to None if is_instruction_complex (nullable) is None
         # and model_fields_set contains the field
         if self.is_instruction_complex is None and "is_instruction_complex" in self.model_fields_set:
@@ -166,6 +188,7 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
             "revisionNumber": obj.get("revisionNumber"),
             "state": obj.get("state"),
             "pipelineId": obj.get("pipelineId"),
+            "campaignId": obj.get("campaignId"),
             "datasetId": obj.get("datasetId"),
             "aggregatorType": obj.get("aggregatorType"),
             "workflow": IOrderWorkflowInput.from_dict(obj["workflow"]) if obj.get("workflow") is not None else None,
@@ -180,6 +203,8 @@ class GetJobRevisionEndpointOutput(LazyValidatedModel):
             "createdAt": obj.get("createdAt"),
             "createdById": obj.get("createdById"),
             "createdByMail": obj.get("createdByMail"),
+            "failureMessage": obj.get("failureMessage"),
+            "authoring": OpenRapidAuthoring.from_dict(obj["authoring"]) if obj.get("authoring") is not None else None,
             "isInstructionComplex": obj.get("isInstructionComplex"),
             "instructionComplexityReason": obj.get("instructionComplexityReason")
         }

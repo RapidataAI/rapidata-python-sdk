@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,7 +27,7 @@ class CreateJobRevisionEndpointOutput(LazyValidatedModel):
     The result when a job revision has been created.
     """ # noqa: E501
     revision_number: StrictInt = Field(description="The revision number of the created job revision.", alias="revisionNumber")
-    pipeline_id: StrictStr = Field(description="The id of the created preview pipeline.", alias="pipelineId")
+    pipeline_id: Optional[StrictStr] = Field(default=None, description="The id of the created preview pipeline, or null while the revision is authored.", alias="pipelineId")
     __properties: ClassVar[List[str]] = ["revisionNumber", "pipelineId"]
 
     # model_config is inherited from LazyValidatedModel
@@ -65,6 +65,11 @@ class CreateJobRevisionEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if pipeline_id (nullable) is None
+        # and model_fields_set contains the field
+        if self.pipeline_id is None and "pipeline_id" in self.model_fields_set:
+            _dict['pipelineId'] = None
+
         return _dict
 
     @classmethod

@@ -15,6 +15,7 @@ from .job import (
     CostEstimate,
     JobProgress,
     RevisionInfo,
+    RapidataJobRevision,
     AdaptiveStopping,
     QuorumStopping,
 )
@@ -100,6 +101,12 @@ from .filter import (
     DeviceFilter,
     DeviceType,
 )
-from .exceptions import FailedUploadException, FailedUpload, RevisionConflictError
+from .exceptions import (
+    FailedUploadException,
+    FailedUpload,
+    RevisionConflictError,
+    SpendLimitError,
+    AuthoringInProgressError,
+)
 from .config import rapidata_config, logger, managed_print
 from .config.upload_config import CompressionConfig

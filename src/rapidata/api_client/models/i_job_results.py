@@ -15,28 +15,28 @@ import json
 import pprint
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Any, List, Optional
-from rapidata.api_client.models.i_job_results_grouped_ranking_results import IJobResultsGroupedRankingResults
+from rapidata.api_client.models.i_job_results_get_job_results_grid_endpoint_grouped_ranking_results import IJobResultsGetJobResultsGridEndpointGroupedRankingResults
+from rapidata.api_client.models.i_job_results_get_job_results_grid_endpoint_rapid_results import IJobResultsGetJobResultsGridEndpointRapidResults
 from rapidata.api_client.models.i_job_results_ranking_results import IJobResultsRankingResults
-from rapidata.api_client.models.i_job_results_rapid_results import IJobResultsRapidResults
 from pydantic import StrictStr, Field
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-IJOBRESULTS_ONE_OF_SCHEMAS = ["IJobResultsGroupedRankingResults", "IJobResultsRankingResults", "IJobResultsRapidResults"]
+IJOBRESULTS_ONE_OF_SCHEMAS = ["IJobResultsGetJobResultsGridEndpointGroupedRankingResults", "IJobResultsGetJobResultsGridEndpointRapidResults", "IJobResultsRankingResults"]
 
 class IJobResults(LazyValidatedModel):
     """
     The unified job results payload, discriminated by the job's rapid type.
     """
-    # data type: IJobResultsGroupedRankingResults
-    oneof_schema_1_validator: Optional[IJobResultsGroupedRankingResults] = None
     # data type: IJobResultsRankingResults
-    oneof_schema_2_validator: Optional[IJobResultsRankingResults] = None
-    # data type: IJobResultsRapidResults
-    oneof_schema_3_validator: Optional[IJobResultsRapidResults] = None
-    actual_instance: Optional[Union[IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults]] = None
-    one_of_schemas: Set[str] = { "IJobResultsGroupedRankingResults", "IJobResultsRankingResults", "IJobResultsRapidResults" }
+    oneof_schema_1_validator: Optional[IJobResultsRankingResults] = None
+    # data type: IJobResultsGetJobResultsGridEndpointRapidResults
+    oneof_schema_2_validator: Optional[IJobResultsGetJobResultsGridEndpointRapidResults] = None
+    # data type: IJobResultsGetJobResultsGridEndpointGroupedRankingResults
+    oneof_schema_3_validator: Optional[IJobResultsGetJobResultsGridEndpointGroupedRankingResults] = None
+    actual_instance: Optional[Union[IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults]] = None
+    one_of_schemas: Set[str] = { "IJobResultsGetJobResultsGridEndpointGroupedRankingResults", "IJobResultsGetJobResultsGridEndpointRapidResults", "IJobResultsRankingResults" }
 
     # model_config is inherited from LazyValidatedModel
 
@@ -59,27 +59,27 @@ class IJobResults(LazyValidatedModel):
         instance = IJobResults.model_construct()
         error_messages = []
         match = 0
-        # validate data type: IJobResultsGroupedRankingResults
-        if not isinstance(v, IJobResultsGroupedRankingResults):
-            error_messages.append(f"Error! Input type `{type(v)}` is not `IJobResultsGroupedRankingResults`")
-        else:
-            match += 1
         # validate data type: IJobResultsRankingResults
         if not isinstance(v, IJobResultsRankingResults):
             error_messages.append(f"Error! Input type `{type(v)}` is not `IJobResultsRankingResults`")
         else:
             match += 1
-        # validate data type: IJobResultsRapidResults
-        if not isinstance(v, IJobResultsRapidResults):
-            error_messages.append(f"Error! Input type `{type(v)}` is not `IJobResultsRapidResults`")
+        # validate data type: IJobResultsGetJobResultsGridEndpointRapidResults
+        if not isinstance(v, IJobResultsGetJobResultsGridEndpointRapidResults):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `IJobResultsGetJobResultsGridEndpointRapidResults`")
+        else:
+            match += 1
+        # validate data type: IJobResultsGetJobResultsGridEndpointGroupedRankingResults
+        if not isinstance(v, IJobResultsGetJobResultsGridEndpointGroupedRankingResults):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `IJobResultsGetJobResultsGridEndpointGroupedRankingResults`")
         else:
             match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in IJobResults with oneOf schemas: IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in IJobResults with oneOf schemas: IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in IJobResults with oneOf schemas: IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in IJobResults with oneOf schemas: IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -94,31 +94,31 @@ class IJobResults(LazyValidatedModel):
         error_messages = []
         match = 0
 
-        # deserialize data into IJobResultsGroupedRankingResults
-        try:
-            instance.actual_instance = IJobResultsGroupedRankingResults.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
         # deserialize data into IJobResultsRankingResults
         try:
             instance.actual_instance = IJobResultsRankingResults.from_json(json_str)
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        # deserialize data into IJobResultsRapidResults
+        # deserialize data into IJobResultsGetJobResultsGridEndpointRapidResults
         try:
-            instance.actual_instance = IJobResultsRapidResults.from_json(json_str)
+            instance.actual_instance = IJobResultsGetJobResultsGridEndpointRapidResults.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
+        # deserialize data into IJobResultsGetJobResultsGridEndpointGroupedRankingResults
+        try:
+            instance.actual_instance = IJobResultsGetJobResultsGridEndpointGroupedRankingResults.from_json(json_str)
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into IJobResults with oneOf schemas: IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into IJobResults with oneOf schemas: IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into IJobResults with oneOf schemas: IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into IJobResults with oneOf schemas: IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -132,7 +132,7 @@ class IJobResults(LazyValidatedModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], IJobResultsGroupedRankingResults, IJobResultsRankingResults, IJobResultsRapidResults]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], IJobResultsGetJobResultsGridEndpointGroupedRankingResults, IJobResultsGetJobResultsGridEndpointRapidResults, IJobResultsRankingResults]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

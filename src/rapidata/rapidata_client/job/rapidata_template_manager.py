@@ -133,7 +133,10 @@ class RapidataTemplateManager:
         from rapidata.rapidata_client.audience._audience_base import (
             RapidataAudienceBase,
         )
-        from rapidata.rapidata_client.job._revision_body import _get_instruction
+        from rapidata.rapidata_client.job._revision_body import (
+            _get_instruction,
+            _workflow_of,
+        )
         from rapidata.rapidata_client.job._template_ids import template_id
 
         started = datetime.now(timezone.utc)
@@ -154,7 +157,7 @@ class RapidataTemplateManager:
         votes = _votes(revision)
         question = None
         if prompts is not None:
-            question = _get_instruction(revision.workflow)
+            question = _get_instruction(_workflow_of(revision))
             if not question:
                 raise RuntimeError(
                     f"Template {definition_id} has no question to shorten prompts against."
@@ -495,9 +498,12 @@ def _pairs(count: int) -> str:
 
 
 def _votes(revision: GetJobRevisionEndpointOutput) -> str:
-    from rapidata.rapidata_client.job._revision_body import _get_responses
+    from rapidata.rapidata_client.job._revision_body import (
+        _get_responses,
+        _referee_of,
+    )
 
     try:
-        return f", {_get_responses(revision.referee)} votes each"
-    except (AttributeError, KeyError, TypeError, ValueError):
+        return f", {_get_responses(_referee_of(revision))} votes each"
+    except (AttributeError, KeyError, TypeError, ValueError, RuntimeError):
         return ""
