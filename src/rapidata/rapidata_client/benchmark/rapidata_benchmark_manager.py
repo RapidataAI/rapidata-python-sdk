@@ -1,8 +1,11 @@
 from __future__ import annotations
 
-from typing import Any, Mapping, Optional, Sequence, TYPE_CHECKING
+from typing import Optional, Sequence, TYPE_CHECKING
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.benchmark.benchmark_view import (
+    BenchmarkViewBenchmark,
+    BenchmarkViewLeaderboard,
+    BenchmarkViewModel,
     BenchmarkViewResult,
     build_benchmark_view_input,
     convert_benchmark_view_output,
@@ -23,9 +26,6 @@ from rapidata.service.openapi_service import OpenAPIService
 from rapidata.rapidata_client.config import logger, tracer
 
 if TYPE_CHECKING:
-    from rapidata.rapidata_client.benchmark.participant.participant import (
-        BenchmarkParticipant,
-    )
     from rapidata.rapidata_client.filter.models.gender import Gender
     from rapidata.rapidata_client.filter.models.age_group import AgeGroup
 
@@ -158,10 +158,13 @@ class RapidataBenchmarkManager:
     def query_benchmark_view(
         self,
         benchmarks: (
-            Mapping[RapidataBenchmark | str, float] | Sequence[RapidataBenchmark | str]
+            Sequence[BenchmarkViewBenchmark | RapidataBenchmark | str]
+            | BenchmarkViewBenchmark
+            | RapidataBenchmark
+            | str
         ),
-        leaderboards: Optional[Mapping[str, Mapping[str, Any]]] = None,
-        models: Optional[Mapping[str, Sequence[BenchmarkParticipant | str]]] = None,
+        leaderboards: Optional[Sequence[BenchmarkViewLeaderboard]] = None,
+        models: Optional[Sequence[BenchmarkViewModel]] = None,
         use_weighted_scoring: bool = False,
         tags: Optional[list[str]] = None,
         country: Optional[list[str]] = None,
@@ -181,14 +184,16 @@ class RapidataBenchmarkManager:
         view leaderboard is also scored on its own across the benchmarks.
 
         Args:
-            benchmarks: Benchmark (or benchmark id) to weight. A list weighs every
-                benchmark 1.0. Weights must be 0 to 1,000,000 with at least one above 0.
-            leaderboards: View leaderboard name to ``{"leaderboard_ids": [...], "weight": 1.0}``
-                (leaderboards or ids, at most one per benchmark). If None or empty, the benchmarks'
+            benchmarks: Benchmarks to include as :class:`BenchmarkViewBenchmark` entries
+                (with optional ``weight``, default 1.0) or plain benchmarks / benchmark ids
+                (each weighted 1.0). Weights must be 0 to 1,000,000 with at least one above 0.
+            leaderboards: View leaderboards as :class:`BenchmarkViewLeaderboard` entries
+                (at most one leaderboard per benchmark). If None or empty, the benchmarks'
                 leaderboards whose names match (trimmed, case ignored) form one
                 view leaderboard. The result's ``leaderboards`` has the same shape.
-            models: Model name to its participants (or participant ids) across the
+            models: Unified models as :class:`BenchmarkViewModel` entries across the
                 benchmarks. If None or empty, participants whose names match form one model.
+                The result's ``models`` has the same shape.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
             tags: Only count match-ups on prompts carrying one of these tags.
             country: Only count votes from these countries (ISO-2 codes).
@@ -205,7 +210,12 @@ class RapidataBenchmarkManager:
 
         Example:
             ```python
-            view = client.mri.query_benchmark_view({"bmk_a": 1.0, "bmk_b": 0.5})
+            from rapidata import BenchmarkViewBenchmark
+
+            view = client.mri.query_benchmark_view([
+                BenchmarkViewBenchmark("bmk_a", weight=1.0),
+                BenchmarkViewBenchmark("bmk_b", weight=0.5),
+            ])
             print(view.standings)
             print(view.unmapped_leaderboards, view.unmapped_participants)
             ```

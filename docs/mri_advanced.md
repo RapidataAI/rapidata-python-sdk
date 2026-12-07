@@ -543,30 +543,50 @@ boards are blended with equal match-up mass, and every view leaderboard is also 
 own across the benchmarks.
 
 ```python
+from rapidata import (
+    BenchmarkViewBenchmark,
+    BenchmarkViewLeaderboard,
+    BenchmarkViewModel,
+)
+
 view = client.mri.query_benchmark_view(
-    {"benchmark_id_1": 1.0, "benchmark_id_2": 0.5},  # or a list for equal weights
+    [
+        BenchmarkViewBenchmark("benchmark_id_1", weight=1.0),
+        BenchmarkViewBenchmark("benchmark_id_2", weight=0.5),
+    ],  # or plain ids / benchmark objects for equal weights
 )
 
 print(view.standings)              # name, participant_ids, wins, total_matches, score,
                                    # one score column per leaderboard, benchmarks
 print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
-print(view.leaderboards)           # leaderboard name -> {"weight", "leaderboard_ids"}
-print(view.models)                 # model name -> participant ids
+print(view.leaderboards)           # list[BenchmarkViewLeaderboard]
+print(view.models)                 # list[BenchmarkViewModel]
 print(view.unmapped_leaderboards)  # in no view leaderboard, left out of every score
 print(view.unmapped_participants)  # in no model, left out of every score
-print(view.matrix)                 # weighted head-to-head wins
+print(view.matrix)                 # head-to-head wins (weighted when use_weighted_scoring=True)
 ```
 
 Without `leaderboards`, the benchmarks' leaderboards with matching names (trimmed, case
 ignored) form one view leaderboard; without `models`, participants with matching names form
-one model. When names differ, pass the mapping yourself, in the same shape the result
+one model. When names differ, pass the dataclasses yourself, in the same shape the result
 returns:
 
 ```python
 view = client.mri.query_benchmark_view(
     ["benchmark_id_1", "benchmark_id_2"],
-    leaderboards={"Realism": {"leaderboard_ids": ["leaderboard_id_1", "leaderboard_id_2"], "weight": 2.0}},
-    models={"Model A": ["participant_id_1", "participant_id_2"]},
+    leaderboards=[
+        BenchmarkViewLeaderboard(
+            name="Realism",
+            leaderboard_ids=["leaderboard_id_1", "leaderboard_id_2"],
+            weight=2.0,
+        )
+    ],
+    models=[
+        BenchmarkViewModel(
+            name="Model A",
+            participant_ids=["participant_id_1", "participant_id_2"],
+        )
+    ],
 )
 ```
 

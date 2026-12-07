@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping, Sequence, TYPE_CHECKING, TypedDict, Union
+from typing import Any, Sequence, TYPE_CHECKING, Union
 
 from rapidata.api_client.models.query_benchmark_view_endpoint_input import (
     QueryBenchmarkViewEndpointInput,
@@ -32,12 +32,33 @@ if TYPE_CHECKING:
     )
 
     BenchmarkRef = Union[RapidataBenchmark, str]
+    LeaderboardRef = Union[RapidataLeaderboard, str]
     ParticipantRef = Union[BenchmarkParticipant, str]
 
 
-class BenchmarkViewLeaderboard(TypedDict):
-    weight: float
-    leaderboard_ids: list[str]
+@dataclass(frozen=True)
+class BenchmarkViewBenchmark:
+    """One benchmark included in a benchmark view, with its relative weight."""
+
+    benchmark: BenchmarkRef
+    weight: float = 1.0
+
+
+@dataclass(frozen=True)
+class BenchmarkViewLeaderboard:
+    """A view leaderboard grouping at most one leaderboard per benchmark."""
+
+    name: str
+    leaderboard_ids: Sequence[LeaderboardRef]
+    weight: float = 1.0
+
+
+@dataclass(frozen=True)
+class BenchmarkViewModel:
+    """A unified model grouping its participants across the view's benchmarks."""
+
+    name: str
+    participant_ids: Sequence[ParticipantRef]
 
 
 @dataclass(frozen=True)
@@ -51,11 +72,12 @@ class BenchmarkViewResult:
             these columns), and ``benchmarks``, which maps each benchmark id to
             the model's ``{"wins", "total_matches"}`` in that benchmark.
         matrix: Square DataFrame indexed by model name on both axes; cell ``[i, j]``
-            holds the weighted wins of model ``i`` over model ``j``.
+            holds the wins of model ``i`` over model ``j`` (weighted by voter
+            reliability when ``use_weighted_scoring=True``).
         benchmarks: ``benchmark_id``, ``weight``, ``total_responses``; a benchmark with 0
             responses did not count.
-        leaderboards: The view's leaderboards, name to ``{"weight", "leaderboard_ids"}``.
-        models: The models used, name to participant ids.
+        leaderboards: The view's leaderboards as :class:`BenchmarkViewLeaderboard` entries.
+        models: The models used as :class:`BenchmarkViewModel` entries.
         unmapped_participants: Participants in no model, left out of every score:
             ``participant_id``, ``benchmark_id``, ``name``.
         unmapped_leaderboards: The benchmarks' leaderboards in no view leaderboard, left out of
@@ -66,46 +88,53 @@ class BenchmarkViewResult:
     standings: pd.DataFrame
     matrix: pd.DataFrame
     benchmarks: pd.DataFrame
-    leaderboards: dict[str, BenchmarkViewLeaderboard]
-    models: dict[str, list[str]]
+    leaderboards: list[BenchmarkViewLeaderboard]
+    models: list[BenchmarkViewModel]
     unmapped_participants: pd.DataFrame
     unmapped_leaderboards: pd.DataFrame
     total_responses: int
 
 
 def build_benchmark_view_input(
-    benchmarks: Mapping[BenchmarkRef, float] | Sequence[BenchmarkRef],
-    leaderboards: Mapping[str, Mapping[str, Any]] | None,
-    models: Mapping[str, Sequence[ParticipantRef]] | None,
+    benchmarks: (
+        Sequence[BenchmarkViewBenchmark | BenchmarkRef]
+        | BenchmarkViewBenchmark
+        | BenchmarkRef
+    ),
+    leaderboards: Sequence[BenchmarkViewLeaderboard] | None,
+    models: Sequence[BenchmarkViewModel] | None,
     use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
-    if isinstance(benchmarks, str):
-        benchmarks = [benchmarks]
-    weights = (
-        dict(benchmarks)
-        if isinstance(benchmarks, Mapping)
-        else {benchmark: 1.0 for benchmark in benchmarks}
+    benchmark_items = (
+        [benchmarks]
+        if isinstance(benchmarks, (str, BenchmarkViewBenchmark))
+        or not isinstance(benchmarks, Sequence)
+        else benchmarks
     )
     return QueryBenchmarkViewEndpointInput(
         benchmarks=[
             QueryBenchmarkViewEndpointInputBenchmark(
-                benchmarkId=_resolve_id(benchmark), weight=float(weight)
+                benchmarkId=_resolve_id(
+                    item.benchmark if isinstance(item, BenchmarkViewBenchmark) else item
+                ),
+                weight=float(
+                    item.weight if isinstance(item, BenchmarkViewBenchmark) else 1.0
+                ),
             )
-            for benchmark, weight in weights.items()
+            for item in benchmark_items
         ],
         leaderboards=(
             None
             if not leaderboards
             else [
                 QueryBenchmarkViewEndpointInputLeaderboard(
-                    name=name,
-                    weight=float(spec.get("weight", 1.0)),
+                    name=lb.name,
+                    weight=float(lb.weight),
                     leaderboardIds=[
-                        _resolve_id(lb)
-                        for lb in _wrap_single_ref(spec["leaderboard_ids"])
+                        _resolve_id(ref) for ref in _wrap_single_ref(lb.leaderboard_ids)
                     ],
                 )
-                for name, spec in leaderboards.items()
+                for lb in leaderboards
             ]
         ),
         models=(
@@ -113,12 +142,13 @@ def build_benchmark_view_input(
             if not models
             else [
                 QueryBenchmarkViewEndpointInputModelGroup(
-                    name=name,
+                    name=model.name,
                     participantIds=[
-                        _resolve_id(p) for p in _wrap_single_ref(participants)
+                        _resolve_id(ref)
+                        for ref in _wrap_single_ref(model.participant_ids)
                     ],
                 )
-                for name, participants in models.items()
+                for model in models
             ]
         ),
         useWeightedScoring=use_weighted_scoring,
@@ -179,14 +209,20 @@ def convert_benchmark_view_output(
             ],
             columns=pd.Index(["benchmark_id", "weight", "total_responses"]),
         ),
-        leaderboards={
-            board.name: BenchmarkViewLeaderboard(
-                weight=board.weight,
+        leaderboards=[
+            BenchmarkViewLeaderboard(
+                name=board.name,
                 leaderboard_ids=list(board.leaderboard_ids),
+                weight=board.weight,
             )
             for board in output.leaderboards
-        },
-        models={model.name: list(model.participant_ids) for model in output.models},
+        ],
+        models=[
+            BenchmarkViewModel(
+                name=model.name, participant_ids=list(model.participant_ids)
+            )
+            for model in output.models
+        ],
         unmapped_participants=pd.DataFrame(
             [
                 {

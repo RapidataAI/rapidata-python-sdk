@@ -38,24 +38,35 @@ for job in leaderboard.jobs:
    - `view.benchmarks`: a benchmark with `total_responses == 0` did not count.
    - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no view leaderboard.
    - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
-4. Fix the mapping: copy `view.leaderboards` (name → `{"weight", "leaderboard_ids"}`, at most one board per benchmark) or `view.models` (name → participant ids), add the strays, pass them back.
-5. Set weights: benchmarks as `{benchmark_or_id: weight}` (a list weighs each 1.0), view leaderboards via their `"weight"` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
+4. Fix the mapping: copy/update `view.leaderboards` (`list[BenchmarkViewLeaderboard]`, at most one board per benchmark) or `view.models` (`list[BenchmarkViewModel]`), add the strays, pass them back.
+5. Set weights: benchmarks as `BenchmarkViewBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0), view leaderboards via `BenchmarkViewLeaderboard(..., weight=...)` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
 
 ```python
+from dataclasses import replace
+from rapidata import BenchmarkViewBenchmark
+
 benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
 view = client.mri.query_benchmark_view(benchmarks)     # grouped by name
 print(view.benchmarks, view.unmapped_leaderboards, view.unmapped_participants)
 
-leaderboards = {name: dict(lb) for name, lb in view.leaderboards.items()}
-leaderboards["Realism"]["weight"] = 2.0
-models = dict(view.models)
-models["Seedance 2 R2V"] = models["Seedance 2 R2V"] + ["participant_id_named_differently"]
+leaderboards = [
+    replace(lb, weight=2.0) if lb.name == "Realism" else lb
+    for lb in view.leaderboards
+]
+models = [
+    replace(m, participant_ids=[*m.participant_ids, "participant_id_named_differently"])
+    if m.name == "Seedance 2 R2V"
+    else m
+    for m in view.models
+]
 view = client.mri.query_benchmark_view(
-    {b: 1.0 for b in benchmarks}, leaderboards=leaderboards, models=models,
+    [BenchmarkViewBenchmark(b, weight=1.0) for b in benchmarks],
+    leaderboards=leaderboards,
+    models=models,
     country=["US"],                                    # filters like a benchmark page
 )
 view.standings   # name, participant_ids, wins, total_matches, score, <one column per leaderboard>, benchmarks
-view.matrix      # weighted wins of row over column
+view.matrix      # head-to-head wins of row over column
 ```
 
 Filters: `tags`, the voter-demographic filters, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.

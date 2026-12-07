@@ -9,6 +9,11 @@ import pytest
 from rapidata.api_client.models.query_benchmark_view_endpoint_output import (
     QueryBenchmarkViewEndpointOutput,
 )
+from rapidata.rapidata_client.benchmark.benchmark_view import (
+    BenchmarkViewBenchmark,
+    BenchmarkViewLeaderboard,
+    BenchmarkViewModel,
+)
 from rapidata.rapidata_client.benchmark.leaderboard.rapidata_leaderboard import (
     RapidataLeaderboard,
 )
@@ -78,8 +83,8 @@ _OUTPUT = {
         (
             {
                 "benchmarks": ["bmk_a", RapidataBenchmark("b", "bmk_b", MagicMock())],
-                "leaderboards": {},
-                "models": {},
+                "leaderboards": [],
+                "models": [],
             },
             {
                 "benchmarks": [
@@ -93,10 +98,16 @@ _OUTPUT = {
         ),
         (
             {
-                "benchmarks": {"bmk_a": 2, "bmk_b": 0.5},
-                "leaderboards": {
-                    "Realism": {
-                        "leaderboard_ids": [
+                "benchmarks": [
+                    BenchmarkViewBenchmark("bmk_a", weight=2),
+                    BenchmarkViewBenchmark(
+                        RapidataBenchmark("b", "bmk_b", MagicMock()), weight=0.5
+                    ),
+                ],
+                "leaderboards": [
+                    BenchmarkViewLeaderboard(
+                        name="Realism",
+                        leaderboard_ids=[
                             "lb_a",
                             RapidataLeaderboard(
                                 "r",
@@ -110,17 +121,22 @@ _OUTPUT = {
                                 "lb_b",
                                 MagicMock(),
                             ),
-                        ]
-                    },
-                    "Motion": {"leaderboard_ids": "lb_x", "weight": 0.5},
-                },
-                "models": {
-                    "Seedance": [
-                        "p1",
-                        BenchmarkParticipant("x", "p2", MagicMock(), "bmk_a"),
-                    ],
-                    "Solo": "p3",
-                },
+                        ],
+                    ),
+                    BenchmarkViewLeaderboard(
+                        name="Motion", leaderboard_ids="lb_x", weight=0.5
+                    ),
+                ],
+                "models": [
+                    BenchmarkViewModel(
+                        name="Seedance",
+                        participant_ids=[
+                            "p1",
+                            BenchmarkParticipant("x", "p2", MagicMock(), "bmk_a"),
+                        ],
+                    ),
+                    BenchmarkViewModel(name="Solo", participant_ids="p3"),
+                ],
                 "use_weighted_scoring": True,
             },
             {
@@ -178,11 +194,15 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
         {"benchmark_id": "bmk_a", "weight": 2.0, "total_responses": 120},
         {"benchmark_id": "bmk_b", "weight": 0.5, "total_responses": 0},
     ]
-    assert view.leaderboards == {
-        "Realism": {"weight": 1.0, "leaderboard_ids": ["lb_a", "lb_b"]},
-        "score": {"weight": 1.0, "leaderboard_ids": ["lb_s"]},
-    }
-    assert view.models == {"Seedance": ["p1", "p2"]}
+    assert view.leaderboards == [
+        BenchmarkViewLeaderboard(
+            name="Realism", leaderboard_ids=["lb_a", "lb_b"], weight=1.0
+        ),
+        BenchmarkViewLeaderboard(name="score", leaderboard_ids=["lb_s"], weight=1.0),
+    ]
+    assert view.models == [
+        BenchmarkViewModel(name="Seedance", participant_ids=["p1", "p2"])
+    ]
     assert view.unmapped_leaderboards.to_dict("records") == [
         {"leaderboard_id": "lb_x", "benchmark_id": "bmk_b", "name": "Motion"}
     ]
