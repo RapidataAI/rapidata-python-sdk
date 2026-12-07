@@ -199,6 +199,16 @@ class RapidsManager:
             for i, word in enumerate(sentence.split(" "))
         ]
 
+        outside = [
+            index for index in truths if not 0 <= index < len(transcription_words)
+        ]
+        if outside:
+            raise ValueError(
+                f"Truth indices {outside} are outside the sentence: it has "
+                f"{len(transcription_words)} words, so the indices go from 0 to "
+                f"{len(transcription_words) - 1}."
+            )
+
         correct_transcription_words: list[TranscriptionTruthTranscriptionWord] = []
         for index in truths:
             correct_transcription_words.append(
