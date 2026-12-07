@@ -34,8 +34,12 @@ class RapidataFlow:
 
     @staticmethod
     def _validate_time_to_live(time_to_live: int | None) -> None:
-        if time_to_live is not None and not 10 <= time_to_live <= 3600:
-            raise ValueError("Time to live must be between 10 seconds and 1 hour.")
+        if time_to_live is not None and not 20 <= time_to_live <= 3600:
+            raise ValueError(
+                "Time to live must be between 20 seconds and 1 hour. It must also leave 20 "
+                "seconds after the flow's drain duration: 60 seconds is enough with the "
+                "default flow settings."
+            )
 
     @staticmethod
     def _reject_shared_file_names(datapoints: list[Datapoint]) -> None:

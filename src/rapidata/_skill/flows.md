@@ -50,8 +50,8 @@ flow_item = flow.create_new_flow_batch(
     private_metadata=[...],           # Optional
     accept_failed_uploads=False,      # If True, proceed even if some uploads fail
     time_to_live=300,                 # Seconds until expiry (up to 3600; defaults to 4 minutes for ranking flows).
-                                      #   Client-side check is 10–3600 (else ValueError("Time to live must be
-                                      #   between 10 seconds and 1 hour.")); with default flow settings the minimum is 60
+                                      #   Outside 20–3600 raises ValueError. The API also needs 20 s after the
+                                      #   flow's drain duration, so with default flow settings the minimum is 60
 )
 # context (singular) and context_assets are the shared, batch-level context for all comparisons.
 # Ranking batches take no per-datapoint `contexts` (TypeError: unexpected keyword argument).
