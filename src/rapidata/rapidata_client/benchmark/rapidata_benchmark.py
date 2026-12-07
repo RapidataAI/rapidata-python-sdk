@@ -17,6 +17,7 @@ from rapidata.api_client.models.benchmark_demographic_dimension import (
 from rapidata.rapidata_client.benchmark._vote_filters import (
     demographic_filters,
     in_filter,
+    tags_filter,
     include_deprecated_filter,
 )
 from rapidata.rapidata_client.benchmark.leaderboard.vote_aggregation import (
@@ -1245,7 +1246,7 @@ class RapidataBenchmark:
         ``language`` are observed.
 
         Args:
-            tags: Filter standings by these tags. If None, all tags are considered.
+            tags: Filter standings by these tags. If None, all tags are considered; if an empty list, no matchups are.
             leaderboard_ids: Filter to only include matchups from these leaderboards. If None, all leaderboards are considered.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
@@ -1263,7 +1264,7 @@ class RapidataBenchmark:
             )
             participants = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_standings_query_get(
                 benchmark_id=self.id,
-                tags=in_filter(tags),
+                tags=tags_filter(tags),
                 leaderboard_id=in_filter(leaderboard_ids),
                 **votes,
                 include_deprecated_participants=include_deprecated_filter(
@@ -1350,7 +1351,7 @@ class RapidataBenchmark:
             )
             result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_matrix_query_get(
                 benchmark_id=self.id,
-                tags=in_filter(tags),
+                tags=tags_filter(tags),
                 participant_id=in_filter(participant_ids),
                 leaderboard_id=in_filter(leaderboard_ids),
                 use_weighted_scoring=use_weighted_scoring,
@@ -1391,7 +1392,7 @@ class RapidataBenchmark:
         The demographic filters restrict the composition to matching voters.
 
         Args:
-            tags: Only count votes on matchups with these tags. If None, all matchups are considered.
+            tags: Only count votes on matchups with these tags. If None, all matchups are considered; if an empty list, none are.
             leaderboard_ids: Only count votes from these leaderboards. If None, all leaderboards are considered.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
@@ -1411,7 +1412,7 @@ class RapidataBenchmark:
             )
             result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_demographics_get(
                 benchmark_id=self.id,
-                tags=in_filter(tags),
+                tags=tags_filter(tags),
                 leaderboard_id=in_filter(leaderboard_ids),
                 **votes,
             )
@@ -1466,7 +1467,7 @@ class RapidataBenchmark:
 
         Args:
             dimension: The :class:`BenchmarkDemographicDimension` to split by (``AgeBucket``, ``Gender``, ``Occupation``, ``Country`` or ``Language``).
-            tags: Only count votes on matchups with these tags. If None, all matchups are considered.
+            tags: Only count votes on matchups with these tags. If None, all matchups are considered; if an empty list, none are.
             leaderboard_ids: Only count votes from these leaderboards. If None, all leaderboards are considered.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
@@ -1487,7 +1488,7 @@ class RapidataBenchmark:
             result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_standings_breakdown_get(
                 benchmark_id=self.id,
                 dimension=BenchmarkDemographicDimension(dimension),
-                tags=in_filter(tags),
+                tags=tags_filter(tags),
                 leaderboard_id=in_filter(leaderboard_ids),
                 **votes,
             )
