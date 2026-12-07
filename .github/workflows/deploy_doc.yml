@@ -38,7 +38,7 @@ jobs:
         with:
           ref: gh-pages
           path: published
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'
       - uses: astral-sh/setup-uv@v7
