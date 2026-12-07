@@ -18,6 +18,7 @@ from rapidata.rapidata_client.validation.rapids.rapids_manager import RapidsMana
 
 from rapidata.rapidata_client.validation.rapids.box import Box
 
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import (
     logger,
     managed_print,
@@ -680,6 +681,9 @@ class ValidationSetManager:
         Returns:
             list[RapidataValidationSet]: The list of validation sets.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("ValidationSetManager.find_validation_sets"):
             logger.debug(
                 "Finding validation sets with name: %s and amount: %s", name, amount

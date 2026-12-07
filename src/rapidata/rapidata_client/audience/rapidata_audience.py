@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING, Literal, Sequence
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import (
     logger,
     managed_print,
@@ -489,6 +490,7 @@ class RapidataAudience(RapidataAudienceBase):
         Returns:
             A DataFrame containing the examples.
         """
+        check_page_arguments(amount, page)
         with tracer.start_as_current_span("RapidataAudience.get_examples"):
             import pandas as pd
 

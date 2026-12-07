@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, tracer
 from rapidata.rapidata_client.flow._flow_type import flow_type_from_api
 from rapidata.rapidata_client.flow.rapidata_ranking_flow import RapidataRankingFlow
@@ -171,6 +172,9 @@ class RapidataFlowManager:
         self, name: str = "", amount: int = 10, page: int = 1
     ) -> list[RapidataRankingFlow | RapidataClassifyFlow]:
         """Find your recent flows."""
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("RapidataFlowManager.find_flows"):
             from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter import (
                 AudienceAudienceIdJobsGetJobIdParameter,

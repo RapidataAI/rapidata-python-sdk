@@ -8,6 +8,7 @@ from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter i
     AudienceAudienceIdJobsGetJobIdParameter,
 )
 from rapidata.service.openapi_service import OpenAPIService
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, tracer
 
 
@@ -122,6 +123,9 @@ class RapidataBenchmarkManager:
         Returns:
             list[RapidataBenchmark]: A list of RapidataBenchmark instances.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("RapidataBenchmarkManager.find_benchmarks"):
             benchmark_result = (
                 self.__openapi_service.leaderboard.benchmark_api.benchmarks_get(

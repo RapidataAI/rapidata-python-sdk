@@ -4,6 +4,7 @@ import os
 import re
 from typing import TYPE_CHECKING
 
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, tracer
 from rapidata.rapidata_client.dataset._rapidata_dataset import RapidataDataset
 from rapidata.rapidata_client.exceptions.failed_upload_exception import (
@@ -97,6 +98,9 @@ class RapidataFlow:
 
     def get_flow_items(self, amount: int = 10, page: int = 1) -> list[RapidataFlowItem]:
         """Query flow items for this flow, newest first."""
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("RapidataFlow.get_flow_items"):
             from rapidata.rapidata_client.flow.rapidata_flow_item import (
                 RapidataFlowItem,

@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from time import monotonic, sleep
 from typing import TYPE_CHECKING, Union
 
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, managed_print, tracer
 
 if TYPE_CHECKING:
@@ -184,6 +185,9 @@ class RapidataSignal:
         Returns:
             list[RapidataJob]: The jobs on the requested page.
         """
+        check_page_arguments(page_size, page)
+        if page_size == 0:
+            return []
         from rapidata.rapidata_client.job.rapidata_job_manager import (
             RapidataJobManager,
         )

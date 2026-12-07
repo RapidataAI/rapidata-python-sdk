@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, tracer
 from rapidata.rapidata_client.signal.rapidata_signal import RapidataSignal
 
@@ -131,6 +132,9 @@ class RapidataSignalManager:
         Returns:
             list[RapidataSignal]: The matching signals.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter import (
             AudienceAudienceIdJobsGetJobIdParameter,
         )

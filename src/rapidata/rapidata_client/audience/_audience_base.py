@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import (
     logger,
     managed_print,
@@ -252,6 +253,9 @@ class RapidataAudienceBase:
         Returns:
             list[RapidataJob]: A list of RapidataJob instances assigned to this audience.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span(f"{type(self).__name__}.find_jobs"):
             from rapidata.rapidata_client.job.rapidata_job import RapidataJob
             from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter import (

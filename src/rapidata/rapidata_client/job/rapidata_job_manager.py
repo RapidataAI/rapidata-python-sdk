@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from rapidata.service.openapi_service import OpenAPIService
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import logger, tracer, rapidata_config
 from rapidata.rapidata_client.datapoints._datapoint import (
     Datapoint,
@@ -853,6 +854,9 @@ class RapidataJobManager:
         Returns:
             list[JobDefinition]: A list of JobDefinition instances.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("JobManager.find_job_definitions"):
             from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter import (
                 AudienceAudienceIdJobsGetJobIdParameter,
@@ -915,6 +919,9 @@ class RapidataJobManager:
         Returns:
             list[RapidataJob]: A list of RapidataJob instances.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("JobManager.find_jobs"):
             from rapidata.api_client.models.audience_audience_id_jobs_get_job_id_parameter import (
                 AudienceAudienceIdJobsGetJobIdParameter,

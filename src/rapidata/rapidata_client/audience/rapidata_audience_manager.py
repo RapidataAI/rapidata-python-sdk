@@ -1,5 +1,6 @@
 from __future__ import annotations
 from typing import TYPE_CHECKING
+from rapidata.rapidata_client._page_arguments import check_page_arguments
 from rapidata.rapidata_client.config import tracer
 from rapidata.rapidata_client.config import logger, rapidata_config
 
@@ -258,6 +259,9 @@ class RapidataAudienceManager:
         Returns:
             list[RapidataAudience]: A list of RapidataAudience instances.
         """
+        check_page_arguments(amount, page)
+        if amount == 0:
+            return []
         with tracer.start_as_current_span("RapidataAudienceManager.find_audiences"):
             from rapidata.rapidata_client.filter._backend_filter_mapper import (
                 BackendFilterMapper,
