@@ -105,7 +105,9 @@ class RapidataJob:
         try:
             return self._fetch_job().failure_message
         except Exception:
-            logger.debug("Failed to get job failure message", self, exc_info=True)
+            logger.debug(
+                "Failed to get the failure message of job '%s'", self, exc_info=True
+            )
             return None
 
     def _raise_for_blocking_status(self, job: GetJobByIdEndpointOutput) -> None:
