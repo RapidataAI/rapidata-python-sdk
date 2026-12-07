@@ -28,7 +28,6 @@ class JobDefinitionRevisionState(str, Enum):
     COMPLETED = 'Completed'
     FAILED = 'Failed'
     AUTHORING = 'Authoring'
-    REVIEW = 'Review'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import requests
 from tqdm.auto import tqdm
 
-from rapidata.rapidata_client.config import logger, managed_print, rapidata_config
+from rapidata.rapidata_client.config import rapidata_config
 from rapidata.rapidata_client.config import tracer
 
 if TYPE_CHECKING:
@@ -17,16 +17,17 @@ if TYPE_CHECKING:
     from rapidata.rapidata_client.job.rapidata_job_definition import RevisionState
     from rapidata.service.openapi_service import OpenAPIService
 
-_DONE_STATES = ("Review", "Completed", "Failed")
+_DONE_STATES = ("Completed", "Failed")
 
 
 class RapidataJobRevision:
     """A revision of an Open job definition that an authoring agent writes from your instruction.
 
-    Get one from :py:meth:`RapidataJobDefinition.revise`. The revision moves from
-    ``Authoring`` to ``Pending`` (its preview is built) to ``Review``, where you look at
-    the summary, screenshots and preview and then :py:meth:`accept` it. It ends in
-    ``Failed`` when the agent could not write a working bundle.
+    Get one from :py:meth:`RapidataJobDefinition.revise`, ``create_open_job_definition``
+    or :py:meth:`RapidataJobDefinition.get_revision`. The revision moves from ``Authoring``
+    to ``Pending`` (its preview is built) to ``Completed``, when it becomes the latest
+    revision and ``assign_job`` runs it. It ends in ``Failed`` when the agent could not
+    write a working bundle.
     """
 
     def __init__(
@@ -60,7 +61,7 @@ class RapidataJobRevision:
 
     @property
     def summary(self) -> str | None:
-        """What the agent changed, in its own words. Set once the revision reaches ``Review``."""
+        """What the agent changed, in its own words. Set once authoring finishes."""
         authoring = self._snapshot.authoring
         return authoring.summary if authoring else None
 
@@ -127,7 +128,7 @@ class RapidataJobRevision:
     def wait(
         self, timeout: float = 1800, poll_interval: float = 10
     ) -> RapidataJobRevision:
-        """Block until the revision is in ``Review``, ``Completed`` or ``Failed``.
+        """Block until the revision is ``Completed`` or ``Failed``.
 
         Authoring usually takes 5 to 15 minutes.
 
@@ -158,26 +159,6 @@ class RapidataJobRevision:
                     f"Revision {self.revision} of job definition '{self.definition_id}' "
                     f"failed ({self.failure_category}): {self.failure_message}"
                 )
-            return self
-
-    def accept(self) -> RapidataJobRevision:
-        """Accept a revision in ``Review``; it becomes ``Completed`` and runs like any other revision.
-
-        A ``RapidataJobDefinition`` you already hold keeps its revision; ``reload()`` it to run this one.
-        """
-        with tracer.start_as_current_span("RapidataJobRevision.accept"):
-            self._openapi_service.order.job_api.job_definition_definition_id_revision_revision_number_accept_post(
-                definition_id=self.definition_id, revision_number=self.revision
-            )
-            self._loaded = None
-            logger.info(
-                "Accepted revision %s of job definition '%s'",
-                self.revision,
-                self.definition_id,
-            )
-            managed_print(
-                f"Revision {self.revision} of job definition '{self.definition_id}' accepted."
-            )
             return self
 
     def __str__(self) -> str:

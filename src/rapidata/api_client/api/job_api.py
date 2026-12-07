@@ -1769,7 +1769,7 @@ class JobApi:
     ) -> CreateJobRevisionEndpointOutput:
         """Creates a new revision for an existing job definition.
 
-        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring and must be accepted before jobs run it.
+        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring; jobs run it once it is built.
 
         :param definition_id: The id of the job definition to create a revision for. (required)
         :type definition_id: str
@@ -1843,7 +1843,7 @@ class JobApi:
     ) -> ApiResponse[CreateJobRevisionEndpointOutput]:
         """Creates a new revision for an existing job definition.
 
-        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring and must be accepted before jobs run it.
+        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring; jobs run it once it is built.
 
         :param definition_id: The id of the job definition to create a revision for. (required)
         :type definition_id: str
@@ -1917,7 +1917,7 @@ class JobApi:
     ) -> RESTResponseType:
         """Creates a new revision for an existing job definition.
 
-        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring and must be accepted before jobs run it.
+        Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite  into 409. An instruction revision starts Authoring; jobs run it once it is built.
 
         :param definition_id: The id of the job definition to create a revision for. (required)
         :type definition_id: str
@@ -2033,288 +2033,6 @@ class JobApi:
         return self.api_client.param_serialize(
             method='POST',
             resource_path='/job/definition/{definitionId}/revision',
-            path_params=_path_params,
-            query_params=_query_params,
-            header_params=_header_params,
-            body=_body_params,
-            post_params=_form_params,
-            files=_files,
-            auth_settings=_auth_settings,
-            collection_formats=_collection_formats,
-            _host=_host,
-            _request_auth=_request_auth
-        )
-
-
-
-
-    @validate_call
-    def job_definition_definition_id_revision_revision_number_accept_post(
-        self,
-        definition_id: Annotated[StrictStr, Field(description="The id of the job definition.")],
-        revision_number: Annotated[StrictInt, Field(description="The revision to accept.")],
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> None:
-        """Accepts a revision in Review, which makes it Completed.
-
-
-        :param definition_id: The id of the job definition. (required)
-        :type definition_id: str
-        :param revision_number: The revision to accept. (required)
-        :type revision_number: int
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._job_definition_definition_id_revision_revision_number_accept_post_serialize(
-            definition_id=definition_id,
-            revision_number=revision_number,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '204': None,
-            '400': "ValidationProblemDetails",
-            '401': None,
-            '403': None,
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        ).data
-
-
-    @validate_call
-    def job_definition_definition_id_revision_revision_number_accept_post_with_http_info(
-        self,
-        definition_id: Annotated[StrictStr, Field(description="The id of the job definition.")],
-        revision_number: Annotated[StrictInt, Field(description="The revision to accept.")],
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> ApiResponse[None]:
-        """Accepts a revision in Review, which makes it Completed.
-
-
-        :param definition_id: The id of the job definition. (required)
-        :type definition_id: str
-        :param revision_number: The revision to accept. (required)
-        :type revision_number: int
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._job_definition_definition_id_revision_revision_number_accept_post_serialize(
-            definition_id=definition_id,
-            revision_number=revision_number,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '204': None,
-            '400': "ValidationProblemDetails",
-            '401': None,
-            '403': None,
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        response_data.read()
-        return self.api_client.response_deserialize(
-            response_data=response_data,
-            response_types_map=_response_types_map,
-        )
-
-
-    @validate_call
-    def job_definition_definition_id_revision_revision_number_accept_post_without_preload_content(
-        self,
-        definition_id: Annotated[StrictStr, Field(description="The id of the job definition.")],
-        revision_number: Annotated[StrictInt, Field(description="The revision to accept.")],
-        _request_timeout: Union[
-            None,
-            Annotated[StrictFloat, Field(gt=0)],
-            Tuple[
-                Annotated[StrictFloat, Field(gt=0)],
-                Annotated[StrictFloat, Field(gt=0)]
-            ]
-        ] = None,
-        _request_auth: Optional[Dict[StrictStr, Any]] = None,
-        _content_type: Optional[StrictStr] = None,
-        _headers: Optional[Dict[StrictStr, Any]] = None,
-        _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
-    ) -> RESTResponseType:
-        """Accepts a revision in Review, which makes it Completed.
-
-
-        :param definition_id: The id of the job definition. (required)
-        :type definition_id: str
-        :param revision_number: The revision to accept. (required)
-        :type revision_number: int
-        :param _request_timeout: timeout setting for this request. If one
-                                 number provided, it will be total request
-                                 timeout. It can also be a pair (tuple) of
-                                 (connection, read) timeouts.
-        :type _request_timeout: int, tuple(int, int), optional
-        :param _request_auth: set to override the auth_settings for an a single
-                              request; this effectively ignores the
-                              authentication in the spec for a single request.
-        :type _request_auth: dict, optional
-        :param _content_type: force content-type for the request.
-        :type _content_type: str, Optional
-        :param _headers: set to override the headers for a single
-                         request; this effectively ignores the headers
-                         in the spec for a single request.
-        :type _headers: dict, optional
-        :param _host_index: set to override the host_index for a single
-                            request; this effectively ignores the host_index
-                            in the spec for a single request.
-        :type _host_index: int, optional
-        :return: Returns the result object.
-        """ # noqa: E501
-
-        _param = self._job_definition_definition_id_revision_revision_number_accept_post_serialize(
-            definition_id=definition_id,
-            revision_number=revision_number,
-            _request_auth=_request_auth,
-            _content_type=_content_type,
-            _headers=_headers,
-            _host_index=_host_index
-        )
-
-        _response_types_map: Dict[str, Optional[str]] = {
-            '204': None,
-            '400': "ValidationProblemDetails",
-            '401': None,
-            '403': None,
-        }
-        response_data = self.api_client.call_api(
-            *_param,
-            _request_timeout=_request_timeout
-        )
-        return response_data.response
-
-
-    def _job_definition_definition_id_revision_revision_number_accept_post_serialize(
-        self,
-        definition_id,
-        revision_number,
-        _request_auth,
-        _content_type,
-        _headers,
-        _host_index,
-    ) -> RequestSerialized:
-
-        _host = None
-
-        _collection_formats: Dict[str, str] = {
-        }
-
-        _path_params: Dict[str, str] = {}
-        _query_params: List[Tuple[str, str]] = []
-        _header_params: Dict[str, Optional[str]] = _headers or {}
-        _form_params: List[Tuple[str, str]] = []
-        _files: Dict[
-            str, Union[str, bytes, List[str], List[bytes], List[Tuple[str, bytes]]]
-        ] = {}
-        _body_params: Optional[bytes] = None
-
-        # process the path parameters
-        if definition_id is not None:
-            _path_params['definitionId'] = definition_id
-        if revision_number is not None:
-            _path_params['revisionNumber'] = revision_number
-        # process the query parameters
-        # process the header parameters
-        # process the form parameters
-        # process the body parameter
-
-
-        # set the HTTP header `Accept`
-        if 'Accept' not in _header_params:
-            _header_params['Accept'] = self.api_client.select_header_accept(
-                [
-                    'application/problem+json'
-                ]
-            )
-
-
-        # authentication setting
-        _auth_settings: List[str] = [
-            'OpenIdConnect'
-        ]
-
-        return self.api_client.param_serialize(
-            method='POST',
-            resource_path='/job/definition/{definitionId}/revision/{revisionNumber}/accept',
             path_params=_path_params,
             query_params=_query_params,
             header_params=_header_params,
@@ -3633,7 +3351,7 @@ class JobApi:
     ) -> CreateJobDefinitionEndpointOutput:
         """Creates a new job definition.
 
-        A preview pipeline is automatically created and returned in the response.
+        A preview pipeline is created and returned, except for an Open rapid with an Instruction: the authoring  agent builds revision 1 first, and its preview starts once the rapid validates.
 
         :param create_job_definition_endpoint_input: The job definition parameters. (required)
         :type create_job_definition_endpoint_input: CreateJobDefinitionEndpointInput
@@ -3703,7 +3421,7 @@ class JobApi:
     ) -> ApiResponse[CreateJobDefinitionEndpointOutput]:
         """Creates a new job definition.
 
-        A preview pipeline is automatically created and returned in the response.
+        A preview pipeline is created and returned, except for an Open rapid with an Instruction: the authoring  agent builds revision 1 first, and its preview starts once the rapid validates.
 
         :param create_job_definition_endpoint_input: The job definition parameters. (required)
         :type create_job_definition_endpoint_input: CreateJobDefinitionEndpointInput
@@ -3773,7 +3491,7 @@ class JobApi:
     ) -> RESTResponseType:
         """Creates a new job definition.
 
-        A preview pipeline is automatically created and returned in the response.
+        A preview pipeline is created and returned, except for an Open rapid with an Instruction: the authoring  agent builds revision 1 first, and its preview starts once the rapid validates.
 
         :param create_job_definition_endpoint_input: The job definition parameters. (required)
         :type create_job_definition_endpoint_input: CreateJobDefinitionEndpointInput
