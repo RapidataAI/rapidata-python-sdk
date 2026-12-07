@@ -212,7 +212,7 @@ class RapidataApiClient(ApiClient):
                     + f"{backend_span_context.trace_flags:02x}"
                 )
 
-                return super().call_api(
+                response = super().call_api(
                     method,
                     url,
                     header_params,
@@ -220,6 +220,10 @@ class RapidataApiClient(ApiClient):
                     post_params,
                     _request_timeout,
                 )
+                status = getattr(response, "status", None)
+                if isinstance(status, int):
+                    sdk_request_span.set_attribute("http.response.status_code", status)
+                return response
 
     def response_deserialize(
         self,
@@ -258,10 +262,12 @@ class RapidataApiClient(ApiClient):
                 trace_id=_trace_id_from_headers(getattr(e, "headers", None)),
             )
 
-            # Only log error if not suppressed
-            if not _should_suppress_error_logging():
-                logger.error("Error: %s", error_formatted)
-            else:
+            # Client 4xx responses stay at WARNING so OTel error dashboards track server/SDK faults.
+            if _should_suppress_error_logging():
                 logger.debug("Suppressed Error: %s", error_formatted)
+            elif error_formatted.is_client_error:
+                logger.warning("Error: %s", error_formatted)
+            else:
+                logger.error("Error: %s", error_formatted)
 
             raise error_formatted from None
