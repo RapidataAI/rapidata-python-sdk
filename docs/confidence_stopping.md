@@ -136,22 +136,14 @@ from rapidata import RapidataClient, QuorumStopping
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_classification_job_definition(
     name="Test Classification with Quorum Stopping",
     instruction="What do you see in the image?",
     answer_options=["Cat", "Dog"],
     datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (2)!
+    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (1)!
 )
 
 job = audience.assign_job(job_definition)
@@ -161,8 +153,7 @@ results = job.get_results()
 print(results)
 ```
 
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
+1. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
 
 !!! warning "Deprecated: `quorum_threshold`"
     The `quorum_threshold` parameter still works but emits a `DeprecationWarning`. Replace `quorum_threshold=7, responses_per_datapoint=10` with `responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10)`.
@@ -225,23 +216,15 @@ from rapidata import RapidataClient
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_classification_job_definition(
     name="Test Classification with Early Stopping",
     instruction="What do you see in the image?",
     answer_options=["Cat", "Dog"],
     datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=50, # (2)!
-    confidence_threshold=0.99, # (3)!
+    responses_per_datapoint=50, # (1)!
+    confidence_threshold=0.99, # (2)!
 )
 
 job = audience.assign_job(job_definition)
@@ -251,9 +234,8 @@ results = job.get_results()
 print(results)
 ```
 
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Sets the **maximum** number of responses per datapoint.
-3. Stops collecting once 99% confidence is reached — for clear-cut tasks like this, expect roughly 4 responses.
+1. Sets the **maximum** number of responses per datapoint.
+2. Stops collecting once 99% confidence is reached — for clear-cut tasks like this, expect roughly 4 responses.
 
 ### When to Use Confidence Stopping
 

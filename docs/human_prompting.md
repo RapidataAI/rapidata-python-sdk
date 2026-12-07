@@ -74,17 +74,7 @@ from rapidata import RapidataClient
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Image Coherence Audience")
-audience.add_compare_example(
-    instruction="Which image has more glitches and is more likely to be AI generated?",
-    datapoint=[
-        "https://assets.rapidata.ai/good_ai_generated_image.png",
-        "https://assets.rapidata.ai/bad_ai_generated_image.png"
-    ],
-    truth="https://assets.rapidata.ai/bad_ai_generated_image.png"
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_compare_job_definition(
     name="Image Coherence Comparison",
@@ -98,8 +88,6 @@ job_definition = client.job.create_compare_job_definition(
 job = audience.assign_job(job_definition)
 job.view()
 ```
-
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
 
 ## Common Task Types and Recommended Instructions
 
