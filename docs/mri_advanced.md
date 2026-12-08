@@ -596,6 +596,9 @@ column `leaderboard: <name>` instead.
 It filters like a benchmark page: `tags`, the demographic filters, and `include_deprecated`,
 plus `use_weighted_scoring`.
 
+`view.url()` returns a dashboard link that opens the same view, with its weights, mapping and
+filters, to share or to keep adjusting in the browser.
+
 ## Accessing the Underlying Jobs
 
 The standings and win/loss matrix are aggregates. If you need the raw responses

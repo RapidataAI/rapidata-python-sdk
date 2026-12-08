@@ -67,7 +67,10 @@ view = client.mri.query_benchmark_view(
 )
 view.standings   # name, participant_ids, wins, total_matches, score, <one column per leaderboard>, benchmarks
 view.matrix      # head-to-head wins of row over column
+view.url()       # dashboard link to this exact view: weights, mapping, filters
 ```
+
+6. Hand the result to the user as `view.url()`: it opens the same standings in the dashboard, where they can adjust the view and copy the link again. With custom `leaderboards` or `models` it makes one extra request; the reader needs read access to every benchmark in it.
 
 Filters: `tags`, the voter-demographic filters, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.
 

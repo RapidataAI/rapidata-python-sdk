@@ -1,7 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import dataclass
-from typing import Any, Sequence, TYPE_CHECKING, Union
+import json
+from dataclasses import dataclass, field
+from decimal import Decimal
+from typing import Any, Callable, Mapping, Sequence, TYPE_CHECKING, Union
+from urllib.parse import urlencode
 
 from rapidata.api_client.models.query_benchmark_view_endpoint_input import (
     QueryBenchmarkViewEndpointInput,
@@ -83,6 +86,8 @@ class BenchmarkViewResult:
         unmapped_leaderboards: The benchmarks' leaderboards in no view leaderboard, left out of
             every score: ``leaderboard_id``, ``benchmark_id``, ``name``.
         total_responses: The number of votes behind the view.
+
+    Call :meth:`url` for a dashboard link that opens this exact view.
     """
 
     standings: pd.DataFrame
@@ -93,6 +98,122 @@ class BenchmarkViewResult:
     unmapped_participants: pd.DataFrame
     unmapped_leaderboards: pd.DataFrame
     total_responses: int
+    _dashboard_link: Callable[[], str] = field(
+        default=lambda: _raise_no_link(), repr=False, compare=False
+    )
+
+    def url(self) -> str:
+        """A link to this view in the Rapidata dashboard, with its weights, mapping and filters.
+
+        A view with custom ``leaderboards`` or ``models`` makes one extra request, to
+        store only how the mapping differs from the name-based one and keep the link short.
+        """
+        return self._dashboard_link()
+
+
+def _raise_no_link() -> str:
+    raise ValueError(
+        "Only a view returned by query_benchmark_view has a dashboard link."
+    )
+
+
+def build_benchmark_view_url(
+    environment: str,
+    view: BenchmarkViewResult,
+    suggestion: BenchmarkViewResult | None,
+    filters: Mapping[str, Sequence[str] | bool | None],
+) -> str:
+    """The dashboard link for ``view``; ``suggestion`` is the name-based view of the same benchmarks."""
+    params: dict[str, str] = {
+        "b": ",".join(
+            (
+                row["benchmark_id"]
+                if row["weight"] == 1
+                else f"{row['benchmark_id']}:{_format_weight(row['weight'])}"
+            )
+            for row in view.benchmarks.to_dict("records")
+        )
+    }
+    if suggestion is not None:
+        boards = _describe_reassignments(
+            _group_of_members(
+                view.leaderboards,
+                "leaderboard_ids",
+                view.unmapped_leaderboards,
+                "leaderboard_id",
+            ),
+            _group_of_members(
+                suggestion.leaderboards,
+                "leaderboard_ids",
+                suggestion.unmapped_leaderboards,
+                "leaderboard_id",
+            ),
+        )
+        weights = {
+            board.name: board.weight for board in view.leaderboards if board.weight != 1
+        }
+        if boards or weights:
+            params["boards"] = _to_compact_json(
+                {"renames": {}, "assignments": boards, "weights": weights}
+            )
+        models = _describe_reassignments(
+            _group_of_members(
+                view.models,
+                "participant_ids",
+                view.unmapped_participants,
+                "participant_id",
+            ),
+            _group_of_members(
+                suggestion.models,
+                "participant_ids",
+                suggestion.unmapped_participants,
+                "participant_id",
+            ),
+        )
+        if models:
+            params["mapping"] = _to_compact_json({"renames": {}, "assignments": models})
+    for name, value in filters.items():
+        if value is True:
+            params[name] = "true"
+        elif value:
+            params[name] = (";" if name == "tags" else ",").join(value)
+    return f"https://app.{environment}/mri/views?{urlencode(params, safe=',:;')}"
+
+
+def _group_of_members(
+    groups: Sequence[WeightedLeaderboard] | Sequence[ParticipantGroup],
+    members_field: str,
+    unmapped: pd.DataFrame,
+    unmapped_id_column: str,
+) -> dict[str, str]:
+    group_of: dict[str, str] = {
+        member_id: "" for member_id in unmapped[unmapped_id_column]
+    }
+    for group in groups:
+        for member in getattr(group, members_field):
+            group_of[_resolve_id(member)] = group.name
+    return group_of
+
+
+# The dashboard places every id in its name-based group unless an assignment moves it;
+# an empty assignment leaves the id out of the view.
+def _describe_reassignments(
+    wanted: Mapping[str, str], suggested: Mapping[str, str]
+) -> dict[str, str]:
+    return {
+        member_id: group
+        for member_id, group in wanted.items()
+        if suggested.get(member_id, "") != group
+    }
+
+
+def _to_compact_json(value: Any) -> str:
+    return json.dumps(value, separators=(",", ":"), ensure_ascii=False)
+
+
+def _format_weight(weight: float) -> str:
+    text = format(Decimal(repr(float(weight))), "f")
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def build_benchmark_view_input(

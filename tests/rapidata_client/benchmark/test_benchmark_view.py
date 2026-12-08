@@ -211,3 +211,92 @@ def test_query_benchmark_view_sends_the_view_and_reads_the_result(call, expected
     ]
     assert view.matrix.loc["Seedance", "Seedance"] == 0.0
     assert view.total_responses == 120
+
+
+_SUGGESTION = {
+    **_OUTPUT,
+    "leaderboards": [
+        {"name": "Realism", "weight": 1.0, "leaderboardIds": ["lb_a", "lb_b"]},
+        {"name": "score", "weight": 1.0, "leaderboardIds": ["lb_s"]},
+        {"name": "Motion", "weight": 1.0, "leaderboardIds": ["lb_x"]},
+    ],
+    "models": [{"name": "Seedance", "participantIds": ["p1", "p9"]}],
+    "unmappedLeaderboards": [],
+    "unmappedParticipants": [
+        {"participantId": "p2", "benchmarkId": "bmk_a", "name": "Seedance 2"}
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    "mapping, expected_params, expected_calls",
+    [
+        (
+            {},
+            {
+                "b": ["bmk_a:2,bmk_b:0.5"],
+                "tags": ["t1;t 2"],
+                "demoCountry": ["US,DE"],
+                "weighted": ["true"],
+            },
+            1,
+        ),
+        (
+            {
+                "models": [
+                    ParticipantGroup(name="Seedance", participant_ids=["p1", "p2"])
+                ]
+            },
+            {
+                "b": ["bmk_a:2,bmk_b:0.5"],
+                "boards": [
+                    '{"renames":{},"assignments":{"lb_x":""},"weights":{"Realism":2.0}}'
+                ],
+                "mapping": ['{"renames":{},"assignments":{"p9":"","p2":"Seedance"}}'],
+                "tags": ["t1;t 2"],
+                "demoCountry": ["US,DE"],
+                "weighted": ["true"],
+            },
+            2,
+        ),
+    ],
+)
+def test_url_reproduces_the_view_in_the_dashboard(
+    mapping, expected_params, expected_calls
+):
+    from urllib.parse import parse_qs, urlsplit
+
+    svc = MagicMock()
+    svc.environment = "rapidata.ai"
+    post = svc.leaderboard.benchmark_view_api.benchmark_view_query_post
+    view_output = {
+        **_OUTPUT,
+        "leaderboards": [
+            {"name": "Realism", "weight": 2.0, "leaderboardIds": ["lb_a", "lb_b"]},
+            {"name": "score", "weight": 1.0, "leaderboardIds": ["lb_s"]},
+        ],
+    }
+    post.side_effect = [
+        QueryBenchmarkViewEndpointOutput.from_dict(view_output),
+        QueryBenchmarkViewEndpointOutput.from_dict(_SUGGESTION),
+    ]
+
+    url = (
+        RapidataBenchmarkManager(svc)
+        .query_benchmark_view(
+            ["bmk_a", "bmk_b"],
+            **mapping,
+            use_weighted_scoring=True,
+            tags=["t1", "t 2"],
+            country=["US", "DE"],
+        )
+        .url()
+    )
+
+    parts = urlsplit(url)
+    assert (
+        f"{parts.scheme}://{parts.netloc}{parts.path}"
+        == "https://app.rapidata.ai/mri/views"
+    )
+    assert parse_qs(parts.query) == expected_params
+    assert post.call_count == expected_calls
