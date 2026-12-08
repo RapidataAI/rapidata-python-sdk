@@ -19,9 +19,10 @@ dependencies = [
     "authlib>=1.8.0,<2",
     "httpx2>=2.12.0,<3",
     "packaging>=16.0.0",
-    "opentelemetry-api>=1.27.0,<1.46",
-    "opentelemetry-sdk>=1.27.0,<1.46",
-    "opentelemetry-exporter-otlp-proto-http>=1.27.0,<1.46",
+    "opentelemetry-api>=1.27.0,<2",
+    "opentelemetry-sdk>=1.27.0,<2",
+    "opentelemetry-exporter-otlp-proto-http>=1.27.0,<2",
+    "opentelemetry-instrumentation-logging>=0.48b0,<1",
     "diskcache>=5.6.3,<6",
     "qrcode>=8.0,<9",
 ]

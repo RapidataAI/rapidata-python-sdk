@@ -6,7 +6,6 @@ import logging
 import os
 import subprocess
 import sys
-import types
 from collections.abc import Iterator
 from unittest.mock import MagicMock
 
@@ -54,7 +53,7 @@ def test_logs_locally_without_the_logging_handler(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ):
-    monkeypatch.setattr(logger_module, "otel_sdk_logs", types.SimpleNamespace())
+    monkeypatch.setattr(logger_module, "_resolve_logging_handler", lambda: None)
     provider = MagicMock()
     monkeypatch.setattr(logger_module, "LoggerProvider", provider)
 
@@ -66,7 +65,7 @@ def test_logs_locally_without_the_logging_handler(
     assert "Traceback" not in capsys.readouterr().err
 
 
-def test_attaches_the_logging_handler_when_the_sdk_has_one(
+def test_attaches_the_logging_handler_when_resolved(
     otlp_logger: RapidataLogger, monkeypatch: pytest.MonkeyPatch
 ):
     class RecordingHandler(logging.NullHandler):
@@ -76,8 +75,8 @@ def test_attaches_the_logging_handler_when_the_sdk_has_one(
 
     monkeypatch.setattr(
         logger_module,
-        "otel_sdk_logs",
-        types.SimpleNamespace(LoggingHandler=RecordingHandler),
+        "_resolve_logging_handler",
+        lambda: RecordingHandler,
     )
     provider = MagicMock()
     monkeypatch.setattr(logger_module, "LoggerProvider", provider)
@@ -90,3 +89,9 @@ def test_attaches_the_logging_handler_when_the_sdk_has_one(
     assert isinstance(handler, RecordingHandler)
     assert handler.logger_provider is provider.return_value
     assert handler in otlp_logger._logger.handlers
+
+
+def test_resolves_real_otlp_logging_handler():
+    handler_class = logger_module._resolve_logging_handler()
+    assert handler_class is not None
+    assert issubclass(handler_class, logging.Handler)
