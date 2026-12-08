@@ -45,6 +45,12 @@ from .selection import (
     RapidataRetrievalMode,
     EffortSelection,
 )
+from .benchmark.benchmark_view import (
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
+    BenchmarkViewResult,
+)
 from .benchmark.prompt_metadata import Origin, Tag
 from .benchmark.leaderboard.vote_aggregation import VoteAggregation
 from .benchmark.participant.sample_upload import SampleUpload

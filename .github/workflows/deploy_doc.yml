@@ -33,15 +33,15 @@ jobs:
     env:
       RAPIDATA_DISABLE_OTLP: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: published
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@v7
         with:
           python-version-file: '.python-version'
-      - uses: astral-sh/setup-uv@v7
+      - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --group docs --frozen
       - run: uv run python scripts/check_docs_sri.py
       - run: uv run python -m pytest tests/test_docs_site.py tests/test_docs_analytics.py
@@ -57,7 +57,7 @@ jobs:
           npm install --no-save --no-package-lock --prefix "$RUNNER_TEMP/playwright" playwright@1.63.0
           "$RUNNER_TEMP/playwright/node_modules/.bin/playwright" install --with-deps chromium
           node --test tests/docs_js/consent.browser.test.js
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: documentation-site
           path: site/
@@ -71,11 +71,11 @@ jobs:
       contents: write
       pages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: gh-pages
           path: published
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: documentation-site
           path: site
