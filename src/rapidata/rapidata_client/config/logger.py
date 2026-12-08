@@ -1,15 +1,34 @@
 import logging
 import threading
+from collections.abc import Callable
 from typing import Protocol, runtime_checkable
-from opentelemetry._logs import set_logger_provider
-from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
-from opentelemetry.sdk import _logs as otel_sdk_logs
-from opentelemetry.sdk._logs import LoggerProvider
-from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
+try:
+    from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
+    from opentelemetry.logs import set_logger_provider
+    from opentelemetry.sdk import logs as otel_sdk_logs
+    from opentelemetry.sdk.logs import LoggerProvider
+    from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
+except ImportError:
+    from opentelemetry._logs import set_logger_provider
+    from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
+    from opentelemetry.sdk import _logs as otel_sdk_logs
+    from opentelemetry.sdk._logs import LoggerProvider
+    from opentelemetry.sdk._logs.export import BatchLogRecordProcessor
+
 from opentelemetry.sdk.resources import Resource
 from rapidata import __version__
 from .logging_config import LoggingConfig, register_config_handler
 from ._telemetry import OTEL_SERVICE_NAME
+
+
+def _resolve_logging_handler() -> Callable[..., logging.Handler] | None:
+    try:
+        from opentelemetry.instrumentation.logging.handler import LoggingHandler
+
+        return LoggingHandler
+    except ImportError:
+        return getattr(otel_sdk_logs, "LoggingHandler", None)
 
 
 @runtime_checkable
@@ -66,9 +85,7 @@ class RapidataLogger:
             if self._otlp_initialized:
                 return
 
-            # opentelemetry-sdk 1.46 removed LoggingHandler. Imported by name it breaks
-            # `import rapidata` there; looked up here, logs are just not exported.
-            handler_class = getattr(otel_sdk_logs, "LoggingHandler", None)
+            handler_class = _resolve_logging_handler()
             if handler_class is None:
                 self._otlp_initialized = True
                 return
