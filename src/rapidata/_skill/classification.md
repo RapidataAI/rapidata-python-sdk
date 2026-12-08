@@ -18,11 +18,11 @@ job_def = client.job.create_classification_job_definition(
     datapoints=["img1.jpg", "img2.jpg"],
     data_type="media",              # "media" (default) or "text" — text assets are NOT translated unless TranslateTextAssetsSetting is added
     responses_per_datapoint=10,     # Fixed count, or QuorumStopping(threshold=7, max_responses=10) to stop once 7 agree
-    contexts=["Optional text context per datapoint"],
-    media_contexts=[["optional_reference.jpg"]],
+    contexts=["Optional context 1", "Optional context 2"],  # one per datapoint
+    media_contexts=[["optional_ref1.jpg"], ["optional_ref2.jpg"]],
     settings=[NoShuffleSetting()],         # Keep answer order
     failure_tolerance=0.01,         # Optional: fraction of datapoints allowed to fail the upload
-    private_metadata=[{"id": "abc"}],
+    private_metadata=[{"id": "abc"}, {"id": "def"}],
 )
 ```
 

@@ -65,8 +65,8 @@ job_def = client.job.create_compare_job_definition(
     datapoints=[["img_a1.jpg", "img_b1.jpg"], ["img_a2.jpg", "img_b2.jpg"]],
     data_type="media",
     responses_per_datapoint=AdaptiveStopping(),  # The default; see below
-    contexts=["Prompt that generated these"],
-    media_contexts=[["reference.jpg"]],
+    contexts=["Prompt of pair 1", "Prompt of pair 2"],
+    media_contexts=[["reference1.jpg"], ["reference2.jpg"]],
     a_b_names=["Model A", "Model B"],
 )
 ```
