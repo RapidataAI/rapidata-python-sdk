@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pydantic_core.core_schema import FieldValidationInfo
+from pydantic import ValidationInfo
 from rapidata.rapidata_client.filter._base_filter import RapidataFilter
 from pydantic import BaseModel, field_validator, model_validator
 
@@ -38,7 +38,7 @@ class UserScoreFilter(RapidataFilter, BaseModel):
 
     @field_validator("lower_bound", "upper_bound")
     @classmethod
-    def validate_bounds(cls, v: float, info: FieldValidationInfo) -> float:
+    def validate_bounds(cls, v: float, info: ValidationInfo) -> float:
         if v < 0 or v > 1:
             raise ValueError(f"{info.field_name} must be between 0 and 1")
         return v

@@ -15,6 +15,15 @@ if TYPE_CHECKING:
     )
 
 
+def _describe_item(item: object) -> str:
+    """The fields of a failed item that are set; a datapoint has six optional ones that are usually None."""
+    if not isinstance(item, Datapoint):
+        return str(item)
+    return " ".join(
+        f"{name}={value!r}" for name, value in item.__repr_args__() if value is not None
+    )
+
+
 class FailedUploadException(Exception):
     """Custom error class for failed datapoint uploads during job-definition creation."""
 
@@ -126,6 +135,14 @@ class FailedUploadException(Exception):
                 return True
         return False
 
+    def _has_missing_file_for_media(self) -> bool:
+        """Whether a datapoint sent as media failed because no such file exists."""
+        return any(
+            "File not found" in fu.error_message
+            and getattr(fu.item, "data_type", None) == "media"
+            for fu in self._failed_uploads
+        )
+
     def _failures_message(self) -> str:
         total = len(self._failed_uploads)
         if total == 0:
@@ -151,12 +168,19 @@ class FailedUploadException(Exception):
                 if fu.trace_id:
                     annotations.append(f"trace_id={fu.trace_id}")
                 if annotations:
-                    lines.append(f"    {fu.item} [{', '.join(annotations)}],")
+                    lines.append(
+                        f"    {_describe_item(fu.item)} [{', '.join(annotations)}],"
+                    )
                 else:
-                    lines.append(f"    {fu.item},")
+                    lines.append(f"    {_describe_item(fu.item)},")
             lines.append("  ]")
 
         failed_upload_message = "\n".join(lines)
+        if self._has_missing_file_for_media():
+            failed_upload_message += (
+                "\n\nA datapoint is read as a file path or URL unless you say otherwise. "
+                'If these datapoints are text, pass data_type="text".'
+            )
         if self._has_fd_exhaustion_failure():
             failed_upload_message += (
                 "\n\nThese failures look like file-descriptor exhaustion ('Too many open "

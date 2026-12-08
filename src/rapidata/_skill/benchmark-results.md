@@ -28,6 +28,49 @@ for job in leaderboard.jobs:
     job_results = job.get_results()
 ```
 
+## Combine several benchmarks
+
+`client.mri.query_benchmark_view(benchmarks, leaderboards=None, models=None, use_weighted_scoring=False, ...)` scores several benchmarks as one virtual benchmark. A view **leaderboard** groups one leaderboard per benchmark (e.g. every benchmark's "Realism" board); each board weighs `benchmark weight × view leaderboard weight`, all are blended with equal match-up mass, and each view leaderboard is also scored on its own. Needs a current SDK (`pip install -U rapidata`); older versions lack the method.
+
+1. Find the benchmarks: `client.mri.find_benchmarks(name="Video Editing", amount=50)` (the default `amount` is 10, so a large set gets cut off).
+2. Run once without `leaderboards` and `models`: leaderboards, and participants, whose names match (trimmed, case ignored) are grouped.
+3. Check the grouping before trusting any score; each of these is left out **silently**:
+   - `view.benchmarks`: a benchmark with `total_responses == 0` did not count.
+   - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no view leaderboard.
+   - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
+4. Fix the mapping: copy/update `view.leaderboards` (`list[WeightedLeaderboard]`, at most one board per benchmark) or `view.models` (`list[ParticipantGroup]`), add the strays, pass them back.
+5. Set weights: benchmarks as `WeightedBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0), view leaderboards via `WeightedLeaderboard(..., weight=...)` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
+
+```python
+from dataclasses import replace
+from rapidata import WeightedBenchmark
+
+benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
+view = client.mri.query_benchmark_view(benchmarks)     # grouped by name
+print(view.benchmarks, view.unmapped_leaderboards, view.unmapped_participants)
+
+leaderboards = [
+    replace(lb, weight=2.0) if lb.name == "Realism" else lb
+    for lb in view.leaderboards
+]
+models = [
+    replace(m, participant_ids=[*m.participant_ids, "participant_id_named_differently"])
+    if m.name == "Seedance 2 R2V"
+    else m
+    for m in view.models
+]
+view = client.mri.query_benchmark_view(
+    [WeightedBenchmark(b, weight=1.0) for b in benchmarks],
+    leaderboards=leaderboards,
+    models=models,
+    country=["US"],                                    # filters like a benchmark page
+)
+view.standings   # name, participant_ids, wins, total_matches, score, <one column per leaderboard>, benchmarks
+view.matrix      # head-to-head wins of row over column
+```
+
+Filters: `tags`, the voter-demographic filters, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.
+
 ## Vote aggregation (`VoteAggregation`)
 
 `VoteAggregation` controls how the individual annotator responses on a single matchup (one comparison of two models on one prompt) are aggregated into that matchup's result. Importable from the top-level `rapidata` package (and from `rapidata.types`).
