@@ -8,6 +8,7 @@ of blocking the caller forever.
 from __future__ import annotations
 
 import json
+import logging
 from unittest.mock import MagicMock
 
 import pytest
@@ -209,6 +210,17 @@ def test_display_progress_bar_raises_on_blocked():
         job.display_progress_bar()
 
     assert "blocked" in str(excinfo.value)
+
+
+def test_a_failed_failure_message_lookup_is_logged_and_returns_none(caplog):
+    job, openapi_service = _make_job(_job_get("Running"))
+    openapi_service.order.job_api.job_job_id_get.side_effect = RuntimeError("down")
+
+    # caplog re-raises an error from formatting the record, as a stray log argument causes.
+    with caplog.at_level(logging.DEBUG, logger="rapidata"):
+        assert job._get_job_failure_message() is None
+
+    assert "Failed to get the failure message of job" in caplog.text
 
 
 def _fail_on_poll(_seconds: float) -> None:
