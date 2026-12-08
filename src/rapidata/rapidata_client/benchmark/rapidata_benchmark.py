@@ -1212,16 +1212,14 @@ class RapidataBenchmark:
             result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_tags_get(
                 benchmark_id=self.id
             )
+            tags = result.tags
             return pd.DataFrame(
-                [
-                    {
-                        "value": tag.value,
-                        "category": tag.category,
-                        "prompt_count": tag.prompt_count,
-                    }
-                    for tag in result.tags
-                ],
-                columns=pd.Index(["value", "category", "prompt_count"]),
+                {
+                    "value": [tag.value for tag in tags],
+                    # object dtype keeps a missing category as None; pandas 3 would infer str and store NaN.
+                    "category": pd.Series([tag.category for tag in tags], dtype=object),
+                    "prompt_count": [tag.prompt_count for tag in tags],
+                }
             )
 
     def get_overall_standings(
