@@ -9,6 +9,7 @@ from typing import Callable, TYPE_CHECKING
 from opentelemetry import context as otel_context
 
 from rapidata.rapidata_client.config import logger, rapidata_config
+from rapidata.rapidata_client.config._backoff import backoff_delay
 from rapidata.rapidata_client.exceptions.failed_upload import FailedUpload
 from rapidata.rapidata_client.datapoints._asset_uploader import AssetUploader
 from rapidata.api_client.models.batch_upload_url_status import BatchUploadUrlStatus
@@ -16,6 +17,8 @@ from rapidata.api_client.models.create_batch_upload_endpoint_input import (
     CreateBatchUploadEndpointInput,
 )
 from rapidata.api_client.models.compression_override import CompressionOverride
+
+POLL_FAILURE_GRACE_SECONDS = 60.0
 
 if TYPE_CHECKING:
     from rapidata.service.openapi_service import OpenAPIService
@@ -37,6 +40,7 @@ class BatchAssetUploader:
         self.asset_uploader = AssetUploader(openapi_service)
         self.url_cache = AssetUploader._url_cache
         self._interrupted = False
+        self._stop_reason: Exception | None = None
         self._processed_batches: set[str] = set()
 
     def drain_warnings(self):
@@ -69,6 +73,7 @@ class BatchAssetUploader:
 
         # Reset state from previous runs
         self._interrupted = False
+        self._stop_reason = None
         self._processed_batches = set()
         self.asset_uploader.drain_warnings()
 
@@ -88,6 +93,7 @@ class BatchAssetUploader:
         batch_ids_lock = threading.Lock()
         batch_ids: list[str] = []
         batch_to_urls: dict[str, list[str]] = {}
+        submission_failures: list[FailedUpload[str]] = []
         submission_complete = threading.Event()
 
         # Capture the current OpenTelemetry context before creating threads
@@ -125,6 +131,10 @@ class BatchAssetUploader:
                             )
                         except Exception as e:
                             logger.error(f"Failed to submit batch {batch_idx + 1}: {e}")
+                            with batch_ids_lock:
+                                submission_failures.extend(
+                                    FailedUpload.from_exception(url, e) for url in batch
+                                )
 
                     # Signal that all batches have been submitted
                     submission_complete.set()
@@ -147,10 +157,10 @@ class BatchAssetUploader:
 
             if len(batch_ids) == 0:
                 logger.error("No batches were successfully submitted")
-                return self._create_submission_failures(urls)
+                return submission_failures or self._create_submission_failures(urls)
 
             # Poll until complete (will handle dynamically growing batch list)
-            return self._poll_until_complete(
+            failures = self._poll_until_complete(
                 batch_ids,
                 batch_to_urls,
                 batch_ids_lock,
@@ -159,6 +169,14 @@ class BatchAssetUploader:
                 progress_callback,
                 completion_callback,
             )
+            failures.extend(submission_failures)
+            if self._stop_reason is not None:
+                # Wait for the submitter to stop, so that no batch appears after the count below.
+                submission_thread.join()
+                failures.extend(
+                    self._create_stopped_failures(urls, batch_to_urls, failures)
+                )
+            return failures
 
         except KeyboardInterrupt:
             logger.warning("Batch upload interrupted by user (Ctrl+C)")
@@ -225,6 +243,8 @@ class BatchAssetUploader:
         poll_interval = rapidata_config.upload.batchPollInterval
 
         last_completed = 0
+        consecutive_poll_failures = 0
+        failing_since: float | None = None
         start_time = time.time()
         all_failures: list[FailedUpload[str]] = []
 
@@ -233,6 +253,9 @@ class BatchAssetUploader:
             if self._interrupted:
                 logger.debug("Polling stopped due to interruption")
                 break
+
+            # Read before the snapshot: once this is set no batch id is added, so the snapshot is final.
+            all_submitted = submission_complete.is_set()
 
             # Get current batch IDs (thread-safe)
             with batch_ids_lock:
@@ -251,6 +274,8 @@ class BatchAssetUploader:
                 status = self.openapi_service.asset.batch_upload_api.asset_batch_upload_status_get(
                     correlation_id=correlation_id
                 )
+                consecutive_poll_failures = 0
+                failing_since = None
 
                 # Process newly completed batches
                 for batch_id in status.completed_batches:
@@ -272,7 +297,7 @@ class BatchAssetUploader:
                 # Check if we're done:
                 # 1. All batches have been submitted
                 # 2. All submitted batches have been processed
-                if submission_complete.is_set() and len(self._processed_batches) == len(
+                if all_submitted and len(self._processed_batches) == len(
                     current_batch_ids
                 ):
                     elapsed = time.time() - start_time
@@ -287,7 +312,20 @@ class BatchAssetUploader:
 
             except Exception as e:
                 logger.error(f"Error polling batch status: {e}")
-                time.sleep(poll_interval)
+                consecutive_poll_failures += 1
+                if failing_since is None:
+                    failing_since = time.monotonic()
+                failing_for = time.monotonic() - failing_since
+                if failing_for >= POLL_FAILURE_GRACE_SECONDS:
+                    logger.error(
+                        "Stopping the batch upload: the status call kept failing for "
+                        f"{failing_for:.0f}s ({consecutive_poll_failures} calls in a row)"
+                    )
+                    self._stop_reason = e
+                    self._interrupted = True
+                    break
+                retry_delay = backoff_delay(consecutive_poll_failures - 1)
+                time.sleep(min(retry_delay, POLL_FAILURE_GRACE_SECONDS - failing_for))
 
         # Return failures collected so far (reached via break on interruption)
         return all_failures
@@ -402,6 +440,22 @@ class BatchAssetUploader:
                 error_message="Failed to submit any batches",
             )
             for url in urls
+        ]
+
+    def _create_stopped_failures(
+        self,
+        urls: list[str],
+        batch_to_urls: dict[str, list[str]],
+        failures: list[FailedUpload[str]],
+    ) -> list[FailedUpload[str]]:
+        """Create FailedUpload instances for every URL a stopped upload left without an outcome."""
+        settled = {failure.item for failure in failures}
+        for batch_id in self._processed_batches:
+            settled.update(batch_to_urls.get(batch_id, []))
+        return [
+            FailedUpload.from_exception(url, self._stop_reason)
+            for url in urls
+            if url not in settled
         ]
 
     def _abort_batches(
