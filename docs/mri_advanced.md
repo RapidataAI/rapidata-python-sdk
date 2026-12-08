@@ -534,6 +534,68 @@ matrix = leaderboard.get_win_loss_matrix(
 )
 ```
 
+## Combining Benchmarks
+
+`client.mri.query_benchmark_view` scores several benchmarks as one virtual benchmark.
+A view **leaderboard** groups one leaderboard per benchmark, such as every benchmark's
+"Realism" board. Each board weighs `benchmark weight x view leaderboard weight`, all
+boards are blended with equal match-up mass, and every view leaderboard is also scored on its
+own across the benchmarks.
+
+```python
+from rapidata import (
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
+)
+
+view = client.mri.query_benchmark_view(
+    [
+        WeightedBenchmark("benchmark_id_1", weight=1.0),
+        WeightedBenchmark("benchmark_id_2", weight=0.5),
+    ],  # or plain ids / benchmark objects for equal weights
+)
+
+print(view.standings)              # name, participant_ids, wins, total_matches, score,
+                                   # one score column per leaderboard, benchmarks
+print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
+print(view.leaderboards)           # list[WeightedLeaderboard]
+print(view.models)                 # list[ParticipantGroup]
+print(view.unmapped_leaderboards)  # in no view leaderboard, left out of every score
+print(view.unmapped_participants)  # in no model, left out of every score
+print(view.matrix)                 # head-to-head wins (weighted when use_weighted_scoring=True)
+```
+
+Without `leaderboards`, the benchmarks' leaderboards with matching names (trimmed, case
+ignored) form one view leaderboard; without `models`, participants with matching names form
+one model. When names differ, pass the dataclasses yourself, in the same shape the result
+returns:
+
+```python
+view = client.mri.query_benchmark_view(
+    ["benchmark_id_1", "benchmark_id_2"],
+    leaderboards=[
+        WeightedLeaderboard(
+            name="Realism",
+            leaderboard_ids=["leaderboard_id_1", "leaderboard_id_2"],
+            weight=2.0,
+        )
+    ],
+    models=[
+        ParticipantGroup(
+            name="Model A",
+            participant_ids=["participant_id_1", "participant_id_2"],
+        )
+    ],
+)
+```
+
+A view leaderboard whose name is already a standings column (such as "score") gets the
+column `leaderboard: <name>` instead.
+
+It filters like a benchmark page: `tags`, the demographic filters, and `include_deprecated`,
+plus `use_weighted_scoring`.
+
 ## Accessing the Underlying Jobs
 
 The standings and win/loss matrix are aggregates. If you need the raw responses
