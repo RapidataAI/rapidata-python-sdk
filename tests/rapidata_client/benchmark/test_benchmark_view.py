@@ -250,7 +250,7 @@ _SUGGESTION = {
             {
                 "b": ["bmk_a:2,bmk_b:0.5"],
                 "boards": [
-                    '{"renames":{},"assignments":{"lb_x":""},"weights":{"Realism":2.0}}'
+                    '{"renames":{},"assignments":{"lb_x":""},"weights":{"Realism":2.0,"score":1.0}}'
                 ],
                 "mapping": ['{"renames":{},"assignments":{"p9":"","p2":"Seedance"}}'],
                 "tags": ["t1;t 2"],

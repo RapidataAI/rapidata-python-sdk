@@ -149,9 +149,8 @@ def build_benchmark_view_url(
                 "leaderboard_id",
             ),
         )
-        weights = {
-            board.name: board.weight for board in view.leaderboards if board.weight != 1
-        }
+        # A suggested weight need not be 1, so every weight is written out.
+        weights = {board.name: board.weight for board in view.leaderboards}
         if boards or weights:
             params["boards"] = _to_compact_json(
                 {"renames": {}, "assignments": boards, "weights": weights}
