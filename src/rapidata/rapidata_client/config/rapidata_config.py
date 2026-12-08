@@ -29,7 +29,7 @@ class RapidataConfig(BaseModel):
     Example:
         ```python
         from rapidata import rapidata_config
-        rapidata_config.upload.maxUploadWorkers = 20
+        rapidata_config.upload.maxWorkers = 20
         ```
     """
 
