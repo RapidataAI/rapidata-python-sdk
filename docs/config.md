@@ -48,7 +48,7 @@ logger.info("This will be shown") # (2)!
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `maxWorkers` | `int` | `25` | Maximum concurrent upload threads |
-| `maxRetries` | `int` | `3` | Retry attempts for failed uploads |
+| `maxRetries` | `int` | `3` | Attempts per upload, the first one included (at least 1) |
 | `cacheToDisk` | `bool` | `True` | Enable disk-based caching for file uploads |
 | `cacheTimeout` | `float` | `1` | Cache operation timeout in seconds |
 | `cacheLocation` | `Path` | `~/.cache/rapidata/upload_cache` | Directory for cache storage (immutable) |
