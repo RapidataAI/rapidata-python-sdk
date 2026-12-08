@@ -12,7 +12,7 @@ from rapidata.rapidata_client.benchmark.benchmark_view import (
 )
 from rapidata.rapidata_client.benchmark._vote_filters import (
     demographic_filters,
-    in_filter,
+    tags_filter,
     include_deprecated_filter,
 )
 from rapidata.rapidata_client.benchmark.prompt_metadata import Origin, Tag
@@ -195,7 +195,8 @@ class RapidataBenchmarkManager:
                 benchmarks. If None or empty, participants whose names match form one model.
                 The result's ``models`` has the same shape.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
-            tags: Only count match-ups on prompts carrying one of these tags.
+            tags: Only count match-ups on prompts carrying one of these tags. If None, all
+                match-ups count; if an empty list, none do.
             country: Only count votes from these countries (ISO-2 codes).
             language: Only count votes from these languages.
             gender: Only count votes from voters of these (estimated) genders.
@@ -227,7 +228,7 @@ class RapidataBenchmarkManager:
                 query_benchmark_view_endpoint_input=build_benchmark_view_input(
                     benchmarks, leaderboards, models, use_weighted_scoring
                 ),
-                tags=in_filter(tags),
+                tags=tags_filter(tags),
                 **demographic_filters(
                     country, language, gender, age_bucket, occupation
                 ),

@@ -15,11 +15,28 @@ from rapidata.api_client.api_client import ApiClient
 from rapidata.api_client.models.benchmark_demographic_dimension import (
     BenchmarkDemographicDimension,
 )
+from rapidata.api_client.models.query_benchmark_view_endpoint_output import (
+    QueryBenchmarkViewEndpointOutput,
+)
 from rapidata.rapidata_client.benchmark._vote_filters import tags_filter
 from rapidata.rapidata_client.benchmark.leaderboard.rapidata_leaderboard import (
     RapidataLeaderboard,
 )
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
+from rapidata.rapidata_client.benchmark.rapidata_benchmark_manager import (
+    RapidataBenchmarkManager,
+)
+
+EMPTY_VIEW = {
+    "standings": [],
+    "matrix": {"index": [], "columns": [], "data": []},
+    "benchmarks": [],
+    "leaderboards": [],
+    "models": [],
+    "unmappedLeaderboards": [],
+    "unmappedParticipants": [],
+    "totalResponses": 0,
+}
 
 
 def _empty_answer() -> MagicMock:
@@ -52,6 +69,14 @@ def _leaderboard_call(method: str, endpoint: str, **kwargs):
     return api_method.call_args.kwargs["tags"]
 
 
+def _view_call(method: str, endpoint: str, **kwargs):
+    service = MagicMock()
+    api_method = getattr(service.leaderboard.benchmark_view_api, endpoint)
+    api_method.return_value = QueryBenchmarkViewEndpointOutput.from_dict(EMPTY_VIEW)
+    getattr(RapidataBenchmarkManager(service), method)(**kwargs)
+    return api_method.call_args.kwargs["tags"]
+
+
 CALLS = [
     (_benchmark_call, "get_overall_standings", "benchmark_benchmark_id_standings_query_get", {}),
     (_benchmark_call, "get_win_loss_matrix", "benchmark_benchmark_id_matrix_query_get", {}),
@@ -64,6 +89,7 @@ CALLS = [
     ),
     (_leaderboard_call, "get_standings", "leaderboard_leaderboard_id_standings_query_get", {}),
     (_leaderboard_call, "get_win_loss_matrix", "leaderboard_leaderboard_id_matrix_query_get", {}),
+    (_view_call, "query_benchmark_view", "benchmark_view_query_post", {"benchmarks": "bmk_a"}),
 ]
 IDS = [f"{call.__name__[1:-5]}.{method}" for call, method, _, _ in CALLS]
 
