@@ -47,7 +47,7 @@ def test_a_job_definition_without_datapoints_is_refused(task: str):
     service = MagicMock()
     service.environment = "rapidata.ai"
 
-    with pytest.raises(ValueError, match="datapoints is empty"):
+    with pytest.raises(ValueError, match="Datapoints cannot be empty"):
         CREATE_CALLS[task](RapidataJobManager(service))
 
     service.dataset.dataset_api.dataset_post.assert_not_called()
@@ -58,7 +58,7 @@ def test_a_flow_batch_without_datapoints_is_refused(flow_class):
     service = MagicMock()
     service.environment = "rapidata.ai"
 
-    with pytest.raises(ValueError, match="datapoints is empty"):
+    with pytest.raises(ValueError, match="Datapoints cannot be empty"):
         flow_class("flw-1", "Flow", service).create_new_flow_batch(datapoints=[])
 
     service.dataset.dataset_api.dataset_post.assert_not_called()

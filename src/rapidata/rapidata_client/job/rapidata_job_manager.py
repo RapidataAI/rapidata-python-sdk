@@ -484,7 +484,7 @@ class RapidataJobManager:
                     "Datapoints must be a list of lists. Outer list is the independent rankings, inner list is the datapoints for each ranking."
                 )
             if not datapoints:
-                raise ValueError("datapoints is empty: pass at least one ranking.")
+                raise ValueError("Datapoints cannot be empty")
             if not all(len(set(dp)) == len(dp) for dp in datapoints):
                 raise ValueError("Each inner list must contain unique datapoints.")
 
