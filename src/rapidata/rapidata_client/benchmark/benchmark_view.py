@@ -37,7 +37,7 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True)
-class BenchmarkViewBenchmark:
+class WeightedBenchmark:
     """One benchmark included in a benchmark view, with its relative weight."""
 
     benchmark: BenchmarkRef
@@ -45,7 +45,7 @@ class BenchmarkViewBenchmark:
 
 
 @dataclass(frozen=True)
-class BenchmarkViewLeaderboard:
+class WeightedLeaderboard:
     """A view leaderboard grouping at most one leaderboard per benchmark."""
 
     name: str
@@ -54,7 +54,7 @@ class BenchmarkViewLeaderboard:
 
 
 @dataclass(frozen=True)
-class BenchmarkViewModel:
+class ParticipantGroup:
     """A unified model grouping its participants across the view's benchmarks."""
 
     name: str
@@ -76,8 +76,8 @@ class BenchmarkViewResult:
             reliability when ``use_weighted_scoring=True``).
         benchmarks: ``benchmark_id``, ``weight``, ``total_responses``; a benchmark with 0
             responses did not count.
-        leaderboards: The view's leaderboards as :class:`BenchmarkViewLeaderboard` entries.
-        models: The models used as :class:`BenchmarkViewModel` entries.
+        leaderboards: The view's leaderboards as :class:`WeightedLeaderboard` entries.
+        models: The models used as :class:`ParticipantGroup` entries.
         unmapped_participants: Participants in no model, left out of every score:
             ``participant_id``, ``benchmark_id``, ``name``.
         unmapped_leaderboards: The benchmarks' leaderboards in no view leaderboard, left out of
@@ -88,8 +88,8 @@ class BenchmarkViewResult:
     standings: pd.DataFrame
     matrix: pd.DataFrame
     benchmarks: pd.DataFrame
-    leaderboards: list[BenchmarkViewLeaderboard]
-    models: list[BenchmarkViewModel]
+    leaderboards: list[WeightedLeaderboard]
+    models: list[ParticipantGroup]
     unmapped_participants: pd.DataFrame
     unmapped_leaderboards: pd.DataFrame
     total_responses: int
@@ -97,17 +97,15 @@ class BenchmarkViewResult:
 
 def build_benchmark_view_input(
     benchmarks: (
-        Sequence[BenchmarkViewBenchmark | BenchmarkRef]
-        | BenchmarkViewBenchmark
-        | BenchmarkRef
+        Sequence[WeightedBenchmark | BenchmarkRef] | WeightedBenchmark | BenchmarkRef
     ),
-    leaderboards: Sequence[BenchmarkViewLeaderboard] | None,
-    models: Sequence[BenchmarkViewModel] | None,
+    leaderboards: Sequence[WeightedLeaderboard] | None,
+    models: Sequence[ParticipantGroup] | None,
     use_weighted_scoring: bool,
 ) -> QueryBenchmarkViewEndpointInput:
     benchmark_items = (
         [benchmarks]
-        if isinstance(benchmarks, (str, BenchmarkViewBenchmark))
+        if isinstance(benchmarks, (str, WeightedBenchmark))
         or not isinstance(benchmarks, Sequence)
         else benchmarks
     )
@@ -115,10 +113,10 @@ def build_benchmark_view_input(
         benchmarks=[
             QueryBenchmarkViewEndpointInputBenchmark(
                 benchmarkId=_resolve_id(
-                    item.benchmark if isinstance(item, BenchmarkViewBenchmark) else item
+                    item.benchmark if isinstance(item, WeightedBenchmark) else item
                 ),
                 weight=float(
-                    item.weight if isinstance(item, BenchmarkViewBenchmark) else 1.0
+                    item.weight if isinstance(item, WeightedBenchmark) else 1.0
                 ),
             )
             for item in benchmark_items
@@ -210,7 +208,7 @@ def convert_benchmark_view_output(
             columns=pd.Index(["benchmark_id", "weight", "total_responses"]),
         ),
         leaderboards=[
-            BenchmarkViewLeaderboard(
+            WeightedLeaderboard(
                 name=board.name,
                 leaderboard_ids=list(board.leaderboard_ids),
                 weight=board.weight,
@@ -218,7 +216,7 @@ def convert_benchmark_view_output(
             for board in output.leaderboards
         ],
         models=[
-            BenchmarkViewModel(
+            ParticipantGroup(
                 name=model.name, participant_ids=list(model.participant_ids)
             )
             for model in output.models

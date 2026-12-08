@@ -544,23 +544,23 @@ own across the benchmarks.
 
 ```python
 from rapidata import (
-    BenchmarkViewBenchmark,
-    BenchmarkViewLeaderboard,
-    BenchmarkViewModel,
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
 )
 
 view = client.mri.query_benchmark_view(
     [
-        BenchmarkViewBenchmark("benchmark_id_1", weight=1.0),
-        BenchmarkViewBenchmark("benchmark_id_2", weight=0.5),
+        WeightedBenchmark("benchmark_id_1", weight=1.0),
+        WeightedBenchmark("benchmark_id_2", weight=0.5),
     ],  # or plain ids / benchmark objects for equal weights
 )
 
 print(view.standings)              # name, participant_ids, wins, total_matches, score,
                                    # one score column per leaderboard, benchmarks
 print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
-print(view.leaderboards)           # list[BenchmarkViewLeaderboard]
-print(view.models)                 # list[BenchmarkViewModel]
+print(view.leaderboards)           # list[WeightedLeaderboard]
+print(view.models)                 # list[ParticipantGroup]
 print(view.unmapped_leaderboards)  # in no view leaderboard, left out of every score
 print(view.unmapped_participants)  # in no model, left out of every score
 print(view.matrix)                 # head-to-head wins (weighted when use_weighted_scoring=True)
@@ -575,14 +575,14 @@ returns:
 view = client.mri.query_benchmark_view(
     ["benchmark_id_1", "benchmark_id_2"],
     leaderboards=[
-        BenchmarkViewLeaderboard(
+        WeightedLeaderboard(
             name="Realism",
             leaderboard_ids=["leaderboard_id_1", "leaderboard_id_2"],
             weight=2.0,
         )
     ],
     models=[
-        BenchmarkViewModel(
+        ParticipantGroup(
             name="Model A",
             participant_ids=["participant_id_1", "participant_id_2"],
         )

@@ -38,12 +38,12 @@ for job in leaderboard.jobs:
    - `view.benchmarks`: a benchmark with `total_responses == 0` did not count.
    - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no view leaderboard.
    - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
-4. Fix the mapping: copy/update `view.leaderboards` (`list[BenchmarkViewLeaderboard]`, at most one board per benchmark) or `view.models` (`list[BenchmarkViewModel]`), add the strays, pass them back.
-5. Set weights: benchmarks as `BenchmarkViewBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0), view leaderboards via `BenchmarkViewLeaderboard(..., weight=...)` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
+4. Fix the mapping: copy/update `view.leaderboards` (`list[WeightedLeaderboard]`, at most one board per benchmark) or `view.models` (`list[ParticipantGroup]`), add the strays, pass them back.
+5. Set weights: benchmarks as `WeightedBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0), view leaderboards via `WeightedLeaderboard(..., weight=...)` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
 
 ```python
 from dataclasses import replace
-from rapidata import BenchmarkViewBenchmark
+from rapidata import WeightedBenchmark
 
 benchmarks = client.mri.find_benchmarks(name="Video Editing Model Comparison", amount=50)
 view = client.mri.query_benchmark_view(benchmarks)     # grouped by name
@@ -60,7 +60,7 @@ models = [
     for m in view.models
 ]
 view = client.mri.query_benchmark_view(
-    [BenchmarkViewBenchmark(b, weight=1.0) for b in benchmarks],
+    [WeightedBenchmark(b, weight=1.0) for b in benchmarks],
     leaderboards=leaderboards,
     models=models,
     country=["US"],                                    # filters like a benchmark page

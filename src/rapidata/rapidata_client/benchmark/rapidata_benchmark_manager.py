@@ -3,9 +3,9 @@ from __future__ import annotations
 from typing import Optional, Sequence, TYPE_CHECKING
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.benchmark.benchmark_view import (
-    BenchmarkViewBenchmark,
-    BenchmarkViewLeaderboard,
-    BenchmarkViewModel,
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
     BenchmarkViewResult,
     build_benchmark_view_input,
     convert_benchmark_view_output,
@@ -158,13 +158,13 @@ class RapidataBenchmarkManager:
     def query_benchmark_view(
         self,
         benchmarks: (
-            Sequence[BenchmarkViewBenchmark | RapidataBenchmark | str]
-            | BenchmarkViewBenchmark
+            Sequence[WeightedBenchmark | RapidataBenchmark | str]
+            | WeightedBenchmark
             | RapidataBenchmark
             | str
         ),
-        leaderboards: Optional[Sequence[BenchmarkViewLeaderboard]] = None,
-        models: Optional[Sequence[BenchmarkViewModel]] = None,
+        leaderboards: Optional[Sequence[WeightedLeaderboard]] = None,
+        models: Optional[Sequence[ParticipantGroup]] = None,
         use_weighted_scoring: bool = False,
         tags: Optional[list[str]] = None,
         country: Optional[list[str]] = None,
@@ -184,14 +184,14 @@ class RapidataBenchmarkManager:
         view leaderboard is also scored on its own across the benchmarks.
 
         Args:
-            benchmarks: Benchmarks to include as :class:`BenchmarkViewBenchmark` entries
+            benchmarks: Benchmarks to include as :class:`WeightedBenchmark` entries
                 (with optional ``weight``, default 1.0) or plain benchmarks / benchmark ids
                 (each weighted 1.0). Weights must be 0 to 1,000,000 with at least one above 0.
-            leaderboards: View leaderboards as :class:`BenchmarkViewLeaderboard` entries
+            leaderboards: View leaderboards as :class:`WeightedLeaderboard` entries
                 (at most one leaderboard per benchmark). If None or empty, the benchmarks'
                 leaderboards whose names match (trimmed, case ignored) form one
                 view leaderboard. The result's ``leaderboards`` has the same shape.
-            models: Unified models as :class:`BenchmarkViewModel` entries across the
+            models: Unified models as :class:`ParticipantGroup` entries across the
                 benchmarks. If None or empty, participants whose names match form one model.
                 The result's ``models`` has the same shape.
             use_weighted_scoring: Weight each vote by the voter's reliability. (default: False)
@@ -210,11 +210,11 @@ class RapidataBenchmarkManager:
 
         Example:
             ```python
-            from rapidata import BenchmarkViewBenchmark
+            from rapidata import WeightedBenchmark
 
             view = client.mri.query_benchmark_view([
-                BenchmarkViewBenchmark("bmk_a", weight=1.0),
-                BenchmarkViewBenchmark("bmk_b", weight=0.5),
+                WeightedBenchmark("bmk_a", weight=1.0),
+                WeightedBenchmark("bmk_b", weight=0.5),
             ])
             print(view.standings)
             print(view.unmapped_leaderboards, view.unmapped_participants)

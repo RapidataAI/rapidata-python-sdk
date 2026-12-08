@@ -46,9 +46,9 @@ from .selection import (
     EffortSelection,
 )
 from .benchmark.benchmark_view import (
-    BenchmarkViewBenchmark,
-    BenchmarkViewLeaderboard,
-    BenchmarkViewModel,
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
     BenchmarkViewResult,
 )
 from .benchmark.prompt_metadata import Origin, Tag

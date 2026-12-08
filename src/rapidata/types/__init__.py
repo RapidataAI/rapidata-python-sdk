@@ -14,9 +14,9 @@ from rapidata.rapidata_client.datapoints.assets.uploaded_asset import UploadedAs
 # Benchmark Types
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.benchmark.benchmark_view import (
-    BenchmarkViewBenchmark,
-    BenchmarkViewLeaderboard,
-    BenchmarkViewModel,
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
     BenchmarkViewResult,
 )
 from rapidata.rapidata_client.benchmark.rapidata_benchmark_manager import (
@@ -127,9 +127,9 @@ __all__ = [
     # Benchmark Types
     "RapidataBenchmark",
     "RapidataBenchmarkManager",
-    "BenchmarkViewBenchmark",
-    "BenchmarkViewLeaderboard",
-    "BenchmarkViewModel",
+    "WeightedBenchmark",
+    "WeightedLeaderboard",
+    "ParticipantGroup",
     "BenchmarkViewResult",
     "RapidataLeaderboard",
     "BenchmarkParticipant",
