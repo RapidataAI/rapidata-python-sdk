@@ -20,7 +20,7 @@ jobs:
       - run: uv sync
       - run: echo "$PWD/.venv/bin" >> $GITHUB_PATH
       
-      - uses: jakebailey/pyright-action@v2
+      - uses: jakebailey/pyright-action@v3
         with:
           version: 1.1.414
           working-directory: src/rapidata/rapidata_client
