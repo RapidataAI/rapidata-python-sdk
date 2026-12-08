@@ -118,6 +118,9 @@ async function openDocs() {
   return { context, close, requests, direct, events, xRequests };
 }
 
+// navigation.tracking can append the previous page's anchor to the new URL, so only the path is compared:
+// an exact pattern such as "**/audiences/" passes only while it wins the race against that update.
+const isPage = (slug) => (url) => url.pathname.endsWith(`/${slug}/`);
 const beaconCount = (page) => page.evaluate(() => Number(localStorage.getItem("journeyTestBeacons") || 0));
 const pageviewCount = (events, from) => events.slice(from).filter((event) => event.event === "$pageview").length;
 const consentChanges = (events, from) =>
@@ -196,7 +199,7 @@ test("nothing reaches PostHog before consent or after Reject", { timeout: 180_00
     await page.locator("#cc-main .pm").getByRole("button", { name: "Reject analytics" }).click();
     await page.waitForTimeout(6_000);
     await navLink("signals").click();
-    await page.waitForURL("**/signals/");
+    await page.waitForURL(isPage("signals"));
     await page.mouse.click(400, 400);
     await page.waitForTimeout(6_000);
     const leaked = () => events.slice(eventsBefore).map((event) => `${event.event} ${event.properties.$pathname}`);
@@ -377,7 +380,7 @@ test("the X pixel loads once, only for a consent given to the current banner tex
     await page.waitForFunction(() => window.twq);
     assert.equal(await page.locator(`script[src="${UWT_URL}"]`).count(), 1);
     await page.locator('a.md-nav__link[href$="audiences/"]').first().click();
-    await page.waitForURL("**/audiences/");
+    await page.waitForURL(isPage("audiences"));
     const calls = await twqCalls(page);
     assert.ok(calls.some(([kind, pixel]) => kind === "config" && pixel === id));
     assert.equal(visits(calls), 1, "one visit per full page load");
