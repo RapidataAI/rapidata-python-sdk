@@ -20,6 +20,14 @@ def in_filter(
     return param
 
 
+def tags_filter(
+    tags: Optional[list[str]],
+) -> AudienceAudienceIdJobsGetJobIdParameter:
+    """``in`` filter on prompt tags: None filters nothing, an empty list matches no matchup."""
+    # An empty list is left out of the query string, which returns unfiltered data. No tag is "".
+    return in_filter([""] if tags is not None and not tags else tags)
+
+
 def include_deprecated_filter(
     include_deprecated: bool,
 ) -> AudienceAudienceIdJobsGetJobIdParameter | None:
