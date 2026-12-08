@@ -9,6 +9,7 @@ from typing import Callable, TYPE_CHECKING
 from opentelemetry import context as otel_context
 
 from rapidata.rapidata_client.config import logger, rapidata_config
+from rapidata.rapidata_client.config._backoff import backoff_delay
 from rapidata.rapidata_client.exceptions.failed_upload import FailedUpload
 from rapidata.rapidata_client.datapoints._asset_uploader import AssetUploader
 from rapidata.api_client.models.batch_upload_url_status import BatchUploadUrlStatus
@@ -17,7 +18,7 @@ from rapidata.api_client.models.create_batch_upload_endpoint_input import (
 )
 from rapidata.api_client.models.compression_override import CompressionOverride
 
-MAX_CONSECUTIVE_POLL_FAILURES = 10
+POLL_FAILURE_GRACE_SECONDS = 60.0
 
 if TYPE_CHECKING:
     from rapidata.service.openapi_service import OpenAPIService
@@ -243,6 +244,7 @@ class BatchAssetUploader:
 
         last_completed = 0
         consecutive_poll_failures = 0
+        failing_since: float | None = None
         start_time = time.time()
         all_failures: list[FailedUpload[str]] = []
 
@@ -273,6 +275,7 @@ class BatchAssetUploader:
                     correlation_id=correlation_id
                 )
                 consecutive_poll_failures = 0
+                failing_since = None
 
                 # Process newly completed batches
                 for batch_id in status.completed_batches:
@@ -310,15 +313,19 @@ class BatchAssetUploader:
             except Exception as e:
                 logger.error(f"Error polling batch status: {e}")
                 consecutive_poll_failures += 1
-                if consecutive_poll_failures >= MAX_CONSECUTIVE_POLL_FAILURES:
+                if failing_since is None:
+                    failing_since = time.monotonic()
+                failing_for = time.monotonic() - failing_since
+                if failing_for >= POLL_FAILURE_GRACE_SECONDS:
                     logger.error(
-                        "Stopping the batch upload: the status call failed "
-                        f"{consecutive_poll_failures} times in a row"
+                        "Stopping the batch upload: the status call kept failing for "
+                        f"{failing_for:.0f}s ({consecutive_poll_failures} calls in a row)"
                     )
                     self._stop_reason = e
                     self._interrupted = True
                     break
-                time.sleep(poll_interval)
+                retry_delay = backoff_delay(consecutive_poll_failures - 1)
+                time.sleep(min(retry_delay, POLL_FAILURE_GRACE_SECONDS - failing_for))
 
         # Return failures collected so far (reached via break on interruption)
         return all_failures
