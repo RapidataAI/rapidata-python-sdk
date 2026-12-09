@@ -162,7 +162,7 @@ jobs:
     - name: List dist contents
       run: ls -l dist/
     - name: Create GitHub Release
-      uses: softprops/action-gh-release@v2
+      uses: softprops/action-gh-release@v3
       continue-on-error: true
       with:
         tag_name: v${{ steps.update_version.outputs.new_version }}
@@ -190,7 +190,7 @@ jobs:
     # last changed. Hand it the version just published so it pins exactly this release.
     - name: Trigger rapidata-mcp image rebuild
       if: steps.release_type.outputs.type == 'stable'
-      uses: peter-evans/repository-dispatch@v3
+      uses: peter-evans/repository-dispatch@v4
       with:
         token: ${{ steps.dispatch_token.outputs.token }}
         repository: RapidataAI/rapidata-mcp
