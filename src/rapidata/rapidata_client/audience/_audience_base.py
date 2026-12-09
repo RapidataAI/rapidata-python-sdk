@@ -113,7 +113,7 @@ class RapidataAudienceBase:
             CreateJobEndpointInput,
         )
         from rapidata.rapidata_client.job.rapidata_job import RapidataJob
-        from datetime import datetime
+        from datetime import datetime, timezone
 
         if job_definition.has_unsaved_changes:
             raise RuntimeError(
@@ -139,7 +139,7 @@ class RapidataAudienceBase:
             job_id=response.job_id,
             name=job_definition.name,
             audience_id=self.id,
-            created_at=datetime.now(),
+            created_at=datetime.now(timezone.utc),
             definition_id=job_definition.id,
             openapi_service=self._openapi_service,
         )
