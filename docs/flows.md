@@ -15,9 +15,10 @@ Each batch has a time limit (`time_to_live`), up to 1 hour, with a default of 4 
 | Flow | Use it to | Context | Results |
 | --- | --- | --- | --- |
 | [Classify](flows/classify.md) | Assign each datapoint to a category | One text context and one list of context assets per datapoint | Category distribution and majority value per datapoint |
+| [Open](flows/open.md) | Show each datapoint in your own Open bundle | Same as classify | Raw answers per rapid |
 | [Ranking](flows/ranking.md) | Compare the items in a batch against each other | One shared text context and list of context assets | A score per item and total comparison count |
 
-`create_classify_flow()` returns a `RapidataClassifyFlow`; `create_ranking_flow()` returns a `RapidataRankingFlow`. Both inherit shared listing and deletion methods from `RapidataFlow` and can be imported from `rapidata`. Follow the linked guide for creation, batch inputs, response thresholds, and results.
+`create_classify_flow()` returns a `RapidataClassifyFlow`, `create_open_flow()` a `RapidataOpenFlow` and `create_ranking_flow()` a `RapidataRankingFlow`. All inherit shared listing and deletion methods from `RapidataFlow` and can be imported from `rapidata`. Follow the linked guide for creation, batch inputs, response thresholds, and results.
 
 ## Managing Flows
 
@@ -55,7 +56,7 @@ flow = client.flow.get_flow_by_id("flow_id_here")
 recent_flows = client.flow.find_flows(amount=10)
 ```
 
-`get_flow_by_id()` and `find_flows()` return `RapidataRankingFlow` or `RapidataClassifyFlow` instances according to the stored flow type. Narrow the type before passing kind-specific batch arguments:
+`get_flow_by_id()` and `find_flows()` return `RapidataRankingFlow` or `RapidataClassifyFlow` instances according to the stored flow type; `get_flow_by_id()` also returns `RapidataOpenFlow` for an Open flow. Narrow the type before passing kind-specific batch arguments:
 
 ```python
 from rapidata import RapidataClassifyFlow
