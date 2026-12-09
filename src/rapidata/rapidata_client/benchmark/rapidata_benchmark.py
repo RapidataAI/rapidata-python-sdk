@@ -444,6 +444,117 @@ class RapidataBenchmark:
 
             return self.__participants
 
+    @staticmethod
+    def _validate_and_pair_prompts(
+        identifiers: Optional[list[str]] = None,
+        prompts: Optional[list[str | None] | list[str]] = None,
+        prompt_assets: Optional[list[list[str] | None] | list[list[str]]] = None,
+        tags: Optional[Sequence[Sequence[str | Tag] | None]] = None,
+        origins: Optional[Sequence[Origin | str | None]] = None,
+    ) -> list[BenchmarkPrompt]:
+        """Check the arguments of add_prompts and pair them up by index. Sends nothing."""
+        if prompts and (
+            not isinstance(prompts, list)
+            or not all(isinstance(prompt, str) or prompt is None for prompt in prompts)
+        ):
+            raise ValueError("Prompts must be a list of strings or None.")
+
+        if prompt_assets:
+            if not isinstance(prompt_assets, list):
+                raise ValueError(
+                    "Prompt assets must be a list with one entry per prompt, each a list of strings or None."
+                )
+            if any(isinstance(asset, str) for asset in prompt_assets):
+                logger.warning(
+                    "Passing a string as a prompt asset is deprecated; pass a list of strings per prompt instead. "
+                    "Wrapping each string in a single-element list."
+                )
+            prompt_assets = [coerce_prompt_asset(asset) for asset in prompt_assets]
+
+        if identifiers and (
+            not isinstance(identifiers, list)
+            or not all(isinstance(identifier, str) for identifier in identifiers)
+        ):
+            raise ValueError("Identifiers must be a list of strings.")
+
+        if identifiers and len(set(identifiers)) != len(identifiers):
+            raise ValueError("Identifiers must be unique.")
+
+        if tags is not None:
+            if not is_tag_list(tags):
+                raise ValueError("Tags must be a list of lists of str/Tag or None.")
+
+            for tag in tags:
+                if tag is not None and (
+                    not is_tag_list(tag)
+                    or not all(isinstance(item, (str, Tag)) for item in tag)
+                ):
+                    raise ValueError("Tags must be a list of lists of str/Tag or None.")
+
+        if origins is not None:
+            if not is_tag_list(origins) or not all(
+                origin is None or isinstance(origin, (Origin, str))
+                for origin in origins
+            ):
+                raise ValueError("Origins must be a list of Origin/str or None.")
+
+        if not identifiers and not prompts:
+            raise ValueError("At least one of identifiers or prompts must be provided.")
+
+        if not prompts and not prompt_assets:
+            raise ValueError(
+                "At least one of prompts or media assets must be provided."
+            )
+
+        if not identifiers:
+            assert prompts is not None
+            if len(set(prompts)) != len(prompts):
+                raise ValueError("Prompts must be unique. Otherwise use identifiers.")
+            if any(prompt is None for prompt in prompts):
+                raise ValueError("Prompts must not be None. Otherwise use identifiers.")
+
+            identifiers = cast(list[str], prompts)
+
+        assert identifiers is not None
+
+        expected_length = len(identifiers)
+
+        if not prompts:
+            prompts = cast(list[str | None], [None] * expected_length)
+
+        if not prompt_assets:
+            prompt_assets = cast(list[list[str] | None], [None] * expected_length)
+
+        if not tags:
+            tags = cast(Sequence[Sequence[str | Tag] | None], [None] * expected_length)
+
+        if not origins:
+            origins = cast(Sequence[Origin | str | None], [None] * expected_length)
+
+        if not (
+            expected_length
+            == len(prompts)
+            == len(prompt_assets)
+            == len(tags)
+            == len(origins)
+        ):
+            raise ValueError(
+                "Identifiers, prompts, media assets, tags, and origins must have the same length or set to None."
+            )
+
+        return [
+            BenchmarkPrompt(
+                identifier,
+                prompt,
+                asset,
+                coerce_tags(tag),
+                coerce_origin(origin),
+            )
+            for identifier, prompt, asset, tag, origin in zip(
+                identifiers, prompts, prompt_assets, tags, origins
+            )
+        ]
+
     def add_prompts(
         self,
         identifiers: Optional[list[str]] = None,
@@ -495,149 +606,43 @@ class RapidataBenchmark:
             ```
         """
         with tracer.start_as_current_span("RapidataBenchmark.add_prompts"):
-            if prompts and (
-                not isinstance(prompts, list)
-                or not all(
-                    isinstance(prompt, str) or prompt is None for prompt in prompts
-                )
-            ):
-                raise ValueError("Prompts must be a list of strings or None.")
-
-            if prompt_assets:
-                if not isinstance(prompt_assets, list):
-                    raise ValueError(
-                        "Prompt assets must be a list with one entry per prompt, each a list of strings or None."
-                    )
-                if any(isinstance(asset, str) for asset in prompt_assets):
-                    logger.warning(
-                        "Passing a string as a prompt asset is deprecated; pass a list of strings per prompt instead. "
-                        "Wrapping each string in a single-element list."
-                    )
-                prompt_assets = [coerce_prompt_asset(asset) for asset in prompt_assets]
-
-            if identifiers and (
-                not isinstance(identifiers, list)
-                or not all(isinstance(identifier, str) for identifier in identifiers)
-            ):
-                raise ValueError("Identifiers must be a list of strings.")
-
-            if identifiers and len(set(identifiers)) != len(identifiers):
-                raise ValueError("Identifiers must be unique.")
-
-            if tags is not None:
-                if not is_tag_list(tags):
-                    raise ValueError("Tags must be a list of lists of str/Tag or None.")
-
-                for tag in tags:
-                    if tag is not None and (
-                        not is_tag_list(tag)
-                        or not all(isinstance(item, (str, Tag)) for item in tag)
-                    ):
-                        raise ValueError(
-                            "Tags must be a list of lists of str/Tag or None."
-                        )
-
-            if origins is not None:
-                if not is_tag_list(origins) or not all(
-                    origin is None or isinstance(origin, (Origin, str))
-                    for origin in origins
-                ):
-                    raise ValueError("Origins must be a list of Origin/str or None.")
-
-            if not identifiers and not prompts:
-                raise ValueError(
-                    "At least one of identifiers or prompts must be provided."
-                )
-
-            if not prompts and not prompt_assets:
-                raise ValueError(
-                    "At least one of prompts or media assets must be provided."
-                )
-
-            if not identifiers:
-                assert prompts is not None
-                if len(set(prompts)) != len(prompts):
-                    raise ValueError(
-                        "Prompts must be unique. Otherwise use identifiers."
-                    )
-                if any(prompt is None for prompt in prompts):
-                    raise ValueError(
-                        "Prompts must not be None. Otherwise use identifiers."
-                    )
-
-                identifiers = cast(list[str], prompts)
-
-            assert identifiers is not None
-
-            expected_length = len(identifiers)
-
-            if not prompts:
-                prompts = cast(list[str | None], [None] * expected_length)
-
-            if not prompt_assets:
-                prompt_assets = cast(list[list[str] | None], [None] * expected_length)
-
-            if not tags:
-                tags = cast(
-                    Sequence[Sequence[str | Tag] | None], [None] * expected_length
-                )
-
-            if not origins:
-                origins = cast(Sequence[Origin | str | None], [None] * expected_length)
-
-            if not (
-                expected_length
-                == len(prompts)
-                == len(prompt_assets)
-                == len(tags)
-                == len(origins)
-            ):
-                raise ValueError(
-                    "Identifiers, prompts, media assets, tags, and origins must have the same length or set to None."
-                )
-
-            # Snapshot once: `self.identifiers` is a property whose getter re-fetches
-            # over HTTP while the cache is empty, so testing it inside the comprehension
-            # fired one request per identifier (a full re-fetch each time on a fresh,
-            # empty benchmark). One lookup into a set instead.
-            existing_identifiers = set(self.identifiers)
-            already_registered = [
-                identifier
-                for identifier in identifiers
-                if identifier in existing_identifiers
-            ]
-            if already_registered:
-                raise ValueError(
-                    f"Identifiers already exist in the benchmark: {already_registered}"
-                )
-
-            to_upload = [
-                BenchmarkPrompt(
-                    identifier,
-                    prompt,
-                    asset,
-                    coerce_tags(tag),
-                    coerce_origin(origin),
-                )
-                for identifier, prompt, asset, tag, origin in zip(
+            self._register_prompts(
+                self._validate_and_pair_prompts(
                     identifiers, prompts, prompt_assets, tags, origins
                 )
-            ]
+            )
 
-            for uploaded in self._prompt_uploader.upload_many(to_upload):
-                self.__identifiers.append(uploaded.identifier)
-                self.__prompts.append(uploaded.prompt)
-                self.__prompt_assets.append(
-                    self.__normalize_cached_asset(uploaded.prompt_asset)
-                )
-                self.__structured_tags.append(uploaded.tags)
-                self.__tags.append([tag.value for tag in uploaded.tags])
-                self.__origins.append(uploaded.origin)
+    def _register_prompts(self, to_upload: list[BenchmarkPrompt]) -> None:
+        """Upload prompts that _validate_and_pair_prompts has checked."""
+        # Snapshot once: `self.identifiers` is a property whose getter re-fetches
+        # over HTTP while the cache is empty, so testing it inside the comprehension
+        # fired one request per identifier (a full re-fetch each time on a fresh,
+        # empty benchmark). One lookup into a set instead.
+        existing_identifiers = set(self.identifiers)
+        already_registered = [
+            prompt.identifier
+            for prompt in to_upload
+            if prompt.identifier in existing_identifiers
+        ]
+        if already_registered:
+            raise ValueError(
+                f"Identifiers already exist in the benchmark: {already_registered}"
+            )
 
-            # The English translation is produced server-side and is unknown for
-            # the just-added prompts. Clear it so the next access lazily re-fetches
-            # the prompt set, while the rest of the cache stays intact.
-            self.__english_prompts = []
+        for uploaded in self._prompt_uploader.upload_many(to_upload):
+            self.__identifiers.append(uploaded.identifier)
+            self.__prompts.append(uploaded.prompt)
+            self.__prompt_assets.append(
+                self.__normalize_cached_asset(uploaded.prompt_asset)
+            )
+            self.__structured_tags.append(uploaded.tags)
+            self.__tags.append([tag.value for tag in uploaded.tags])
+            self.__origins.append(uploaded.origin)
+
+        # The English translation is produced server-side and is unknown for
+        # the just-added prompts. Clear it so the next access lazily re-fetches
+        # the prompt set, while the rest of the cache stays intact.
+        self.__english_prompts = []
 
     def update_prompt(
         self,
