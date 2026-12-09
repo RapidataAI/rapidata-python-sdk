@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from time import monotonic, sleep
 from typing import TYPE_CHECKING, Union
 
@@ -207,12 +207,13 @@ class RapidataSignal:
         timeout: float = 300,
         poll_interval: float = 5.0,
     ) -> RapidataJob:
-        """Block until the signal's next firing creates a job, then return it.
+        """Block until the signal creates its next job, then return it.
 
-        Waits for a firing that started *after* this call and has spawned a job
-        (skipped firings are ignored). Handy right after :py:meth:`trigger`. The
-        returned :class:`RapidataJob` is live — call ``get_results()`` or
-        ``display_progress_bar()`` on it to follow the job to completion.
+        Waits for the first job a firing spawns *after* this call began (skipped
+        firings are ignored); a firing that already had its job is not returned.
+        Handy right after :py:meth:`trigger`. The returned :class:`RapidataJob` is
+        live — call ``get_results()`` or ``display_progress_bar()`` on it to follow
+        the job to completion.
 
         Args:
             timeout: Maximum seconds to wait. Raises :py:class:`TimeoutError` on expiry.
@@ -234,7 +235,6 @@ class RapidataSignal:
         )
 
         with tracer.start_as_current_span("RapidataSignal.wait_for_next_job"):
-            started_waiting = datetime.now(timezone.utc)
             deadline = monotonic() + timeout
             job_manager = RapidataJobManager(openapi_service=self._openapi_service)
 
@@ -243,15 +243,21 @@ class RapidataSignal:
                 timeout,
                 self.id,
             )
+            # Runs are told apart by id, never by time: the caller's clock can differ from the server's.
+            runs_with_a_job_before: set[str] | None = None
             while True:
                 runs = self._openapi_service.signal.signal_api.signal_signal_id_run_get(
                     self.id, page=1, page_size=20, sort=["-started_at"]
                 ).items
+                if runs_with_a_job_before is None:
+                    runs_with_a_job_before = {
+                        run.id for run in runs if run.audience_job_id
+                    }
                 # Newest-first, so the last match is the earliest new firing with a job.
                 fresh_job_ids = [
                     run.audience_job_id
                     for run in runs
-                    if run.started_at >= started_waiting and run.audience_job_id
+                    if run.audience_job_id and run.id not in runs_with_a_job_before
                 ]
                 if fresh_job_ids:
                     return job_manager.get_job_by_id(fresh_job_ids[-1])
