@@ -16,6 +16,7 @@ import pytest
 from rapidata.api_client.models.audience_job_state import AudienceJobState
 from rapidata.api_client.models.audience_status import AudienceStatus
 from rapidata.api_client.models.review_reason_model import ReviewReasonModel
+from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
 from rapidata.rapidata_client.job.rapidata_job import RapidataJob
 
 
@@ -328,6 +329,54 @@ def test_get_results_preliminary_returns_snapshot_while_running():
         preliminary_download_id="dl-1"
     )
     openapi_service.order.job_api.job_job_id_download_results_get.assert_not_called()
+
+
+def _preliminary_job() -> tuple[RapidataJob, MagicMock]:
+    job_get = _job_get("Running")
+    job_get.pipeline_id = "pip-1"
+    job, openapi_service = _make_job(job_get)
+    pipeline_api = openapi_service.pipeline.pipeline_api
+    pipeline_api.pipeline_pipeline_id_preliminary_download_post.return_value.download_id = (
+        "dl-1"
+    )
+    return (
+        job,
+        pipeline_api.pipeline_preliminary_download_preliminary_download_id_get_with_http_info,
+    )
+
+
+def test_get_results_preliminary_polls_while_the_download_is_pending(monkeypatch):
+    job, poll = _preliminary_job()
+    pending = MagicMock(status_code=202)
+    ready = MagicMock(status_code=200)
+    ready.raw_data = json.dumps({"info": {}, "results": [1]}).encode()
+    poll.side_effect = [pending, pending, ready]
+    monkeypatch.setattr("rapidata.rapidata_client.job.rapidata_job.sleep", lambda _: None)
+
+    assert job.get_results(preliminary_results=True) == {"info": {}, "results": [1]}
+    assert poll.call_count == 3
+
+
+def test_get_results_preliminary_stops_when_the_download_failed(monkeypatch):
+    job, poll = _preliminary_job()
+    poll.side_effect = [
+        MagicMock(status_code=202),
+        RapidataError(
+            status_code=400,
+            message="(400) Reason: Bad Request",
+            details={"title": "The preliminary download failed.", "status": 400},
+        ),
+    ]
+    monkeypatch.setattr("rapidata.rapidata_client.job.rapidata_job.sleep", lambda _: None)
+
+    with pytest.raises(RapidataError) as raised:
+        job.get_results(preliminary_results=True)
+
+    assert raised.value.status_code == 400
+    assert raised.value.message == (
+        "Failed to get preliminary results: The preliminary download failed."
+    )
+    assert poll.call_count == 2
 
 
 def test_get_results_preliminary_returns_final_results_when_completed():
