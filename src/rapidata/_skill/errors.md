@@ -4,6 +4,8 @@
 
 ## Error handling
 
+A request the API rejects raises `RapidataError` (`from rapidata import RapidataError`): `str(e)` is the reason, plus `e.status_code`, `e.details` and `e.trace_id`.
+
 ### FailedUploadException
 
 Job-definition creation is **atomic**: the remote definition is persisted only once the datapoint upload lands within the failure tolerance. If too many datapoints fail, **no job definition is created** and `e.job_definition` is `None` — recover with `e.retry()`, which re-uploads only the failed datapoints into the *same* dataset (never a new one) and finishes creating the definition.

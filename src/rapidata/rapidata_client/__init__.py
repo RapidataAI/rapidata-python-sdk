@@ -110,6 +110,7 @@ from .filter import (
 from .exceptions import (
     FailedUploadException,
     FailedUpload,
+    RapidataError,
     RevisionConflictError,
     SpendLimitError,
     AuthoringInProgressError,

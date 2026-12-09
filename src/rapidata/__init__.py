@@ -104,6 +104,7 @@ from .rapidata_client import (
     ContextManager,
     FailedUploadException,
     FailedUpload,
+    RapidataError,
     RevisionConflictError,
     SpendLimitError,
     AuthoringInProgressError,
