@@ -382,7 +382,9 @@ class RapidataJobManager:
                 This will NOT be shown to the labelers but will be included in the result purely for your own reference.
         """
         with tracer.start_as_current_span("JobManager.create_compare_job"):
-            if any(not isinstance(datapoint, list) for datapoint in datapoints):
+            if any(
+                not isinstance(datapoint, (list, tuple)) for datapoint in datapoints
+            ):
                 raise ValueError("Each datapoint must be a list of 2 paths/texts")
 
             if any(len(set(datapoint)) != 2 for datapoint in datapoints):
