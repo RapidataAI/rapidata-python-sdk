@@ -142,5 +142,12 @@ flow.update_config(
 )
 ```
 
+`max_responses` caps the responses accepted and billed per flow item; `serve_responses` is the count at which an item stops being served, at most `max_responses`. A flow created with `max_response_threshold=100` stops serving at 100 and accepts up to 150, so raising how many responses you collect means raising `serve_responses`, and lowering `max_responses` below it means passing both:
+
+```python
+flow.update_config(max_responses=200, serve_responses=150)
+flow.update_config(max_responses=80, serve_responses=80)
+```
+
 !!! note
     This config will only affect new flow items and not modify existing ones.
