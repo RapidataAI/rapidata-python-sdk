@@ -9,7 +9,7 @@ from rapidata import RapidataFlow, RapidataRankingFlow, RapidataClassifyFlow
 ```
 
 - `RapidataFlow` — shared base class; holds only the shared listing/deletion behavior (`get_flow_items`, `delete`). It does **not** expose `create_new_flow_batch` or `update_config`.
-- `RapidataRankingFlow` — concrete ranking flow; adds `create_new_flow_batch` (batch-level shared context) and `update_config` (instruction, thresholds, starting Elo, drain duration, serve timeout).
+- `RapidataRankingFlow` — concrete ranking flow; adds `create_new_flow_batch` (batch-level shared context) and `update_config` (instruction, thresholds incl. `serve_responses`, starting Elo, drain duration, serve timeout).
 - `RapidataClassifyFlow` — concrete classify flow; adds `create_new_flow_batch` (per-datapoint context) and `update_config` (drain duration only).
 
 Each flow and `RapidataFlowItem` carries a `flow_type` (`"ranking"` or `"simple"` — classify flows are `"simple"`, since they run on the backend's simple-flow routes), which determines the result shape and which methods are available. `get_flow_by_id` and `find_flows` populate the type from the API and return the matching subclass. Because `create_ranking_flow` → `RapidataRankingFlow`, `create_classify_flow` → `RapidataClassifyFlow`, and `get_flow_by_id` / `find_flows` return `RapidataRankingFlow | RapidataClassifyFlow`, narrow a retrieved flow (e.g. `isinstance(flow, RapidataClassifyFlow)`) before passing kind-specific batch arguments.
@@ -76,13 +76,15 @@ count = flow_item.get_response_count()    # responses collected (waits for compl
 # Query flow items (returned newest first; defaults: 10 per page, page 1)
 items = flow.get_flow_items(amount=10, page=1)
 
-# Update a ranking flow after creation. Every argument is optional; drain_duration and
-#   serve_timeout (seconds) are sent only when not None, so omitting them keeps the current values
+# Update a ranking flow after creation. Every argument is optional; serve_responses, drain_duration
+#   and serve_timeout (seconds) are sent only when not None, so omitting them keeps the current values
 flow.update_config(
     instruction="New instruction",
     starting_elo=1000,
     min_responses=40,
-    max_responses=120,
+    max_responses=120,     # most responses accepted and billed per batch
+    serve_responses=100,   # responses per batch at which serving stops; must be <= max_responses, so
+                           #   lowering max_responses below the current serve count needs both
     drain_duration=30,
     serve_timeout=60,
 )

@@ -73,10 +73,17 @@ class RapidataRankingFlow(RapidataFlow):
         starting_elo: int | None = None,
         min_responses: int | None = None,
         max_responses: int | None = None,
+        serve_responses: int | None = None,
         drain_duration: int | None = None,
         serve_timeout: int | None = None,
     ) -> None:
-        """Update the instruction and response thresholds of this ranking flow."""
+        """Update the instruction and response thresholds of this ranking flow.
+
+        Args:
+            max_responses: Most responses accepted and billed per batch.
+            serve_responses: Responses per batch at which it stops being served; at most
+                ``max_responses``, so lowering the maximum below it needs both.
+        """
         with tracer.start_as_current_span("RapidataFlow.update_config"):
             from rapidata.api_client.models.update_config_endpoint_input import (
                 UpdateConfigEndpointInput,
@@ -90,7 +97,9 @@ class RapidataRankingFlow(RapidataFlow):
                 minResponses=min_responses,
                 maxResponses=max_responses,
             )
-            # Both fields are nullable, so passing None would reset them to their defaults.
+            # Nullable fields: passing None would reset them to their defaults.
+            if serve_responses is not None:
+                update_input.serve_responses = serve_responses
             if drain_duration is not None:
                 update_input.drain_duration_seconds = drain_duration
             if serve_timeout is not None:
