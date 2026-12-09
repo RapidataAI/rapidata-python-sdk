@@ -569,9 +569,10 @@ class RapidataBenchmark:
 
         prompts or identifiers must be provided, as well as prompts or prompt_assets.
 
-        The prompts are uploaded concurrently. A failed upload does not abort the
-        rest: every prompt is attempted, failures are logged, and only the prompts
-        that succeeded are registered.
+        Any prompt assets are uploaded first (URLs in batches, local files in
+        parallel), and the prompts are then registered in bulk in input order. A
+        failed asset upload or batch does not abort the rest: failures are logged,
+        and only the prompts that succeeded are registered.
 
         Args:
             identifiers: The identifiers of the prompts/assets/tags that will be used to match up the media. If not provided, it will use the prompts as the identifiers.
