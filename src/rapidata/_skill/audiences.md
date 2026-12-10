@@ -34,6 +34,7 @@ audience = client.audience.create_audience(
     # target_accuracy=0.8,   # Optional: fraction of qualification tasks (0-1) a labeler must get right (server default 0.75)
     # min_tasks=12,          # Optional: qualification tasks before the accuracy verdict is trusted (server default 10)
     # max_tasks=30,          # Optional: cap on admission-trial tasks before a verdict is forced (default: no cap)
+    # accelerate_graduation=False,  # Optional: turn off fast-track invitations (default True)
 )
 
 # Add classification examples
@@ -107,10 +108,14 @@ print(metrics.graduated, metrics.distilling)
 job = audience.assign_job(job_def)
 ```
 
+## Fast-tracked graduation
+
+By default (`accelerate_graduation=True`) `start_recruiting()` also invites annotators who recently qualified on similar audiences. Invited annotators take a **shorter admission trial**: `min(5, min_tasks)` qualification tasks at the same `target_accuracy`; everyone else takes the full `min_tasks`. It brings the first graduates in faster, mostly on audiences that would otherwise fill slowly (niche filters, few matching annotators), and fast-tracked graduates have been as accurate on jobs as regularly admitted ones. Invited annotators who have not answered yet still count in `get_recruiting_metrics().distilling`, so that number can jump by thousands right after `start_recruiting()`; judge progress by `graduated`. Pass `accelerate_graduation=False` when every annotator must complete the full `min_tasks` trial.
+
 ## Managing audiences
 
 **Managing audiences (`client.audience`):**
-- `client.audience.create_audience(name, filters=None, target_accuracy=None, min_tasks=None, max_tasks=None)` — create a custom audience. The last three set the admission bar for qualification: `target_accuracy` (0–1, server default `0.75`), `min_tasks` (server default `10`), `max_tasks` (no cap by default). Supplying only some of them is fine — the SDK fills in the defaults. Raises `ValueError` for an accuracy outside 0–1, `min_tasks < 1`, or `max_tasks < min_tasks`.
+- `client.audience.create_audience(name, filters=None, target_accuracy=None, min_tasks=None, max_tasks=None, accelerate_graduation=True)` — create a custom audience. `target_accuracy`, `min_tasks` and `max_tasks` set the admission bar for qualification: `target_accuracy` (0–1, server default `0.75`), `min_tasks` (server default `10`), `max_tasks` (no cap by default). Supplying only some of them is fine — the SDK fills in the defaults. Raises `ValueError` for an accuracy outside 0–1, `min_tasks < 1`, or `max_tasks < min_tasks`. `accelerate_graduation` (default `True`) fast-tracks the audience, see below.
 - `client.audience.get_audience_by_id(audience_id)` — fetch by id; pass `"global"` for the ready-to-go global audience
 - `client.audience.find_audiences(name="", amount=10, page=1)` — list your audiences (newest first), optionally filtered by name
 
