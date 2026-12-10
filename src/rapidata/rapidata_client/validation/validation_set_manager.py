@@ -710,11 +710,15 @@ class ValidationSetManager:
 
             logger.debug("Validation sets found: %s", validation_page_result.items)
 
-            validation_sets = [
-                self.get_validation_set_by_id(validation_set.id)
+            return [
+                RapidataValidationSet(
+                    validation_set.id,
+                    validation_set.name,
+                    validation_set.dimensions or [],
+                    self._openapi_service,
+                )
                 for validation_set in validation_page_result.items
             ]
-            return validation_sets
 
     def __str__(self) -> str:
         return "ValidationSetManager"
