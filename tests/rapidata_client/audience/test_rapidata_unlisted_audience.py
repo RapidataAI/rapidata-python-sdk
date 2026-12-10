@@ -78,6 +78,7 @@ def test_get_audience_by_id_keeps_other_ids_on_the_audience_endpoint():
     audience_api = openapi_service.audience.audience_api
     audience_api.audience_audience_id_get.return_value.name = "Experts"
     audience_api.audience_audience_id_get.return_value.filters = []
+    audience_api.audience_audience_id_get.return_value.filter = None
 
     audience = RapidataAudienceManager(openapi_service).get_audience_by_id("aud_abc")
 

@@ -8,6 +8,9 @@ if TYPE_CHECKING:
     from rapidata.rapidata_client.audience._rapidata_unlisted_audience import (
         RapidataUnlistedAudience,
     )
+    from rapidata.rapidata_client.audience.rapidata_filtered_audience import (
+        RapidataFilteredAudience,
+    )
     from rapidata.service.openapi_service import OpenAPIService
     from rapidata.rapidata_client.filter import RapidataFilter
     from rapidata.api_client.models.i_graduation_rule import IGraduationRule
@@ -188,14 +191,16 @@ class RapidataAudienceManager:
 
     def get_audience_by_id(
         self, audience_id: str
-    ) -> RapidataAudience | RapidataUnlistedAudience:
+    ) -> RapidataAudience | RapidataFilteredAudience | RapidataUnlistedAudience:
         """Get an audience by its ID.
 
         Args:
             audience_id (str): The unique identifier of the audience.
 
         Returns:
-            RapidataAudience | RapidataUnlistedAudience: The audience instance.
+            RapidataAudience | RapidataFilteredAudience | RapidataUnlistedAudience: The audience
+            instance. The id of a filtered audience (``fau_...``) returns a
+            ``RapidataFilteredAudience`` with the filters it was created with.
         """
         with tracer.start_as_current_span("RapidataAudienceManager.get_audience_by_id"):
             from rapidata.rapidata_client.audience._rapidata_unlisted_audience import (
@@ -218,6 +223,27 @@ class RapidataAudienceManager:
                     audience_id=audience_id,
                 )
             )
+            if response.filter is not None:
+                from rapidata.rapidata_client.audience.rapidata_filtered_audience import (
+                    RapidataFilteredAudience,
+                )
+                from rapidata.rapidata_client.filter.and_filter import AndFilter
+
+                slice_filter = BackendFilterMapper.backend_filter_from_rapidata_filter(
+                    response.filter
+                )
+                return RapidataFilteredAudience(
+                    id=audience_id,
+                    name=response.name,
+                    # filter() joins several filters with an AndFilter; hand them back as it took them.
+                    filters=(
+                        list(slice_filter.filters)
+                        if isinstance(slice_filter, AndFilter)
+                        else [slice_filter]
+                    ),
+                    openapi_service=self._openapi_service,
+                )
+
             return RapidataAudience(
                 id=audience_id,
                 name=response.name,
