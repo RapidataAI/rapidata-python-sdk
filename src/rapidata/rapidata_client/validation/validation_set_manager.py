@@ -320,7 +320,7 @@ class ValidationSetManager:
             truths (list[list[Box]]): The truths for each datapoint. Outer list is for each datapoint, inner list is for each truth.\n
                 example:
                     datapoints: ["datapoint1", "datapoint2"]
-                    truths: [[Box(0, 0, 100, 100)], [Box(50, 50, 150, 150)]] -> first datapoint the object is in the top left corner, second datapoint the object is in the center
+                    truths: [[Box(x_min=0.0, y_min=0.0, x_max=0.5, y_max=0.5)], [Box(x_min=0.25, y_min=0.25, x_max=0.75, y_max=0.75)]] -> first datapoint the object is in the top left corner, second datapoint the object is in the center
             datapoints (list[str]): The datapoints that will be used for validation.
             contexts (list[str], optional): The contexts for each datapoint. Defaults to None.
             media_contexts (list[list[str]], optional): The list of image URLs / paths shown for the comparison (each inner list is the images shown for that datapoint). Defaults to None.\n
@@ -333,7 +333,7 @@ class ValidationSetManager:
         Example:
             ```python
             datapoints: ["datapoint1", "datapoint2"]
-            truths: [[Box(0, 0, 100, 100)], [Box(50, 50, 150, 150)]]
+            truths: [[Box(x_min=0.0, y_min=0.0, x_max=0.5, y_max=0.5)], [Box(x_min=0.25, y_min=0.25, x_max=0.75, y_max=0.75)]]
             ```
             This would mean: first datapoint the object is in the top left corner, second datapoint the object is in the center
         """
@@ -398,7 +398,7 @@ class ValidationSetManager:
             truths (list[list[Box]]): The truths for each datapoint. Outer list is for each datapoint, inner list is for each truth.\n
                 example:
                     datapoints: ["datapoint1", "datapoint2"]
-                    truths: [[Box(0, 0, 100, 100)], [Box(50, 50, 150, 150)]] -> first datapoint the object is in the top left corner, second datapoint the object is in the center
+                    truths: [[Box(x_min=0.0, y_min=0.0, x_max=0.5, y_max=0.5)], [Box(x_min=0.25, y_min=0.25, x_max=0.75, y_max=0.75)]] -> first datapoint the object is in the top left corner, second datapoint the object is in the center
             datapoints (list[str]): The datapoints that will be used for validation.
             contexts (list[str], optional): The contexts for each datapoint. Defaults to None.
             media_contexts (list[list[str]], optional): The list of image URLs / paths shown for the comparison (each inner list is the images shown for that datapoint). Defaults to None.\n
@@ -411,7 +411,7 @@ class ValidationSetManager:
         Example:
             ```python
             datapoints: ["datapoint1", "datapoint2"]
-            truths: [[Box(0, 0, 100, 100)], [Box(50, 50, 150, 150)]]
+            truths: [[Box(x_min=0.0, y_min=0.0, x_max=0.5, y_max=0.5)], [Box(x_min=0.25, y_min=0.25, x_max=0.75, y_max=0.75)]]
             ```
             This would mean: first datapoint the object is in the top left corner, second datapoint the object is in the center
         """
