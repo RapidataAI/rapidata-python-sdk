@@ -64,10 +64,8 @@ rejected because nobody could ever graduate.
 By default, starting recruitment also invites labelers who recently qualified
 on similar audiences. They take a shorter admission trial — `min(5, min_tasks)`
 qualification tasks at the same `target_accuracy` — so the first graduates
-arrive sooner, especially for audiences with narrow filters. Invited labelers
-who have not answered yet are counted as `distilling` in
-`get_recruiting_metrics()`. To admit every labeler through the full trial,
-turn it off:
+arrive sooner, especially for audiences with narrow filters. To admit every
+labeler through the full trial, turn it off:
 
 ```py
 audience = client.audience.create_audience(

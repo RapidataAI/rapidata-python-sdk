@@ -110,7 +110,7 @@ job = audience.assign_job(job_def)
 
 ## Fast-tracked graduation
 
-By default (`accelerate_graduation=True`) `start_recruiting()` also invites annotators who recently qualified on similar audiences. Invited annotators take a **shorter admission trial**: `min(5, min_tasks)` qualification tasks at the same `target_accuracy`; everyone else takes the full `min_tasks`. It brings the first graduates in faster, mostly on audiences that would otherwise fill slowly (niche filters, few matching annotators), and fast-tracked graduates have been as accurate on jobs as regularly admitted ones. Invited annotators who have not answered yet still count in `get_recruiting_metrics().distilling`, so that number can jump by thousands right after `start_recruiting()`; judge progress by `graduated`. Pass `accelerate_graduation=False` when every annotator must complete the full `min_tasks` trial.
+By default (`accelerate_graduation=True`) `start_recruiting()` also invites annotators who recently qualified on similar audiences. Invited annotators take a **shorter admission trial**: `min(5, min_tasks)` qualification tasks at the same `target_accuracy`; everyone else takes the full `min_tasks`. It brings the first graduates in faster, mostly on audiences that would otherwise fill slowly (niche filters, few matching annotators), and fast-tracked graduates have been as accurate on jobs as regularly admitted ones. Pass `accelerate_graduation=False` when every annotator must complete the full `min_tasks` trial.
 
 ## Managing audiences
 
