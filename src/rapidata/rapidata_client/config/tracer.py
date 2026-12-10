@@ -128,7 +128,7 @@ class SpanContextManagerWrapper:
         return span
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if isinstance(exc_val, RapidataError) and exc_val.is_client_error:
+        if isinstance(exc_val, RapidataError) and exc_val.is_auth_error:
             if (
                 self._span is not None
                 and hasattr(self._span, "set_attribute")
@@ -136,6 +136,11 @@ class SpanContextManagerWrapper:
             ):
                 self._span.set_attribute(
                     "http.response.status_code", exc_val.status_code
+                )
+                self._span.set_attribute("rapidata.error.disposition", "acceptable")
+                self._span.set_attribute(
+                    "rapidata.error.mute_reason",
+                    f"acceptable:http_{exc_val.status_code}",
                 )
             return self._context_manager.__exit__(None, None, None)
         return self._context_manager.__exit__(exc_type, exc_val, exc_tb)

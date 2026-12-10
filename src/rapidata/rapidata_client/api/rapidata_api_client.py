@@ -262,10 +262,10 @@ class RapidataApiClient(ApiClient):
                 trace_id=_trace_id_from_headers(getattr(e, "headers", None)),
             )
 
-            # Client 4xx responses stay at WARNING so OTel error dashboards track server/SDK faults.
+            # Auth 401/403 responses stay at WARNING so OTel error dashboards track non-auth faults.
             if _should_suppress_error_logging():
                 logger.debug("Suppressed Error: %s", error_formatted)
-            elif error_formatted.is_client_error:
+            elif error_formatted.is_auth_error:
                 logger.warning("Error: %s", error_formatted)
             else:
                 logger.error("Error: %s", error_formatted)
