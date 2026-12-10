@@ -35,11 +35,12 @@ for job in leaderboard.jobs:
 1. Find the benchmarks: `client.mri.find_benchmarks(name="Video Editing", amount=50)` (the default `amount` is 10, so a large set gets cut off).
 2. Run once without `leaderboards` and `models`: leaderboards, and participants, whose names match (trimmed, case ignored) are grouped.
 3. Check the grouping before trusting any score; each of these is left out **silently**:
-   - `view.benchmarks`: a benchmark with `total_responses == 0` did not count.
+   - `view.benchmarks`: a benchmark with `total_responses == 0` did not count, either because it has no votes under the filters or because its weight is 0.
    - `view.unmapped_leaderboards` (`leaderboard_id`, `benchmark_id`, `name`): boards in no view leaderboard.
    - `view.unmapped_participants` (`participant_id`, `benchmark_id`, `name`): participants in no model.
-4. Fix the mapping: copy/update `view.leaderboards` (`list[WeightedLeaderboard]`, at most one board per benchmark) or `view.models` (`list[ParticipantGroup]`), add the strays, pass them back.
-5. Set weights: benchmarks as `WeightedBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0), view leaderboards via `WeightedLeaderboard(..., weight=...)` (default 1.0). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
+   - A participant named differently in one benchmark is **not** unmapped: it becomes a model of its own. Find models covering fewer benchmarks than expected through `view.models` (one participant per benchmark) or `standings["benchmarks"]`, and compare their names.
+4. Fix the mapping: copy/update `view.leaderboards` (`list[WeightedLeaderboard]`) or `view.models` (`list[ParticipantGroup]`), add the strays, pass them back. Each view leaderboard and each model holds at most one leaderboard or participant per benchmark. Leaving a participant out of every model also drops every match-up against it, so the remaining models are refitted on their votes against each other and can change order.
+5. Set weights: benchmarks as `WeightedBenchmark(benchmark, weight=...)` (plain benchmarks/ids weigh 1.0; 0 lists a benchmark without counting it), view leaderboards via `WeightedLeaderboard(..., weight=...)` (default 1.0; the name-based suggestion copies each board's own weight in its benchmark). Weights between 0 and 1,000,000 with one > 0; at most 100 benchmarks.
 
 ```python
 from dataclasses import replace
@@ -67,7 +68,10 @@ view = client.mri.query_benchmark_view(
 )
 view.standings   # name, participant_ids, wins, total_matches, score, <one column per leaderboard>, benchmarks
 view.matrix      # head-to-head wins of row over column
+view.url()       # dashboard link to this exact view: weights, mapping, filters
 ```
+
+6. Hand the result to the user as `view.url()`: it opens the same standings in the dashboard, where they can adjust the view and copy the link again. With custom `leaderboards` or `models` it makes one extra request; the reader needs read access to every benchmark in it.
 
 Filters: `tags`, the voter-demographic filters, `include_deprecated`. Each view leaderboard column is named after it, or `leaderboard: <name>` when that name is already a standings column (e.g. one called "score"). `standings["benchmarks"]` maps each benchmark id to the model's `{"wins", "total_matches"}` there. A benchmark the caller cannot read (or a deleted one) fails the call with 403; a 400 names the field, e.g. `leaderboards[1].leaderboardIds[0]`.
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Optional, Sequence, TYPE_CHECKING
 from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.benchmark.benchmark_view import (
@@ -8,6 +9,7 @@ from rapidata.rapidata_client.benchmark.benchmark_view import (
     ParticipantGroup,
     BenchmarkViewResult,
     build_benchmark_view_input,
+    build_benchmark_view_url,
     convert_benchmark_view_output,
 )
 from rapidata.rapidata_client.benchmark._vote_filters import (
@@ -229,10 +231,11 @@ class RapidataBenchmarkManager:
         with tracer.start_as_current_span(
             "RapidataBenchmarkManager.query_benchmark_view"
         ):
+            view_input = build_benchmark_view_input(
+                benchmarks, leaderboards, models, use_weighted_scoring
+            )
             output = self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
-                query_benchmark_view_endpoint_input=build_benchmark_view_input(
-                    benchmarks, leaderboards, models, use_weighted_scoring
-                ),
+                query_benchmark_view_endpoint_input=view_input,
                 tags=tags_filter(tags),
                 **demographic_filters(
                     country, language, gender, age_bucket, occupation
@@ -241,4 +244,36 @@ class RapidataBenchmarkManager:
                     include_deprecated
                 ),
             )
-            return convert_benchmark_view_output(output)
+            view = convert_benchmark_view_output(output)
+            filters = {
+                "tags": tags,
+                "demoCountry": country,
+                "demoLanguage": language,
+                "demoGender": (
+                    [g._to_backend_model().value for g in gender] if gender else None
+                ),
+                "demoAge": (
+                    [a._to_backend_model().value for a in age_bucket]
+                    if age_bucket
+                    else None
+                ),
+                "demoOccupation": occupation,
+                "weighted": use_weighted_scoring,
+                "deprecated": include_deprecated,
+            }
+
+            def link_to_dashboard() -> str:
+                suggestion = None
+                if view_input.leaderboards or view_input.models:
+                    suggestion = convert_benchmark_view_output(
+                        self.__openapi_service.leaderboard.benchmark_view_api.benchmark_view_query_post(
+                            query_benchmark_view_endpoint_input=build_benchmark_view_input(
+                                benchmarks, None, None, False
+                            )
+                        )
+                    )
+                return build_benchmark_view_url(
+                    self.__openapi_service.environment, view, suggestion, filters
+                )
+
+            return replace(view, _dashboard_link=link_to_dashboard)
