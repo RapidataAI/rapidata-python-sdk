@@ -59,10 +59,16 @@ _AGENT_ENV_VARS: dict[str, str] = {
     "CODEX_THREAD_ID": "codex",
     "CODEX_SANDBOX": "codex",
     "GEMINI_CLI": "gemini-cli",
+    "T3CODE_THREAD_ID": "t3code",
     "AI_AGENT": "unknown",
 }
 
-_SESSION_ENV_VARS = ("CLAUDE_CODE_SESSION_ID", "CODEX_THREAD_ID", "CODEX_SESSION_ID")
+_SESSION_ENV_VARS = (
+    "CLAUDE_CODE_SESSION_ID",
+    "CODEX_THREAD_ID",
+    "CODEX_SESSION_ID",
+    "T3CODE_THREAD_ID",
+)
 
 _STAMP_RE = re.compile(r'^  rapidata-sdk-version: "([^"]+)"$', re.MULTILINE)
 

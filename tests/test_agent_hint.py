@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import subprocess
 import sys
@@ -82,6 +81,8 @@ def test_former_override_has_no_effect(monkeypatch: pytest.MonkeyPatch, value: s
         ({"CLAUDECODE": "1", "AI_AGENT": "claude-code/2"}, "claude-code"),
         ({"CURSOR_AGENT": "1"}, "cursor"),
         ({"CODEX_SANDBOX": "seatbelt"}, "codex"),
+        ({"T3CODE_THREAD_ID": "t1"}, "t3code"),
+        ({"CLAUDECODE": "1", "T3CODE_THREAD_ID": "t1"}, "claude-code"),
         ({"AI_AGENT": "something-new"}, "unknown"),
     ],
 )
@@ -113,6 +114,14 @@ def test_codex_sessions_are_keyed_by_thread_id(monkeypatch: pytest.MonkeyPatch):
     mark_skill_read()
     assert agent_hint() is None
     monkeypatch.setenv("CODEX_THREAD_ID", "t2")
+    assert agent_hint() == AGENT_HINT
+
+
+def test_t3code_sessions_are_keyed_by_thread_id(monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("T3CODE_THREAD_ID", "t1")
+    mark_skill_read()
+    assert agent_hint() is None
+    monkeypatch.setenv("T3CODE_THREAD_ID", "t2")
     assert agent_hint() == AGENT_HINT
 
 
