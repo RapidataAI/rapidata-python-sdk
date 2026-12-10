@@ -331,7 +331,7 @@ class CredentialManager:
         return organization if isinstance(organization, str) else None
 
     def _auth_url(self, write_key: str) -> str:
-        auth_url = f"{self.endpoint}/connect/authorize/external?clientId=rapidata-cli&scope=openid profile email api&writeKey={write_key}"
+        auth_url = f"{self.endpoint}/connect/authorize/external?clientId=rapidata-cli&scope=openid profile email api client:write&writeKey={write_key}"
         if self.organization_id:
             auth_url += (
                 f"&organization={urllib.parse.quote(self.organization_id, safe='')}"
