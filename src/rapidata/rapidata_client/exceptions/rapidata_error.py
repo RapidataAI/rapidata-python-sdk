@@ -44,6 +44,11 @@ class RapidataError(Exception):
             and self.status_code != 408
         )
 
+    @property
+    def is_auth_error(self) -> bool:
+        """True for HTTP 401/403 authentication and authorization errors."""
+        return self.status_code in (401, 403)
+
     @staticmethod
     def _trace_id_from_details(details: Any) -> str | None:
         """Read the `traceId` ProblemDetails member, when the body carried one."""

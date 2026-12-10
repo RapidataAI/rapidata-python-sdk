@@ -469,7 +469,7 @@ class RapidataJobDefinition:
                         base_revision=snapshot.revision_number,
                         latest_revision=e.details.get("latestRevisionNumber", -1),
                     ) from None
-                if e.is_client_error:
+                if e.is_auth_error:
                     logger.warning("Error: %s", e)
                 else:
                     logger.error("Error: %s", e)

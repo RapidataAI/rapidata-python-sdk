@@ -128,7 +128,7 @@ class SpanContextManagerWrapper:
         return span
 
     def __exit__(self, exc_type, exc_val, exc_tb):
-        if isinstance(exc_val, RapidataError) and exc_val.is_client_error:
+        if isinstance(exc_val, RapidataError) and exc_val.is_auth_error:
             if (
                 self._span is not None
                 and hasattr(self._span, "set_attribute")
