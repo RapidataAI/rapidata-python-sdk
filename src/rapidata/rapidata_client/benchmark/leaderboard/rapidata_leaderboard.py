@@ -371,24 +371,22 @@ class RapidataLeaderboard:
 
             import pandas as pd
 
-            standings = []
-            for participant in participants.items:
-                standings.append(
-                    {
-                        "name": participant.name,
-                        "wins": participant.wins,
-                        "total_matches": participant.total_matches,
-                        "score": (
+            return pd.DataFrame(
+                {
+                    "name": [participant.name for participant in participants.items],
+                    "wins": [participant.wins for participant in participants.items],
+                    "total_matches": [
+                        participant.total_matches for participant in participants.items
+                    ],
+                    "score": [
+                        (
                             round(participant.score, 2)
                             if participant.score is not None
                             else None
-                        ),
-                    }
-                )
-
-            return pd.DataFrame(
-                standings,
-                columns=pd.Index(["name", "wins", "total_matches", "score"]),
+                        )
+                        for participant in participants.items
+                    ],
+                }
             )
 
     def get_win_loss_matrix(

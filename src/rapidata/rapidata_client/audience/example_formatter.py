@@ -12,26 +12,23 @@ if TYPE_CHECKING:
 
 class ExampleFormatter:
     @staticmethod
-    def format_to_csv_rows(
+    def format_to_columns(
         items: list[QueryExamplesForAudienceEndpointOutput],
         asset_url_prefix: str,
-    ) -> list[dict[str, str | None]]:
-        rows = []
-        for item in items:
-            rows.append(
-                {
-                    "id": item.id,
-                    "asset": ExampleFormatter._format_asset(
-                        item.asset, asset_url_prefix
-                    ),
-                    "truth": ExampleFormatter._format_truth(item.truth),
-                    "context": item.context,
-                    "contextAsset": ExampleFormatter._format_asset(
-                        item.context_asset, asset_url_prefix
-                    ),
-                }
-            )
-        return rows
+    ) -> dict[str, list[str | None]]:
+        return {
+            "id": [item.id for item in items],
+            "asset": [
+                ExampleFormatter._format_asset(item.asset, asset_url_prefix)
+                for item in items
+            ],
+            "truth": [ExampleFormatter._format_truth(item.truth) for item in items],
+            "context": [item.context for item in items],
+            "contextAsset": [
+                ExampleFormatter._format_asset(item.context_asset, asset_url_prefix)
+                for item in items
+            ],
+        }
 
     @staticmethod
     def _format_asset(asset: IAsset | None, asset_url_prefix: str) -> str | None:
