@@ -54,6 +54,10 @@ def test_span_stays_unset_on_4xx_client_error() -> None:
     assert spans[0].status.status_code == StatusCode.UNSET
     assert spans[0].attributes is not None
     assert spans[0].attributes.get("http.response.status_code") == 403
+    assert spans[0].attributes.get("rapidata.error.disposition") == "acceptable"
+    assert (
+        spans[0].attributes.get("rapidata.error.mute_reason") == "acceptable:http_403"
+    )
     assert spans[0].events == ()
 
 
