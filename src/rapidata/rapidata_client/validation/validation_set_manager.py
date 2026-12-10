@@ -106,15 +106,15 @@ class ValidationSetManager:
             if not all([isinstance(truth, (list, tuple)) for truth in truths]):
                 raise ValueError("Truths must be a list of lists or tuples")
 
-            if contexts and len(contexts) != len(datapoints):
+            if contexts is not None and len(contexts) != len(datapoints):
                 raise ValueError("The number of contexts and datapoints must be equal")
 
-            if media_contexts and len(media_contexts) != len(datapoints):
+            if media_contexts is not None and len(media_contexts) != len(datapoints):
                 raise ValueError(
                     "The number of media contexts and datapoints must be equal"
                 )
 
-            if explanations and len(explanations) != len(datapoints):
+            if explanations is not None and len(explanations) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
@@ -193,15 +193,15 @@ class ValidationSetManager:
             if not all([isinstance(truth, str) for truth in truths]):
                 raise ValueError("Truths must be a list of strings")
 
-            if contexts and len(contexts) != len(datapoints):
+            if contexts is not None and len(contexts) != len(datapoints):
                 raise ValueError("The number of contexts and datapoints must be equal")
 
-            if media_contexts and len(media_contexts) != len(datapoints):
+            if media_contexts is not None and len(media_contexts) != len(datapoints):
                 raise ValueError(
                     "The number of media contexts and datapoints must be equal"
                 )
 
-            if explanation and len(explanation) != len(datapoints):
+            if explanation is not None and len(explanation) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
@@ -278,7 +278,7 @@ class ValidationSetManager:
                     "The number of datapoints, truths, and sentences must be equal"
                 )
 
-            if explanation and len(explanation) != len(datapoints):
+            if explanation is not None and len(explanation) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
@@ -347,15 +347,15 @@ class ValidationSetManager:
             if not all([isinstance(truth, (list, tuple)) for truth in truths]):
                 raise ValueError("Truths must be a list of lists or tuples")
 
-            if contexts and len(contexts) != len(datapoints):
+            if contexts is not None and len(contexts) != len(datapoints):
                 raise ValueError("The number of contexts and datapoints must be equal")
 
-            if media_contexts and len(media_contexts) != len(datapoints):
+            if media_contexts is not None and len(media_contexts) != len(datapoints):
                 raise ValueError(
                     "The number of media contexts and datapoints must be equal"
                 )
 
-            if explanation and len(explanation) != len(datapoints):
+            if explanation is not None and len(explanation) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
@@ -425,15 +425,15 @@ class ValidationSetManager:
             if not all([isinstance(truth, (list, tuple)) for truth in truths]):
                 raise ValueError("Truths must be a list of lists or tuples")
 
-            if contexts and len(contexts) != len(datapoints):
+            if contexts is not None and len(contexts) != len(datapoints):
                 raise ValueError("The number of contexts and datapoints must be equal")
 
-            if media_contexts and len(media_contexts) != len(datapoints):
+            if media_contexts is not None and len(media_contexts) != len(datapoints):
                 raise ValueError(
                     "The number of media contexts and datapoints must be equal"
                 )
 
-            if explanation and len(explanation) != len(datapoints):
+            if explanation is not None and len(explanation) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
@@ -504,15 +504,15 @@ class ValidationSetManager:
             if not all([isinstance(truth, (list, tuple)) for truth in truths]):
                 raise ValueError("Truths must be a list of lists or tuples")
 
-            if contexts and len(contexts) != len(datapoints):
+            if contexts is not None and len(contexts) != len(datapoints):
                 raise ValueError("The number of contexts and datapoints must be equal")
 
-            if media_contexts and len(media_contexts) != len(datapoints):
+            if media_contexts is not None and len(media_contexts) != len(datapoints):
                 raise ValueError(
                     "The number of media contexts and datapoints must be equal"
                 )
 
-            if explanation and len(explanation) != len(datapoints):
+            if explanation is not None and len(explanation) != len(datapoints):
                 raise ValueError(
                     "The number of explanations and datapoints must be equal, the index must align, but can be padded with None"
                 )
