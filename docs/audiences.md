@@ -59,6 +59,21 @@ bar yields fewer but more reliable labelers. Add at least `min_tasks`
 qualification examples before you start recruiting, or `start_recruiting()` is
 rejected because nobody could ever graduate.
 
+#### Fast-tracked graduation
+
+By default, starting recruitment also invites labelers who recently qualified
+on similar audiences. They take a shorter admission trial — `min(5, min_tasks)`
+qualification tasks at the same `target_accuracy` — so the first graduates
+arrive sooner, especially for audiences with narrow filters. To admit every
+labeler through the full trial, turn it off:
+
+```py
+audience = client.audience.create_audience(
+    name="Custom Prompt Alignment Audience",
+    accelerate_graduation=False,
+)
+```
+
 ### Step 2: Add Qualification Examples
 
 Qualification examples are questions with known correct answers. Labelers must answer these correctly to join your audience.

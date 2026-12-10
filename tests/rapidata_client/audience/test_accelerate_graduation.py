@@ -7,7 +7,6 @@ import pytest
 from rapidata.rapidata_client.audience.rapidata_audience_manager import (
     RapidataAudienceManager,
 )
-from rapidata.rapidata_client.config import rapidata_config
 
 
 def _send_accelerate_graduation(**kwargs) -> bool:
@@ -22,28 +21,10 @@ def _send_accelerate_graduation(**kwargs) -> bool:
     return sent.accelerate_graduation
 
 
-@pytest.fixture
-def beta_features(monkeypatch: pytest.MonkeyPatch):
-    def set_beta_features(enabled: bool) -> None:
-        monkeypatch.setattr(rapidata_config, "enableBetaFeatures", enabled)
-
-    return set_beta_features
+def test_create_audience_accelerates_graduation_by_default():
+    assert _send_accelerate_graduation() is True
 
 
-@pytest.mark.parametrize("is_admin", [True, False])
-def test_create_audience_defaults_acceleration_to_admin_status(
-    beta_features, is_admin: bool
-):
-    beta_features(is_admin)
-
-    assert _send_accelerate_graduation() is is_admin
-
-
-@pytest.mark.parametrize("is_admin", [True, False])
 @pytest.mark.parametrize("explicit", [True, False])
-def test_create_audience_keeps_an_explicit_choice(
-    beta_features, is_admin: bool, explicit: bool
-):
-    beta_features(is_admin)
-
+def test_create_audience_keeps_an_explicit_choice(explicit: bool):
     assert _send_accelerate_graduation(accelerate_graduation=explicit) is explicit
