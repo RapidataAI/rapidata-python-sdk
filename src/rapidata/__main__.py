@@ -1,9 +1,11 @@
 """``python -m rapidata`` — utilities that do not need an authenticated client.
 
 ``python -m rapidata skill`` (or ``rapidata skill``) prints the agent skill
-bundled with this SDK version; ``rapidata/_skill/`` is its source, edited only
-in this repository. A guide with capability blocks is printed for the organization
-that is logged in, which is the only time the command touches the network.
+bundled with this SDK version; ``rapidata/_skill/`` is built from
+``rapidata/_skill_src/`` (with guides not yet moved still edited in
+``rapidata/_skill/``). A guide with capability blocks is printed for the
+organization that is logged in, which is the only time the command touches the
+network.
 
 ``python -m rapidata status`` reports whether this machine can authenticate
 without starting a login; ``python -m rapidata login`` runs the browser login

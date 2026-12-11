@@ -10,8 +10,8 @@ Read it first:
 python -m rapidata skill  # print the guide
 ```
 
-The guide's source is `_skill/SKILL.md` in this package, edited only in the
-RapidataAI/rapidata-python-sdk repository.
+The guide is built from `_skill_src/` into `_skill/` in this package, edited
+only in the RapidataAI/rapidata-python-sdk repository.
 
 ## Logging in
 

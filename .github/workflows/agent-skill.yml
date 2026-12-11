@@ -1,8 +1,8 @@
 name: Agent Skill
 
-# The agent skill in src/rapidata/_skill/ ships in every wheel and is edited only
-# here. A PR that leaves it untouched needs a reviewer to confirm, with the ack
-# label, that nothing the skill documents changed.
+# The agent skill in src/rapidata/_skill_src/ (built into _skill/ and _skill_mcp/)
+# ships in every wheel and is edited only here. A PR that leaves it untouched needs
+# a reviewer to confirm, with the ack label, that nothing the skill documents changed.
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
