@@ -44,6 +44,7 @@ class BenchmarkPrompt:
     prompt_asset: list[str] | None = None
     tags: list[Tag] = field(default_factory=list)
     origin: Origin | None = None
+    sort_index: int | None = None
 
 
 class BenchmarkPromptUploader:
@@ -85,7 +86,7 @@ class BenchmarkPromptUploader:
         return segments
 
     def _build_bulk_prompt(
-        self, prompt: BenchmarkPrompt
+        self, prompt: BenchmarkPrompt, sort_index: int | None
     ) -> CreatePromptsForBenchmarkEndpointPrompt:
         from rapidata.api_client.models.create_prompts_for_benchmark_endpoint_prompt import (
             CreatePromptsForBenchmarkEndpointPrompt,
@@ -107,6 +108,7 @@ class BenchmarkPromptUploader:
                 if prompt.origin is not None
                 else None
             ),
+            sortIndex=sort_index,
         )
 
     def upload(self, prompt: BenchmarkPrompt) -> None:
@@ -134,10 +136,13 @@ class BenchmarkPromptUploader:
                     if prompt.origin is not None
                     else None
                 ),
+                sortIndex=prompt.sort_index,
             ),
         )
 
-    def upload_many(self, prompts: list[BenchmarkPrompt]) -> list[BenchmarkPrompt]:
+    def upload_many(
+        self, prompts: list[BenchmarkPrompt], start_sort_index: int = 0
+    ) -> list[BenchmarkPrompt]:
         """Register prompts in two stages while preserving input order.
 
         Stage 1 uploads any unique ``prompt_asset`` entries via
@@ -176,7 +181,12 @@ class BenchmarkPromptUploader:
             ready: list[
                 tuple[BenchmarkPrompt, CreatePromptsForBenchmarkEndpointPrompt]
             ] = []
-            for prompt in prompts:
+            for offset, prompt in enumerate(prompts):
+                sort_index = (
+                    prompt.sort_index
+                    if prompt.sort_index is not None
+                    else start_sort_index + offset
+                )
                 if prompt.prompt_asset is not None:
                     blocking = [
                         failed_assets[asset]
@@ -196,7 +206,7 @@ class BenchmarkPromptUploader:
                         continue
 
                 try:
-                    ready.append((prompt, self._build_bulk_prompt(prompt)))
+                    ready.append((prompt, self._build_bulk_prompt(prompt, sort_index)))
                 except Exception as e:
                     failures[prompt.identifier] = str(e)
                     last_error = e

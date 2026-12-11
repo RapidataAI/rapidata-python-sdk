@@ -10,10 +10,14 @@ is preserved.
 from __future__ import annotations
 
 import logging
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
 
+from rapidata.api_client.models.get_prompts_by_benchmark_endpoint_output import (
+    GetPromptsByBenchmarkEndpointOutput,
+)
 from rapidata.api_client.models.i_asset_input_existing_asset_input import (
     IAssetInputExistingAssetInput,
 )
@@ -32,6 +36,7 @@ from rapidata.rapidata_client.benchmark.prompt_metadata import (
     Origin,
     Tag,
 )
+from rapidata.rapidata_client.benchmark.rapidata_benchmark import RapidataBenchmark
 from rapidata.rapidata_client.exceptions.failed_upload import FailedUpload
 
 
@@ -88,6 +93,8 @@ def test_text_only_prompts_skip_media_upload_and_preserve_order() -> None:
 
     sent = _sent_batches(bulk_post)[0]
     assert [p.identifier for p in sent] == [f"id-{i}" for i in range(5)]
+    assert [p.sort_index for p in sent] == list(range(5))
+    assert sent[0].to_dict()["sortIndex"] == 0
     assert [(s.key, s.kind, s.text) for s in sent[0].segments] == [
         (DEFAULT_TEXT_SEGMENT_KEY, PromptSegmentKind.TEXT, "prompt 0")
     ]
@@ -167,6 +174,8 @@ def test_chunks_prompts_at_5000_sequentially_in_order() -> None:
     ]
     flattened = [p.identifier for batch in batches for p in batch]
     assert flattened == [p.identifier for p in prompts]
+    flattened_indices = [p.sort_index for batch in batches for p in batch]
+    assert flattened_indices == list(range(total))
 
 
 def test_exact_batch_limit_sends_single_request() -> None:
@@ -219,7 +228,10 @@ def test_partial_asset_failure_skips_affected_prompts_and_keeps_order(caplog) ->
 
     assert [p.identifier for p in result] == ["ok-0", "ok-media"]
     bulk_post.assert_called_once()
-    assert [p.identifier for p in _sent_batches(bulk_post)[0]] == ["ok-0", "ok-media"]
+    sent = _sent_batches(bulk_post)[0]
+    assert [p.identifier for p in sent] == ["ok-0", "ok-media"]
+    assert [p.sort_index for p in sent] == [0, 2]
+    assert sent[0].sort_index < sent[1].sort_index
     assert any(
         "2 of 4 prompts failed" in r.getMessage()
         and "bad-single" in r.getMessage()
@@ -293,4 +305,112 @@ def test_prepare_failure_skips_only_failing_prompt() -> None:
     result = uploader.upload_many(prompts)
 
     assert [p.identifier for p in result] == ["ok-0", "ok-2"]
-    assert [p.identifier for p in _sent_batches(bulk_post)[0]] == ["ok-0", "ok-2"]
+    sent = _sent_batches(bulk_post)[0]
+    assert [p.identifier for p in sent] == ["ok-0", "ok-2"]
+    assert [p.sort_index for p in sent] == [0, 2]
+
+
+def test_single_upload_forwards_sort_index() -> None:
+    uploader, _, single_post, _ = _make_uploader()
+
+    uploader.upload(BenchmarkPrompt(identifier="id-0", prompt="p0", sort_index=7))
+
+    payload = single_post.call_args.kwargs["create_prompt_for_benchmark_endpoint_input"]
+    assert payload.sort_index == 7
+    assert payload.to_dict()["sortIndex"] == 7
+
+
+def _make_benchmark_with_existing_prompts(
+    existing: list[tuple[str, int | None]],
+) -> tuple[RapidataBenchmark, MagicMock]:
+    svc = MagicMock()
+    svc.environment = "rapidata.ai"
+    items = [
+        SimpleNamespace(
+            id=f"pid-{i}",
+            identifier=ident,
+            original_prompt=f"existing-{i}",
+            english_prompt=f"existing-{i}",
+            segments=[],
+            tags=[],
+            origin=None,
+            sort_index=sort_index,
+        )
+        for i, (ident, sort_index) in enumerate(existing)
+    ]
+    svc.leaderboard.benchmark_api.benchmark_benchmark_id_prompts_get.return_value = (
+        SimpleNamespace(total_pages=1, items=items)
+    )
+
+    benchmark = RapidataBenchmark("bm", "bm-1", svc)
+    benchmark._prompt_uploader._asset_orchestrator = MagicMock()
+    benchmark._prompt_uploader._asset_orchestrator.upload_all_assets.return_value = []
+    bulk_post = svc.leaderboard.benchmark_api.benchmark_benchmark_id_prompts_bulk_post
+    return benchmark, bulk_post
+
+
+def test_add_prompts_fresh_benchmark_and_subsequent_append_continue_sort_index() -> (
+    None
+):
+    benchmark, bulk_post = _make_benchmark_with_existing_prompts([])
+
+    benchmark.add_prompts(identifiers=["a", "b"], prompts=["pa", "pb"])
+    benchmark.add_prompts(identifiers=["c", "d"], prompts=["pc", "pd"])
+
+    batches = _sent_batches(bulk_post)
+    assert len(batches) == 2
+    assert [(p.identifier, p.sort_index) for p in batches[0]] == [("a", 0), ("b", 1)]
+    assert [(p.identifier, p.sort_index) for p in batches[1]] == [("c", 2), ("d", 3)]
+
+
+def test_add_prompts_appending_after_existing_sort_indices_starts_at_max_plus_one() -> (
+    None
+):
+    benchmark, bulk_post = _make_benchmark_with_existing_prompts(
+        [("old-0", 0), ("old-1", 1), ("old-2", 5)]
+    )
+
+    benchmark.add_prompts(identifiers=["new-0", "new-1"], prompts=["p0", "p1"])
+
+    sent = _sent_batches(bulk_post)[0]
+    assert [(p.identifier, p.sort_index) for p in sent] == [("new-0", 6), ("new-1", 7)]
+
+
+def test_add_prompts_appending_after_legacy_null_sort_indices_starts_at_len() -> None:
+    benchmark, bulk_post = _make_benchmark_with_existing_prompts(
+        [("legacy-0", None), ("legacy-1", None), ("legacy-2", None)]
+    )
+
+    benchmark.add_prompts(identifiers=["new-0", "new-1"], prompts=["p0", "p1"])
+
+    sent = _sent_batches(bulk_post)[0]
+    assert [(p.identifier, p.sort_index) for p in sent] == [("new-0", 3), ("new-1", 4)]
+
+
+def test_add_prompts_appending_after_mixed_legacy_and_sorted_prompts() -> None:
+    benchmark, bulk_post = _make_benchmark_with_existing_prompts(
+        [("legacy-0", None), ("sorted-1", 2), ("sorted-2", 4)]
+    )
+
+    benchmark.add_prompts(identifiers=["new-0"], prompts=["p0"])
+
+    sent = _sent_batches(bulk_post)[0]
+    assert [(p.identifier, p.sort_index) for p in sent] == [("new-0", 5)]
+
+
+def test_get_prompts_output_deserializes_sort_index_alias() -> None:
+    model = GetPromptsByBenchmarkEndpointOutput.from_dict(
+        {
+            "id": "p-1",
+            "identifier": "id-1",
+            "segments": [],
+            "createdAt": "2026-12-11T00:00:00Z",
+            "tags": [],
+            "processingStatus": "Ready",
+            "sortIndex": 42,
+        }
+    )
+
+    assert model is not None
+    assert model.sort_index == 42
+    assert model.to_dict()["sortIndex"] == 42

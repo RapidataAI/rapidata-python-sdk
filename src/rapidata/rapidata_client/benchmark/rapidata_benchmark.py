@@ -91,6 +91,7 @@ class RapidataBenchmark:
         self.__tags: list[list[str]] = []
         self.__structured_tags: list[list[Tag]] = []
         self.__origins: list[Origin | None] = []
+        self.__sort_indices: list[int | None] = []
         self.__prompt_ids: dict[str, str] = {}
         self.__participants: list[BenchmarkParticipant] = []
         self.__benchmark_page: str = (
@@ -203,6 +204,7 @@ class RapidataBenchmark:
             self.__tags = []
             self.__structured_tags = []
             self.__origins = []
+            self.__sort_indices = []
             self.__prompt_ids = {}
 
             current_page = 1
@@ -231,6 +233,13 @@ class RapidataBenchmark:
                     self.__structured_tags.append(info.tags)
                     self.__tags.append([tag.value for tag in info.tags])
                     self.__origins.append(info.origin)
+                    raw_sort_index = getattr(prompt, "sort_index", None)
+                    self.__sort_indices.append(
+                        raw_sort_index
+                        if isinstance(raw_sort_index, int)
+                        and not isinstance(raw_sort_index, bool)
+                        else None
+                    )
                     self.__prompt_ids[prompt.identifier] = prompt.id
                 if current_page >= total_pages:
                     break
@@ -630,6 +639,15 @@ class RapidataBenchmark:
                 f"Identifiers already exist in the benchmark: {already_registered}"
             )
 
+        existing_sort_indices = [idx for idx in self.__sort_indices if idx is not None]
+        next_sort_index = (
+            max(existing_sort_indices) + 1
+            if existing_sort_indices
+            else len(existing_identifiers)
+        )
+        for offset, prompt in enumerate(to_upload):
+            prompt.sort_index = next_sort_index + offset
+
         for uploaded in self._prompt_uploader.upload_many(to_upload):
             self.__identifiers.append(uploaded.identifier)
             self.__prompts.append(uploaded.prompt)
@@ -639,6 +657,7 @@ class RapidataBenchmark:
             self.__structured_tags.append(uploaded.tags)
             self.__tags.append([tag.value for tag in uploaded.tags])
             self.__origins.append(uploaded.origin)
+            self.__sort_indices.append(uploaded.sort_index)
 
         # The English translation is produced server-side and is unknown for
         # the just-added prompts. Clear it so the next access lazily re-fetches
