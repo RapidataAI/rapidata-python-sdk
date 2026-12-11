@@ -90,46 +90,105 @@ def test_names_table_covers_every_sdk_setting_and_filter():
     assert table_filters == set(sdk_filters)
 
 
+EXPECTED_MCP_GUIDES = [
+    "annotation.md",
+    "audiences.md",
+    "benchmark-participants.md",
+    "benchmark-results.md",
+    "benchmarks.md",
+    "billing.md",
+    "capabilities.md",
+    "classification.md",
+    "comparison.md",
+    "errors.md",
+    "filters.md",
+    "ranking.md",
+    "reference.md",
+    "settings.md",
+]
+
+_MCP_GUIDE_TASKS: dict[str, set[str]] = {
+    "classification": {"classification"},
+    "comparison": {"comparison"},
+    "ranking": {"ranking"},
+    "annotation": {"locate", "draw", "select_words", "free_text"},
+    "benchmarks": {"comparison"},
+}
+
+
+def test_every_sdk_guide_is_built_from_source():
+    src_files = {p.name for p in build_skill.DEFAULT_SOURCE_DIR.glob("*.md")}
+    sdk_files = {p.name for p in build_skill.DEFAULT_SDK_DIR.glob("*.md")}
+    assert src_files == sdk_files
+
+
 def test_mcp_guides_have_no_python_blocks_or_sdk_only_names():
     names = build_skill.load_names(build_skill.DEFAULT_SOURCE_DIR / "names.toml")
     mcp_files = sorted(build_skill.DEFAULT_MCP_DIR.glob("*.md"))
-    assert [p.name for p in mcp_files] == ["classification.md", "comparison.md"]
+    assert [p.name for p in mcp_files] == EXPECTED_MCP_GUIDES
 
+    creates_job = set(names.groups["creates-job-definition"])
     for path in mcp_files:
         text = path.read_text(encoding="utf-8")
         assert text.startswith("# "), path
         build_skill.validate_mcp_guide(text, names, path.name)
-        assert "Task design rules in detail" in text, path
-        assert "Core Concepts" in text, path
-        assert "Key Gotchas" in text, path
+        assert "## Core Concepts" in text, path
+        assert "python -m rapidata" not in text, path
+        assert "RapidataClient" not in text, path
+        assert not re.search(r"\bclient\.", text), path
+        if path.stem in creates_job:
+            assert "## Task design rules in detail" in text, path
+            assert "## Key Gotchas" in text, path
+        if path.stem == "audiences":
+            assert "## Key Gotchas" in text, path
+        if path.stem == "benchmarks":
+            assert "Responses per matchup" in text, path
+
+
+def test_mcp_capabilities_guide_renders_capability_blocks():
+    from rapidata import _skill_capabilities
+
+    text = (build_skill.DEFAULT_MCP_DIR / "capabilities.md").read_text(encoding="utf-8")
+    assert _skill_capabilities.has_capability_blocks(text)
+    for granted, logged_in in (
+        (frozenset({"LowResponseCount"}), True),
+        (frozenset(), True),
+        (None, False),
+    ):
+        rendered = _skill_capabilities.render_capability_blocks(
+            text, granted, logged_in
+        )
+        assert "<!--" not in rendered
 
 
 def test_mcp_guides_only_reference_settings_valid_for_their_task():
     names = build_skill.load_names(build_skill.DEFAULT_SOURCE_DIR / "names.toml")
     for path in sorted(build_skill.DEFAULT_MCP_DIR.glob("*.md")):
-        task = path.stem
         text = path.read_text(encoding="utf-8")
         referenced = set(re.findall(r"`settings\.([a-z0-9_]+)", text))
-        assert (
-            referenced
-        ), f"Expected at least one settings.<id> reference in {path.name}"
+        allowed_tasks = _MCP_GUIDE_TASKS.get(path.stem)
+        if allowed_tasks is not None:
+            assert (
+                referenced
+            ), f"Expected at least one settings.<id> reference in {path.name}"
         for setting_id in sorted(referenced):
             entry = names.entries.get(("setting", setting_id))
             assert entry is not None, f"Unknown setting {setting_id!r} in {path.name}"
             assert (
                 entry.mcp is not None
             ), f"SDK-only setting {setting_id!r} in {path.name}"
-            assert task in entry.tasks, (
-                f"{path.name} references settings.{setting_id}, "
-                f"which is only enabled for {entry.tasks}"
-            )
+            if allowed_tasks is not None:
+                assert set(entry.tasks) & allowed_tasks, (
+                    f"{path.name} references settings.{setting_id}, "
+                    f"which is only enabled for {entry.tasks}"
+                )
 
 
 def test_package_resources_expose_mcp_guides_and_names_table():
     pkg = resources.files("rapidata")
     assert pkg.joinpath("_skill_src/names.toml").is_file()
-    assert pkg.joinpath("_skill_mcp/classification.md").is_file()
-    assert pkg.joinpath("_skill_mcp/comparison.md").is_file()
+    for name in EXPECTED_MCP_GUIDES:
+        assert pkg.joinpath(f"_skill_mcp/{name}").is_file(), name
 
 
 def _write_sample_names(tmp_path: Path) -> build_skill.Names:

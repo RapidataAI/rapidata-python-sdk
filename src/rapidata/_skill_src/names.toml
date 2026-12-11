@@ -73,12 +73,12 @@ description = "Show a single original image from media_context over both edited 
 
 [setting.compare_panorama]
 sdk = "ComparePanoramaSetting()"
-tasks = ["comparison"]
+tasks = ["comparison", "ranking"]
 description = "Render comparison media in the 360-degree panorama viewer."
 
 [setting.compare_equirectangular]
 sdk = "CompareEquirectangularSetting()"
-tasks = ["comparison"]
+tasks = ["comparison", "ranking"]
 description = "Render comparison media in the 360-degree equirectangular viewer."
 
 [setting.classify_equirectangular]
@@ -87,14 +87,14 @@ tasks = ["classification"]
 description = "Render classification media in the 360-degree equirectangular viewer."
 
 [setting.free_text_minimum_characters]
-sdk = "FreeTextMinimumCharactersSetting(value)"
+sdk = "FreeTextMinimumCharactersSetting(n)"
 value = "int"
 min = 1
 tasks = ["free_text"]
 description = "Minimum number of characters required in a free-text answer."
 
 [setting.free_text_max_characters]
-sdk = "FreeTextMaxCharactersSetting(value)"
+sdk = "FreeTextMaxCharactersSetting(n)"
 value = "int"
 min = 1
 tasks = ["free_text"]
@@ -106,14 +106,14 @@ tasks = ["free_text"]
 description = "Open a numeric keyboard on mobile devices for free-text answers."
 
 [setting.locate_min_points]
-sdk = "LocateMinPointsSetting(value)"
+sdk = "LocateMinPointsSetting(n)"
 value = "int"
 min = 1
 tasks = ["locate"]
 description = "Minimum number of points a labeler must place on a locate task."
 
 [setting.locate_max_points]
-sdk = "LocateMaxPointsSetting(value)"
+sdk = "LocateMaxPointsSetting(n)"
 value = "int"
 min = 1
 tasks = ["locate"]
@@ -212,6 +212,26 @@ mcp = "get_job_results"
 [call.upload_media]
 sdk = "client.asset.upload"
 mcp = "upload_media"
+
+[call.get_job_status]
+sdk = "job.get_progress()"
+mcp = "get_job_status"
+
+[call.list_jobs]
+sdk = "client.job.find_jobs"
+mcp = "list_jobs"
+
+[call.pause_job]
+sdk = "job.pause()"
+mcp = "pause_job"
+
+[call.resume_job]
+sdk = "job.resume()"
+mcp = "resume_job"
+
+[call.get_account_balance]
+sdk = "client.billing.get_outstanding_balance()"
+mcp = "get_account_balance"
 
 # --- SDK-only concepts ---
 

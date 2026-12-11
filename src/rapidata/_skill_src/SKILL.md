@@ -75,8 +75,11 @@ Labelers answer validation tasks in the same session, mostly on phones, and with
    - ✅ Audio comparison: two 4-second clips
    - ❌ Audio comparison: two 10-second clips (20 seconds of listening before the labeler can answer)
    - ❌ One 18-second video showing A and then B, with `{{setting:play_video_percentage=95}}` (labelers must sit through 17 seconds)
-<!-- for: all; mcp-guides: benchmarks -->
+<!-- for: sdk -->
 6. **Responses per matchup.** With 3 responses, one labeler who misreads the question decides a third of a matchup. `create_leaderboard` defaults to 5; raise older leaderboards with `leaderboard.update(min_responses_per_matchup=5)`. Pick a `level_of_detail` budget that covers it (`python -m rapidata skill benchmarks`).
+
+<!-- for: mcp; mcp-guides: benchmarks -->
+6. **Responses per matchup.** Keep `min_responses_per_matchup` at 5 or more on every leaderboard (default 5; with 3, one labeler who misreads the question decides a third of a matchup). Pick a `level_of_detail` budget that covers it.
 
 <!-- for: sdk -->
 ## Installation & Authentication
@@ -154,8 +157,11 @@ df = results.to_pandas()
 1. **Watch early responses** — after starting a job, open its `details_url` to check that labelers understand the instruction as intended
 <!-- for: all; mcp-guides: classification -->
 2. **Use `{{setting:no_shuffle}}` for Likert scales** — ordered answer options get shuffled by default
-<!-- for: all; mcp-guides: audiences -->
+<!-- for: sdk -->
 3. **Custom audiences need ≥ `min_tasks` examples AND an explicit `start_recruiting()`** — recruiting never begins on its own. Add **at least `min_tasks` qualification examples** (default 10, min 3; otherwise `start_recruiting()` raises), then call `audience.start_recruiting()` **once**, before `assign_job`. Skip either step and the audience recruits nobody: the job is still created (with a warning), but it can never receive responses, so `get_results()` / `display_progress_bar()` raise an error saying the audience can never produce responses. Use `client.audience.get_audience_by_id("global")` when you don't need task-specific qualification.
+<!-- for: mcp; mcp-guides: audiences -->
+3. **Custom audiences need ≥ `min_tasks` examples AND an explicit recruiting start** — recruiting never begins on its own. Add **at least `min_tasks` qualification examples** (default 10, min 3), then start recruiting **once**, before `{{call:assign_job}}`. Skip either step and the audience recruits nobody and can never produce responses. Use `"global"` when you don't need task-specific qualification.
+<!-- for: all; mcp-guides: audiences -->
    - **One audience = one task.** A custom audience is qualified for the specific task its examples describe. Reusing it for a different, unrelated task is a misuse — the qualification no longer applies and the quality guarantee is lost. Reuse it only for repeated/scheduled runs of the *same* task; spin up a new audience for a new task.
 <!-- for: all; mcp-guides: creates-job-definition -->
 4. **Responses may exceed `responses_per_datapoint`** — concurrent labelers can cause slight overflow
