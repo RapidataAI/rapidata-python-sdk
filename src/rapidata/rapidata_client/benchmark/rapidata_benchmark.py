@@ -269,7 +269,12 @@ class RapidataBenchmark:
     @property
     def prompts(self) -> list[str | None]:
         """
-        Returns the prompts as originally provided, in the order they were registered.
+        Returns the prompts as originally provided.
+
+        A benchmark loaded from the API lists them in the API's order, which can differ
+        from the order they were registered in. `identifiers` and the other per-prompt
+        properties are aligned with this list by index, so pair your media with prompts
+        through those, not through the position in your own list.
         """
         if not self.__prompts:
             self.__instantiate_prompts()
