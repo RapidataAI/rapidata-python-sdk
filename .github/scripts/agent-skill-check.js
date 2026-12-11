@@ -1,7 +1,6 @@
 // Sets the `Agent Skill` commit status on a PR and keeps its sticky comment in
 // sync. Called from .github/workflows/agent-skill.yml via actions/github-script.
 
-const SKILL_DIR = 'src/rapidata/_skill/';
 const SKILL_SRC_DIR = 'src/rapidata/_skill_src/';
 const MARKER = '<!-- agent-skill-check -->';
 
@@ -12,7 +11,7 @@ const VERSION_BUMP_FILES = new Set(['pyproject.toml', 'src/rapidata/__init__.py'
 const VERSION_BUMP_MESSAGE = /^Bump version from \S+ to \S+/;
 
 function classify(paths, commitMessages) {
-  if (paths.some((p) => p.startsWith(SKILL_SRC_DIR) || p.startsWith(SKILL_DIR))) return 'changed';
+  if (paths.some((p) => p.startsWith(SKILL_SRC_DIR))) return 'changed';
   if (paths.length > 0 && paths.every((p) => GENERATED.test(p))) return 'generated';
   if (
     paths.length > 0 &&
@@ -27,10 +26,10 @@ function classify(paths, commitMessages) {
 
 function commentBody(outcome, ackLabel, actor) {
   const how = [
-    `This PR does not modify \`${SKILL_SRC_DIR}\` or \`${SKILL_DIR}\`. Those directories are the agent skill that ships in every SDK release and that coding agents read through \`python -m rapidata skill\` (and MCP clients through \`get_guide\`).`,
+    `This PR does not modify \`${SKILL_SRC_DIR}\`. That directory is the source for the agent guides that ship in every SDK release (built into \`src/rapidata/_skill/\` and \`src/rapidata/_skill_mcp/\`).`,
     '',
     'Before merging, pick one:',
-    `1. The change affects what an agent needs to know (new or renamed API, changed parameter, default or result field, new gotcha): update the guide in \`${SKILL_SRC_DIR}\` (and run \`uv run python scripts/build_skill.py\`), or a guide not yet moved in \`${SKILL_DIR}\`, in this PR.`,
+    `1. The change affects what an agent needs to know (new or renamed API, changed parameter, default or result field, new gotcha): update the guide in \`${SKILL_SRC_DIR}\` and run \`uv run python scripts/build_skill.py\` in this PR.`,
     `2. Nothing the skill documents changed: a reviewer applies the \`${ackLabel}\` label. New commits remove the label again.`,
   ];
   if (outcome === 'acknowledged') {
