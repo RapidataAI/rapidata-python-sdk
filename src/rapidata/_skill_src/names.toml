@@ -1,0 +1,233 @@
+# Shared symbol table for _skill_src/*.md and rapidata-mcp's settings schema.
+# Every RapidataSetting and RapidataFilter subclass must have a row here.
+
+# --- Settings ---
+
+[setting.no_shuffle]
+sdk = "NoShuffleSetting()"
+tasks = ["classification"]
+description = "Keep answer options in the given order instead of shuffling them per labeler. Use for scales and ordered options."
+
+[setting.play_video_percentage]
+sdk = "PlayPercentageVideoSetting(percentage)"
+value = "int"
+min = 0
+max = 95
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Percentage of the video (0-95) labelers must watch before answering."
+
+[setting.disable_autoloop]
+sdk = "DisableAutoloopSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Stop videos from looping automatically after playback finishes."
+
+[setting.mute_video]
+sdk = "MuteVideoSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Start videos muted."
+
+[setting.markdown]
+sdk = "MarkdownSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Render markdown formatting in text datapoints."
+
+[setting.original_language_only]
+sdk = "OriginalLanguageOnlySetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Skip machine translation and show the task in its original language. Requires filters.languages."
+
+[setting.translate_text_assets]
+sdk = "TranslateTextAssetsSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Machine-translate English text datapoints and text contexts into each labeler's language."
+
+[setting.swap_context_instruction]
+sdk = "SwapContextInstructionSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Show the instruction above the context instead of the context above the instruction."
+
+[setting.pin_context_media]
+sdk = "PinContextMediaSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Keep the context image or video pinned next to the task instead of inside the collapsible drawer."
+
+[setting.no_instruction_display]
+sdk = "NoInstructionDisplaySetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Hide the instruction text from the task screen."
+
+[setting.no_mistake_option]
+sdk = "NoMistakeOptionSetting()"
+tasks = ["classification", "comparison", "ranking", "locate", "draw", "free_text", "select_words"]
+description = "Add a 'No mistakes' button so labelers can confirm the media has no errors."
+
+[setting.allow_neither_both]
+sdk = "AllowNeitherBothSetting()"
+tasks = ["comparison", "ranking"]
+description = "Show an 'Unsure' button (neither/both) after 5 seconds when both options look equal."
+
+[setting.reference_overlay]
+sdk = "ReferenceOverlaySetting()"
+tasks = ["comparison"]
+description = "Show a single original image from media_context over both edited image options with a toggle."
+
+[setting.compare_panorama]
+sdk = "ComparePanoramaSetting()"
+tasks = ["comparison"]
+description = "Render comparison media in the 360-degree panorama viewer."
+
+[setting.compare_equirectangular]
+sdk = "CompareEquirectangularSetting()"
+tasks = ["comparison"]
+description = "Render comparison media in the 360-degree equirectangular viewer."
+
+[setting.classify_equirectangular]
+sdk = "ClassifyEquirectangularSetting()"
+tasks = ["classification"]
+description = "Render classification media in the 360-degree equirectangular viewer."
+
+[setting.free_text_minimum_characters]
+sdk = "FreeTextMinimumCharactersSetting(value)"
+value = "int"
+min = 1
+tasks = ["free_text"]
+description = "Minimum number of characters required in a free-text answer."
+
+[setting.free_text_max_characters]
+sdk = "FreeTextMaxCharactersSetting(value)"
+value = "int"
+min = 1
+tasks = ["free_text"]
+description = "Maximum number of characters allowed in a free-text answer."
+
+[setting.keyboard_numeric]
+sdk = "KeyboardNumericSetting()"
+tasks = ["free_text"]
+description = "Open a numeric keyboard on mobile devices for free-text answers."
+
+[setting.locate_min_points]
+sdk = "LocateMinPointsSetting(value)"
+value = "int"
+min = 1
+tasks = ["locate"]
+description = "Minimum number of points a labeler must place on a locate task."
+
+[setting.locate_max_points]
+sdk = "LocateMaxPointsSetting(value)"
+value = "int"
+min = 1
+tasks = ["locate"]
+description = "Maximum number of points a labeler can place on a locate task."
+
+[setting.custom]
+sdk = "CustomSetting(key, value)"
+mcp = false
+
+# --- Filters ---
+
+[filter.country]
+sdk = "CountryFilter"
+mcp = "filters.countries"
+
+[filter.language]
+sdk = "LanguageFilter"
+mcp = "filters.languages"
+
+[filter.age]
+sdk = "AgeFilter"
+mcp = false
+
+[filter.gender]
+sdk = "GenderFilter"
+mcp = false
+
+[filter.device]
+sdk = "DeviceFilter"
+mcp = false
+
+[filter.user_score]
+sdk = "UserScoreFilter"
+mcp = false
+
+[filter.campaign]
+sdk = "CampaignFilter"
+mcp = false
+
+[filter.custom]
+sdk = "CustomFilter"
+mcp = false
+
+[filter.not]
+sdk = "NotFilter"
+mcp = false
+
+[filter.or]
+sdk = "OrFilter"
+mcp = false
+
+[filter.and]
+sdk = "AndFilter"
+mcp = false
+
+[filter.new_user]
+sdk = "NewUserFilter"
+mcp = false
+
+[filter.participant_count]
+sdk = "ParticipantCountFilter"
+mcp = false
+
+[filter.response_count]
+sdk = "ResponseCountFilter"
+mcp = false
+
+# --- Stopping rules ---
+
+[stopping.adaptive]
+sdk = "AdaptiveStopping()"
+mcp = "adaptive stopping"
+
+[stopping.quorum]
+sdk = "QuorumStopping(threshold, max_responses)"
+mcp = false
+
+# --- Calls ---
+
+[call.create_classification]
+sdk = "client.job.create_classification_job_definition"
+mcp = "create_classification_job_definition"
+
+[call.create_comparison]
+sdk = "client.job.create_compare_job_definition"
+mcp = "create_comparison_job_definition"
+
+[call.assign_job]
+sdk = "assign_job"
+mcp = "start_job"
+
+[call.get_results]
+sdk = "get_results()"
+mcp = "get_job_results"
+
+[call.upload_media]
+sdk = "client.asset.upload"
+mcp = "upload_media"
+
+# --- SDK-only concepts ---
+
+[concept.flow]
+sdk = "Flow"
+mcp = false
+
+[concept.signal]
+sdk = "Signal"
+mcp = false
+
+[concept.validation_set]
+sdk = "ValidationSet"
+mcp = false
+
+# --- Shared-block guide groups ---
+
+[group.creates-job-definition]
+guides = ["classification", "comparison", "ranking", "annotation", "benchmarks"]
