@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.07.1432-157e8a2"
   },
   "servers": [
     {
@@ -28146,68 +28146,6 @@
         ]
       }
     },
-    "/job/definition/{definitionId}/revision/{revisionNumber}/accept": {
-      "post": {
-        "tags": [
-          "Job"
-        ],
-        "summary": "Accepts a revision in Review, which makes it Completed.",
-        "parameters": [
-          {
-            "name": "definitionId",
-            "in": "path",
-            "description": "The id of the job definition.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "revisionNumber",
-            "in": "path",
-            "description": "The revision to accept.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "job:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
     "/job/{jobId}/approve": {
       "post": {
         "tags": [
@@ -28342,7 +28280,7 @@
           "Job"
         ],
         "summary": "Creates a new job definition.",
-        "description": "A preview pipeline is automatically created and returned in the response.",
+        "description": "A preview pipeline is created and returned, except for an Open rapid with an Instruction: the authoring\n agent builds revision 1 first, and its preview starts once the rapid validates.",
         "requestBody": {
           "description": "The job definition parameters.",
           "content": {
@@ -28462,7 +28400,7 @@
           "Job"
         ],
         "summary": "Creates a new revision for an existing job definition.",
-        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring and must be accepted before jobs run it.",
+        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring; jobs run it once it is built.",
         "parameters": [
           {
             "name": "definitionId",
@@ -29277,7 +29215,9 @@
                   "id",
                   "-id",
                   "created_at",
-                  "-created_at"
+                  "-created_at",
+                  "content_flagged",
+                  "-content_flagged"
                 ],
                 "type": "string"
               }
@@ -63381,8 +63321,7 @@
       },
       "CreateJobDefinitionEndpoint_Output": {
         "required": [
-          "definitionId",
-          "pipelineId"
+          "definitionId"
         ],
         "type": "object",
         "properties": {
@@ -63392,7 +63331,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The id of the created preview pipeline."
+            "description": "The id of the created preview pipeline; null when the definition is authored from an instruction.",
+            "nullable": true
           }
         },
         "description": "The result when a job definition has been created."
@@ -63953,6 +63893,24 @@
           }
         }
       },
+      "GetJobByIdEndpoint_FlaggedInstruction": {
+        "required": [
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "GetJobByIdEndpoint_Output": {
         "required": [
           "jobId",
@@ -64075,6 +64033,14 @@
             "description": "Why the job was routed to manual review, when it is (or was) in\n ManualApproval. Null when no customer-facing reason\n applies.",
             "nullable": true
           },
+          "flaggedInstruction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetJobByIdEndpoint_FlaggedInstruction"
+              }
+            ],
+            "description": "Why moderation flagged the job's instruction; set only for platform admins while the job\n awaits manual approval."
+          },
           "experimentId": {
             "type": "string",
             "description": "The id of the experiment attached to the job's campaign, or null when there is none.",
@@ -64133,6 +64099,36 @@
         },
         "description": "The estimated cost of a job."
       },
+      "GetJobDatapointsEndpoint_ContentFlag": {
+        "required": [
+          "kind",
+          "value",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "GetJobDatapointsEndpoint_Datapoint": {
         "required": [
           "id",
@@ -64152,6 +64148,13 @@
             "items": {
               "$ref": "#/components/schemas/DatasetSegment"
             }
+          },
+          "contentFlags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobDatapointsEndpoint_ContentFlag"
+            },
+            "nullable": true
           }
         }
       },
@@ -67431,7 +67434,6 @@
       },
       "IRapidSpecOpenRapidSpec": {
         "required": [
-          "bundleFileName",
           "inputs",
           "_t"
         ],
@@ -67443,7 +67445,12 @@
             "type": "string"
           },
           "bundleFileName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "instruction": {
+            "type": "string",
+            "nullable": true
           },
           "inputs": {
             "type": "object",
@@ -68383,8 +68390,7 @@
           "Pending",
           "Completed",
           "Failed",
-          "Authoring",
-          "Review"
+          "Authoring"
         ]
       },
       "JobScope": {

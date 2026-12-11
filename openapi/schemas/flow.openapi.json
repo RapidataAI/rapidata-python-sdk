@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Flow API",
     "description": "The API for the Rapidata Flow service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.07.1432-157e8a2"
   },
   "servers": [
     {

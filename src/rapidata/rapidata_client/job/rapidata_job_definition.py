@@ -50,7 +50,7 @@ if TYPE_CHECKING:
     )
     from rapidata.rapidata_client.settings import RapidataSetting
 
-RevisionState = Literal["Authoring", "Pending", "Review", "Completed", "Failed"]
+RevisionState = Literal["Authoring", "Pending", "Completed", "Failed"]
 
 
 @dataclass(frozen=True)
@@ -489,9 +489,9 @@ class RapidataJobDefinition:
     def revise(self, instruction: str) -> RapidataJobRevision:
         """Ask the authoring agent to change this Open job definition's rapid.
 
-        The agent edits the newest revision that has a rapid, verifies the result and
-        leaves it in ``Review``; ``wait()`` on the returned revision, check it, then
-        ``accept()`` it. Authoring is billed once the revision reaches ``Review``.
+        The agent edits the newest revision that has a rapid and verifies the result;
+        ``wait()`` on the returned revision until it is ``Completed``, when it becomes the
+        latest revision. Authoring is billed once the revision completes.
 
         Args:
             instruction (str): The change to make, in plain words (at most 4000 characters).
@@ -515,7 +515,7 @@ class RapidataJobDefinition:
             )
             from rapidata.rapidata_client.exceptions.authoring_errors import (
                 AuthoringInProgressError,
-                SpendLimitError,
+                authoring_refusal,
             )
             from rapidata.rapidata_client.exceptions.rapidata_error import (
                 RapidataError,
@@ -539,8 +539,8 @@ class RapidataJobDefinition:
                     )
             except RapidataError as e:
                 details = e.details if isinstance(e.details, dict) else {}
-                if e.status_code == 402:
-                    raise SpendLimitError(self.id) from None
+                if refusal := authoring_refusal(e, self.id):
+                    raise refusal from None
                 if e.status_code == 409 and "latestRevisionNumber" in details:
                     raise RevisionConflictError(
                         job_definition_id=self.id,
@@ -550,12 +550,6 @@ class RapidataJobDefinition:
                 if e.status_code == 409:
                     raise AuthoringInProgressError(
                         self.id, details.get("detail") or details.get("title")
-                    ) from None
-                if e.status_code == 403:
-                    raise PermissionError(
-                        f"Cannot revise job definition '{self.id}' from an instruction: "
-                        f"{e.get_reason()} Ask Rapidata to enable Open rapid authoring "
-                        "for your organization."
                     ) from None
                 logger.error("Error: %s", e)
                 raise
@@ -569,6 +563,14 @@ class RapidataJobDefinition:
             return RapidataJobRevision(
                 self.id, response.revision_number, self._openapi_service
             )
+
+    def get_revision(self, revision: int) -> RapidataJobRevision:
+        """A revision of this job definition, to follow one being authored, e.g. after an interrupted ``wait()``."""
+        from rapidata.rapidata_client.job.rapidata_job_revision import (
+            RapidataJobRevision,
+        )
+
+        return RapidataJobRevision(self.id, revision, self._openapi_service)
 
     def reload(self, revision: int | None = None) -> RapidataJobDefinition:
         """Load a revision into this object, the latest one by default.

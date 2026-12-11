@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
@@ -18,6 +18,12 @@ from rapidata.rapidata_client.exceptions import (
 from rapidata.rapidata_client.job.rapidata_job_definition import (
     RapidataJobDefinition,
 )
+from rapidata.rapidata_client.job.open_inputs import (
+    AssetInput,
+    OptionsInput,
+    TextInput,
+)
+from rapidata.rapidata_client.job.rapidata_job_manager import RapidataJobManager
 from rapidata.rapidata_client.job.rapidata_job_revision import RapidataJobRevision
 
 from .test_job_definition_revisions import _revision
@@ -100,19 +106,19 @@ def test_revise_maps_server_refusals(status, details, expected):
 @pytest.mark.parametrize(
     "states, raises",
     [
-        (["Authoring", "Pending", "Review"], None),
+        (["Authoring", "Pending", "Completed"], None),
         (["Authoring", "Failed"], RuntimeError),
     ],
 )
-def test_wait_polls_until_review_or_failed(states, raises):
+def test_wait_polls_until_completed_or_failed(states, raises):
     snapshots = [
         _authored(
             5,
             s,
-            summary="Buttons are larger" if s == "Review" else None,
+            summary="Buttons are larger" if s == "Completed" else None,
             failureCategory="VerifyFailed" if s == "Failed" else None,
             failureMessage="did not render" if s == "Failed" else None,
-            campaignId="cmp-1" if s == "Review" else None,
+            campaignId="cmp-1" if s == "Completed" else None,
         )
         for s in states
     ]
@@ -136,3 +142,89 @@ def test_wait_polls_until_review_or_failed(states, raises):
         "https://rapids.rabbitdata.ch/preview/campaign"
         "?id=cmp-1&isBulkLabelingPreview=true&language=en"
     )
+
+
+@pytest.mark.parametrize(
+    "inputs, wire, required_context",
+    [
+        (
+            {"image": AssetInput(), "q": TextInput(literal="Same?")},
+            {
+                "image": {"_t": "Asset", "segment": "asset"},
+                "q": {"_t": "Text", "literal": "Same?"},
+            },
+            False,
+        ),
+        (
+            {
+                "caption": TextInput(segment="context", language="English"),
+                "pick": OptionsInput(literal=["Yes", "No"]),
+            },
+            {
+                "caption": {"_t": "Text", "segment": "context", "language": "English"},
+                "pick": {
+                    "_t": "Options",
+                    "literal": [
+                        {"label": "Yes", "value": "Yes"},
+                        {"label": "No", "value": "No"},
+                    ],
+                },
+            },
+            True,
+        ),
+    ],
+)
+def test_create_open_job_definition_sends_instruction_and_bindings(
+    inputs, wire, required_context
+):
+    service = MagicMock()
+    service.environment = "rabbitdata.ch"
+    service.dataset.dataset_api.dataset_post.return_value = MagicMock(dataset_id="ds-1")
+    service.order.job_api.job_definition_post.return_value = MagicMock(
+        definition_id="jd-9"
+    )
+    manager = RapidataJobManager(service)
+
+    with patch(
+        "rapidata.rapidata_client.dataset._rapidata_dataset.RapidataDataset.add_datapoints",
+        return_value=([object()], []),
+    ):
+        revision = manager.create_open_job_definition(
+            name="caption check",
+            instruction="Ask whether the caption fits the image",
+            inputs=inputs,
+            datapoints=["https://example.com/a.png"],
+            contexts=["a cat"],
+        )
+
+    body = service.order.job_api.job_definition_post.call_args.kwargs[
+        "create_job_definition_endpoint_input"
+    ].to_dict()
+    rapid = body["workflow"]["rapid"]
+    assert rapid["instruction"] == "Ask whether the caption fits the image"
+    assert "bundleFileName" not in rapid
+    assert {
+        k: {f: v for f, v in b.items() if v is not None}
+        for k, b in rapid["inputs"].items()
+    } == wire
+    schema = service.dataset.dataset_api.dataset_post.call_args.kwargs[
+        "create_dataset_endpoint_input"
+    ].var_schema
+    context = next((s for s in schema or [] if s.key == "context"), None)
+    assert (context is not None and context.required) == required_context
+    assert (revision.definition_id, revision.revision) == ("jd-9", 1)
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: TextInput(),
+        lambda: TextInput(segment="context", literal="both"),
+        lambda: TextInput(segment="asset"),
+        lambda: AssetInput("context"),
+        lambda: OptionsInput(literal=["a", "a"]),
+    ],
+)
+def test_open_inputs_reject_bad_bindings(make):
+    with pytest.raises(ValueError):
+        make()

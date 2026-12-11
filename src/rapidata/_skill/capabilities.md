@@ -49,23 +49,41 @@ It applies to ranking and classify flows alike (`python -m rapidata skill flows`
 
 <!-- end capability -->
 <!-- capability: OpenRapidAuthoring -->
-## Revising Open job definitions from an instruction
+## Authoring Open job definitions from an instruction
 
-For an Open job definition (a custom rapid UI), an authoring agent can rewrite and verify a new revision from a plain-words change instead of editing the bundle by hand. Authoring takes about 5 to 15 minutes and is billed once the revision reaches `Review`.
+For an Open job definition (a custom rapid UI), an authoring agent writes and verifies the rapid from a plain-words instruction, both for a new definition and for a change to an existing one. A revision goes `Authoring` → `Pending` → `Completed` (about 5 to 15 minutes) and then is the definition's latest revision; there is no separate accept step. Authoring is billed once the revision completes.
 
 <!-- when enabled -->
 ```python
-revision = job_def.revise("Make the answer buttons larger on phones.")  # ≤4000 chars; bases on newest revision with a rapid
-revision.wait(timeout=1800)                   # Authoring -> Pending -> Review; raises RuntimeError on Failed
-print(revision.summary)                       # what the agent changed
-print(revision.preview_url(language="en"))
-revision.download_screenshots("screenshots")  # or read revision.screenshots (URLs)
-revision.accept()                             # Review -> Completed
-job_def.reload(revision.revision)             # job_def stays on its old revision until reloaded
+from rapidata import AssetInput, TextInput, OptionsInput
+
+revision = client.job.create_open_job_definition(
+    name="Caption check",
+    instruction="Show the image with its caption and ask whether the caption describes it.",  # ≤4000 chars
+    inputs={
+        "image": AssetInput(),                         # the datapoint ("context_asset" for media_contexts)
+        "caption": TextInput(segment="context"),       # each datapoint's context; required on every datapoint
+        "question": TextInput(literal="Does the caption describe the image?"),
+        "choices": OptionsInput(literal=["Yes", "No"]),  # or OptionsInput(segment="answer_options") + answer_options=
+    },
+    datapoints=["https://.../a.png", "https://.../b.png"],
+    contexts=["A sunset over mountains", "A city street"],
+    responses_per_datapoint=10,
+)
+revision.wait(timeout=1800)                   # raises RuntimeError on Failed
+print(revision.summary, revision.preview_url(language="en"))
+job_def = client.job.get_job_definition_by_id(revision.definition_id)
+
+revision = job_def.revise("Show the caption in bold.")  # bases on the newest revision with a rapid
+revision.wait()
+job_def.reload()                              # job_def stays on its old revision until reloaded
 ```
 
+- The agent keeps your segment inputs (`AssetInput`, `segment=` inputs) unchanged and may add, change or remove literal inputs.
+- `revision.download_screenshots(dir)` saves what the agent saw; `revision.screenshots` are their URLs.
 - On `Failed`, `wait()` raises `RuntimeError`; inspect `revision.failure_message` and `revision.failure_category`.
-- `revise()` raises `SpendLimitError` (402), `AuthoringInProgressError` (another revision is authoring), `RevisionConflictError`, or `PermissionError` (capability not enabled).
-- Authored revisions also pass through `Authoring` and `Review` states. A `job_def` loaded at an `Authoring`/`Failed` revision has no workflow: its getters raise until you `reload()` a finished revision.
+- After an interrupted `wait()`, pick the revision up again with `job_def.get_revision(n)`.
+- Both calls raise `SpendLimitError` (402) or `PermissionError` (capability not enabled); `revise()` also raises `AuthoringInProgressError` (another revision is authoring) and `RevisionConflictError`.
+- A `job_def` loaded at an `Authoring`/`Failed` revision has no workflow: its getters raise until you `reload()` a finished revision.
 
 <!-- end capability -->
