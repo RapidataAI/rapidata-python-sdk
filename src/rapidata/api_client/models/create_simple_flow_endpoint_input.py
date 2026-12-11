@@ -18,7 +18,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.feature_flag import FeatureFlag
-from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import IFlowRapidBlueprintClassifyBlueprint
+from rapidata.api_client.models.i_flow_rapid_blueprint import IFlowRapidBlueprint
 from rapidata.api_client.models.pid_batch_mode import PidBatchMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -30,7 +30,7 @@ class CreateSimpleFlowEndpointInput(LazyValidatedModel):
     CreateSimpleFlowEndpointInput
     """ # noqa: E501
     name: StrictStr = Field(description="The name of the flow.")
-    blueprint: IFlowRapidBlueprintClassifyBlueprint = Field(description="The blueprint of the rapids every item of this flow generates.")
+    blueprint: IFlowRapidBlueprint = Field(description="The blueprint of the rapids every item of this flow generates.")
     max_responses: Optional[StrictInt] = Field(default=None, description="The number of accepted responses per image after which the image stops collecting. Defaults to 5, at least MinResponses.", alias="maxResponses")
     min_responses: Optional[StrictInt] = Field(default=None, description="The minimum average number of accepted responses per image for an item ending by time-to-live or stop to count as completed. Defaults to 3, at least 1.", alias="minResponses")
     audience_id: Optional[StrictStr] = Field(default=None, description="Optional audience ID. When provided, the flow will only be served to users in this audience.", alias="audienceId")
@@ -187,7 +187,7 @@ class CreateSimpleFlowEndpointInput(LazyValidatedModel):
 
         _data = {
             "name": obj.get("name"),
-            "blueprint": IFlowRapidBlueprintClassifyBlueprint.from_dict(obj["blueprint"]) if obj.get("blueprint") is not None else None,
+            "blueprint": IFlowRapidBlueprint.from_dict(obj["blueprint"]) if obj.get("blueprint") is not None else None,
             "maxResponses": obj.get("maxResponses"),
             "minResponses": obj.get("minResponses"),
             "audienceId": obj.get("audienceId"),

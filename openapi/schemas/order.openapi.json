@@ -720,7 +720,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       },
       "patch": {
@@ -891,7 +891,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       },
       "patch": {
@@ -1072,7 +1072,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1229,7 +1229,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1546,7 +1546,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1615,7 +1615,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1703,7 +1703,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1790,7 +1790,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -1921,7 +1921,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -2035,7 +2035,7 @@
               "api"
             ]
           },
-          { }
+          {}
         ]
       }
     },
@@ -9901,7 +9901,13 @@
             ],
             "type": "string"
           },
-          "literal": { },
+          "literal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionsBinding_Option"
+            },
+            "nullable": true
+          },
           "segment": {
             "type": "string",
             "nullable": true
@@ -11331,7 +11337,7 @@
           "rapidId": {
             "type": "string"
           },
-          "answer": { }
+          "answer": {}
         }
       },
       "IRapidResultPolygonResult": {

@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, Stric
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from uuid import UUID
 from rapidata.api_client.models.feature_flag import FeatureFlag
+from rapidata.api_client.models.open_ranking_rapid import OpenRankingRapid
 from rapidata.api_client.models.pid_batch_mode import PidBatchMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -47,6 +48,7 @@ class IFlowRankingFlow(LazyValidatedModel):
     drain_duration_seconds: Optional[StrictInt] = Field(description="Seconds before an item\\'s time to live at which it stops serving new users. Null follows the serve timeout.", alias="drainDurationSeconds")
     serve_to_response_ratio: Optional[Union[StrictFloat, StrictInt]] = Field(description="Ratio of serves to responses used to calculate how many tasks to serve per expected response.", alias="serveToResponseRatio")
     criteria: Optional[StrictStr] = Field(description="The comparison instruction shown to annotators during ranking tasks (e.g. \"Which image is sharper?\").")
+    open_rapid: Optional[OpenRankingRapid] = Field(default=None, description="The open rapid shown instead of the compare rapid, or null for compare rapids.", alias="openRapid")
     starting_elo: StrictInt = Field(description="The initial Elo rating assigned to new items entering the ranking. Standard default is 1200.", alias="startingElo")
     min_responses: StrictInt = Field(description="Minimum number of responses a ranking item must receive before it is considered sufficiently evaluated.", alias="minResponses")
     max_responses: Optional[StrictInt] = Field(description="Maximum number of responses a ranking item can receive before being removed from active ranking. Null allows unlimited responses.", alias="maxResponses")
@@ -56,7 +58,7 @@ class IFlowRankingFlow(LazyValidatedModel):
     owner_mail: StrictStr = Field(description="The email of the customer who owns the flow.", alias="ownerMail")
     organization_id: StrictStr = Field(description="The id of the organization that owns the entity.", alias="organizationId")
     created_at: datetime = Field(description="The timestamp when the flow was created.", alias="createdAt")
-    __properties: ClassVar[List[str]] = ["_t", "id", "name", "campaignId", "flowItemCount", "targetResponseCount", "pidProportionalGain", "pidIntegralGain", "pidDerivativeGain", "pidOutputOffset", "pidMinSessionsPerMinute", "pidMaxSessionsPerMinute", "pidBatchMode", "serveTimeoutSeconds", "drainDurationSeconds", "serveToResponseRatio", "criteria", "startingElo", "minResponses", "maxResponses", "serveResponses", "featureFlags", "ownerId", "ownerMail", "organizationId", "createdAt"]
+    __properties: ClassVar[List[str]] = ["_t", "id", "name", "campaignId", "flowItemCount", "targetResponseCount", "pidProportionalGain", "pidIntegralGain", "pidDerivativeGain", "pidOutputOffset", "pidMinSessionsPerMinute", "pidMaxSessionsPerMinute", "pidBatchMode", "serveTimeoutSeconds", "drainDurationSeconds", "serveToResponseRatio", "criteria", "openRapid", "startingElo", "minResponses", "maxResponses", "serveResponses", "featureFlags", "ownerId", "ownerMail", "organizationId", "createdAt"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -100,6 +102,9 @@ class IFlowRankingFlow(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of open_rapid
+        if self.open_rapid:
+            _dict['openRapid'] = self.open_rapid.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in feature_flags (list)
         _items = []
         if self.feature_flags:
@@ -171,6 +176,7 @@ class IFlowRankingFlow(LazyValidatedModel):
             "drainDurationSeconds": obj.get("drainDurationSeconds"),
             "serveToResponseRatio": obj.get("serveToResponseRatio"),
             "criteria": obj.get("criteria"),
+            "openRapid": OpenRankingRapid.from_dict(obj["openRapid"]) if obj.get("openRapid") is not None else None,
             "startingElo": obj.get("startingElo"),
             "minResponses": obj.get("minResponses"),
             "maxResponses": obj.get("maxResponses"),

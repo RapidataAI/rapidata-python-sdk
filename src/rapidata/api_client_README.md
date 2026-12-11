@@ -255,6 +255,7 @@ Class | Method | HTTP request | Description
 *FlowApi* | [**flow_ranking_flow_id_flow_item_creation_timeseries_get**](rapidata/api_client/docs/FlowApi.md#flow_ranking_flow_id_flow_item_creation_timeseries_get) | **GET** /flow/ranking/{flowId}/flow-item-creation-timeseries | Returns flow item creation counts bucketed over time.
 *FlowApi* | [**flow_ranking_flow_id_response_count_histogram_get**](rapidata/api_client/docs/FlowApi.md#flow_ranking_flow_id_response_count_histogram_get) | **GET** /flow/ranking/{flowId}/response-count-histogram | Returns the distribution of total votes per completed flow item.
 *FlowApi* | [**flow_ranking_flow_id_response_count_timeseries_get**](rapidata/api_client/docs/FlowApi.md#flow_ranking_flow_id_response_count_timeseries_get) | **GET** /flow/ranking/{flowId}/response-count-timeseries | Returns average response counts bucketed over time for completed flow items.
+*FlowItemApi* | [**flow_item_flow_item_id_raw_results_get**](rapidata/api_client/docs/FlowItemApi.md#flow_item_flow_item_id_raw_results_get) | **GET** /flow/item/{flowItemId}/raw-results | Returns every response of a flow item, one row per rapid, in the shape of an open job-result row.
 *FlowItemApi* | [**flow_item_flow_item_id_stop_post**](rapidata/api_client/docs/FlowItemApi.md#flow_item_flow_item_id_stop_post) | **POST** /flow/item/{flowItemId}/stop | Stops the specified flow item and triggers partial result processing.
 *GlobalTextApi* | [**global_text_get**](rapidata/api_client/docs/GlobalTextApi.md#global_text_get) | **GET** /global-text | Returns every global text entry.
 *GlobalTextApi* | [**global_text_global_text_id_delete**](rapidata/api_client/docs/GlobalTextApi.md#global_text_global_text_id_delete) | **DELETE** /global-text/{globalTextId} | Deletes a global text entry.
@@ -735,6 +736,9 @@ Class | Method | HTTP request | Description
  - [GetFlowItemByIdEndpointOutput](rapidata/api_client/docs/GetFlowItemByIdEndpointOutput.md)
  - [GetFlowItemCreationTimeseriesEndpointOutput](rapidata/api_client/docs/GetFlowItemCreationTimeseriesEndpointOutput.md)
  - [GetFlowItemCreationTimeseriesEndpointOutputDataPoint](rapidata/api_client/docs/GetFlowItemCreationTimeseriesEndpointOutputDataPoint.md)
+ - [GetFlowItemRawResultsEndpointOutput](rapidata/api_client/docs/GetFlowItemRawResultsEndpointOutput.md)
+ - [GetFlowItemRawResultsEndpointOutputResponse](rapidata/api_client/docs/GetFlowItemRawResultsEndpointOutputResponse.md)
+ - [GetFlowItemRawResultsEndpointPagedResultOfOutput](rapidata/api_client/docs/GetFlowItemRawResultsEndpointPagedResultOfOutput.md)
  - [GetGlobalResponsesEndpointOutput](rapidata/api_client/docs/GetGlobalResponsesEndpointOutput.md)
  - [GetGlobalResponsesEndpointOutputResponse](rapidata/api_client/docs/GetGlobalResponsesEndpointOutputResponse.md)
  - [GetIamPolicyEndpointOutput](rapidata/api_client/docs/GetIamPolicyEndpointOutput.md)
@@ -938,7 +942,9 @@ Class | Method | HTTP request | Description
  - [IFaucetOutputReplicateFaucetOutput](rapidata/api_client/docs/IFaucetOutputReplicateFaucetOutput.md)
  - [IFlow](rapidata/api_client/docs/IFlow.md)
  - [IFlowRankingFlow](rapidata/api_client/docs/IFlowRankingFlow.md)
+ - [IFlowRapidBlueprint](rapidata/api_client/docs/IFlowRapidBlueprint.md)
  - [IFlowRapidBlueprintClassifyBlueprint](rapidata/api_client/docs/IFlowRapidBlueprintClassifyBlueprint.md)
+ - [IFlowRapidBlueprintOpenBlueprint](rapidata/api_client/docs/IFlowRapidBlueprintOpenBlueprint.md)
  - [IFlowSimpleFlow](rapidata/api_client/docs/IFlowSimpleFlow.md)
  - [IGraduationRule](rapidata/api_client/docs/IGraduationRule.md)
  - [IGraduationRuleAcceptedFreeTextRule](rapidata/api_client/docs/IGraduationRuleAcceptedFreeTextRule.md)
@@ -1195,6 +1201,8 @@ Class | Method | HTTP request | Description
  - [NamedEntityResultNamedClassification](rapidata/api_client/docs/NamedEntityResultNamedClassification.md)
  - [NamedEntityTruthNamedClassification](rapidata/api_client/docs/NamedEntityTruthNamedClassification.md)
  - [OpenOptionsInputOption](rapidata/api_client/docs/OpenOptionsInputOption.md)
+ - [OpenOutcomeRule](rapidata/api_client/docs/OpenOutcomeRule.md)
+ - [OpenRankingRapid](rapidata/api_client/docs/OpenRankingRapid.md)
  - [OpenRapidAuthoring](rapidata/api_client/docs/OpenRapidAuthoring.md)
  - [OpenRapidAuthoringFailureCategory](rapidata/api_client/docs/OpenRapidAuthoringFailureCategory.md)
  - [OpenRapidIInput](rapidata/api_client/docs/OpenRapidIInput.md)

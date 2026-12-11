@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Flow API",
     "description": "The API for the Rapidata Flow service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.09.1433-bcc5462"
   },
   "servers": [
     {
@@ -625,6 +625,84 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryFlowsEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "flow:read"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/flow/item/{flowItemId}/raw-results": {
+      "get": {
+        "tags": [
+          "FlowItem"
+        ],
+        "summary": "Returns every response of a flow item, one row per rapid, in the shape of an open job-result row.",
+        "description": "Rows are partial while the item is still collecting; 409 Conflict until the item has started. Answers are the stored results, unaggregated.",
+        "parameters": [
+          {
+            "name": "flowItemId",
+            "in": "path",
+            "description": "The ID of the flow item to read.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_PagedResultOfOutput"
                 }
               }
             }
@@ -1669,8 +1747,7 @@
       },
       "CreateFlowEndpoint_Input": {
         "required": [
-          "name",
-          "criteria"
+          "name"
         ],
         "type": "object",
         "properties": {
@@ -1680,7 +1757,16 @@
           },
           "criteria": {
             "type": "string",
-            "description": "The ranking criteria used to compare items."
+            "description": "The ranking criteria used to compare items; required unless openRapid is set.",
+            "nullable": true
+          },
+          "openRapid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRankingRapid"
+              }
+            ],
+            "description": "Optional open rapid shown on every matchup instead of the compare rapid."
           },
           "audienceId": {
             "type": "string",
@@ -2242,6 +2328,97 @@
           "count": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_Output": {
+        "required": [
+          "identifier",
+          "inputs",
+          "responses"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "description": "The rapid's asset as a name, or one name per asset for a pair or other multi-asset rapid."
+          },
+          "privateMetadata": {
+            "allOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "The datapoint's private metadata; null when it carries none."
+          },
+          "inputs": {
+            "type": "object",
+            "description": "An open rapid's inputs as the annotator saw them, keyed by input name; empty for other rapids."
+          },
+          "responses": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_Output_Response"
+                }
+              }
+            ],
+            "description": "Every response to the rapid."
+          }
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_Output_Response": {
+        "required": [
+          "userId",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "answer": { }
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -2919,6 +3096,14 @@
             "description": "The comparison instruction shown to annotators during ranking tasks (e.g. \"Which image is sharper?\").",
             "nullable": true
           },
+          "openRapid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRankingRapid"
+              }
+            ],
+            "description": "The open rapid shown instead of the compare rapid, or null for compare rapids."
+          },
           "startingElo": {
             "type": "integer",
             "description": "The initial Elo rating assigned to new items entering the ranking. Standard default is 1200.",
@@ -2992,12 +3177,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint"
+          },
+          {
+            "$ref": "#/components/schemas/IFlowRapidBlueprintOpenBlueprint"
           }
         ],
         "discriminator": {
           "propertyName": "_t",
           "mapping": {
-            "ClassifyBlueprint": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint"
+            "ClassifyBlueprint": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint",
+            "OpenBlueprint": "#/components/schemas/IFlowRapidBlueprintOpenBlueprint"
           }
         }
       },
@@ -3021,6 +3210,30 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClassifyBlueprint_Category"
+            }
+          }
+        }
+      },
+      "IFlowRapidBlueprintOpenBlueprint": {
+        "required": [
+          "bundleFileName",
+          "inputs",
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "OpenBlueprint"
+            ],
+            "type": "string"
+          },
+          "bundleFileName": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IOpenInputBinding"
             }
           }
         }
@@ -3470,6 +3683,102 @@
           }
         }
       },
+      "IOpenInputBinding": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingAssetBinding"
+          },
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingOptionsBinding"
+          },
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingTextBinding"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "_t",
+          "mapping": {
+            "Asset": "#/components/schemas/IOpenInputBindingAssetBinding",
+            "Options": "#/components/schemas/IOpenInputBindingOptionsBinding",
+            "Text": "#/components/schemas/IOpenInputBindingTextBinding"
+          }
+        }
+      },
+      "IOpenInputBindingAssetBinding": {
+        "required": [
+          "segment",
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "Asset"
+            ],
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          }
+        }
+      },
+      "IOpenInputBindingOptionsBinding": {
+        "required": [
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "Options"
+            ],
+            "type": "string"
+          },
+          "literal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionsBinding_Option"
+            },
+            "nullable": true
+          },
+          "segment": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "IOpenInputBindingTextBinding": {
+        "required": [
+          "_t"
+        ],
+        "properties": {
+          "_t": {
+            "enum": [
+              "Text"
+            ],
+            "type": "string"
+          },
+          "literal": {
+            "type": "string",
+            "nullable": true
+          },
+          "segment": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SegmentTextLanguage"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
       "MetadataInputCollection": {
         "type": "object",
         "additionalProperties": {
@@ -3494,6 +3803,62 @@
             "All"
           ],
           "type": "string"
+        }
+      },
+      "OpenOutcomeRule": {
+        "required": [
+          "path",
+          "a",
+          "b"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          }
+        }
+      },
+      "OpenRankingRapid": {
+        "required": [
+          "bundleFileName",
+          "inputs",
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "bundleFileName": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IOpenInputBinding"
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/OpenOutcomeRule"
+          }
+        }
+      },
+      "OptionsBinding_Option": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
         }
       },
       "PidBatchMode": {
@@ -3715,6 +4080,13 @@
             "format": "int32"
           }
         }
+      },
+      "SegmentTextLanguage": {
+        "enum": [
+          "Original",
+          "English"
+        ],
+        "description": "Which language of a text segment to read."
       },
       "TranslatedString": {
         "required": [

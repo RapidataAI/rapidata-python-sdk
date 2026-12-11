@@ -423,13 +423,26 @@ class TestClassifyResults:
     def test_distribution_includes_every_blueprint_category(self):
         model_module = pytest.importorskip(SIMPLE_FLOW_MODEL)
         svc = _openapi_service()
+        from rapidata.api_client.models.classify_blueprint_category import (
+            ClassifyBlueprintCategory,
+        )
+        from rapidata.api_client.models.i_flow_rapid_blueprint import (
+            IFlowRapidBlueprint,
+        )
+        from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import (
+            IFlowRapidBlueprintClassifyBlueprint,
+        )
+
         flow_response = model_module.IFlowSimpleFlow.model_construct(
-            blueprint=MagicMock(
-                categories=[
-                    MagicMock(value="yes"),
-                    MagicMock(value="no"),
-                    MagicMock(value="maybe"),
-                ]
+            blueprint=IFlowRapidBlueprint(
+                IFlowRapidBlueprintClassifyBlueprint(
+                    _t="ClassifyBlueprint",
+                    title="Which?",
+                    categories=[
+                        ClassifyBlueprintCategory(label=value, value=value)
+                        for value in ["yes", "no", "maybe"]
+                    ],
+                )
             )
         )
         svc.flow.flow_api.flow_flow_id_get.return_value = flow_response

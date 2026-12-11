@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
+from rapidata.api_client.models.options_binding_option import OptionsBindingOption
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,7 +28,7 @@ class IOpenInputBindingOptionsBinding(LazyValidatedModel):
     IOpenInputBindingOptionsBinding
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    literal: Optional[Any] = None
+    literal: Optional[List[OptionsBindingOption]] = None
     segment: Optional[StrictStr] = None
     __properties: ClassVar[List[str]] = ["_t", "literal", "segment"]
 
@@ -73,6 +74,13 @@ class IOpenInputBindingOptionsBinding(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of each item in literal (list)
+        _items = []
+        if self.literal:
+            for _item_literal in self.literal:
+                if _item_literal:
+                    _items.append(_item_literal.to_dict())
+            _dict['literal'] = _items
         # set to None if literal (nullable) is None
         # and model_fields_set contains the field
         if self.literal is None and "literal" in self.model_fields_set:
@@ -96,7 +104,7 @@ class IOpenInputBindingOptionsBinding(LazyValidatedModel):
 
         _data = {
             "_t": obj.get("_t"),
-            "literal": obj.get("literal"),
+            "literal": [OptionsBindingOption.from_dict(_item) for _item in obj["literal"]] if obj.get("literal") is not None else None,
             "segment": obj.get("segment")
         }
         try:

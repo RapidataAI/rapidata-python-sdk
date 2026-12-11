@@ -18,6 +18,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.feature_flag import FeatureFlag
+from rapidata.api_client.models.open_ranking_rapid import OpenRankingRapid
 from rapidata.api_client.models.pid_batch_mode import PidBatchMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -29,7 +30,8 @@ class CreateFlowEndpointInput(LazyValidatedModel):
     CreateFlowEndpointInput
     """ # noqa: E501
     name: StrictStr = Field(description="The name of the ranking flow.")
-    criteria: StrictStr = Field(description="The ranking criteria used to compare items.")
+    criteria: Optional[StrictStr] = Field(default=None, description="The ranking criteria used to compare items; required unless openRapid is set.")
+    open_rapid: Optional[OpenRankingRapid] = Field(default=None, description="Optional open rapid shown on every matchup instead of the compare rapid.", alias="openRapid")
     audience_id: Optional[StrictStr] = Field(default=None, description="Optional audience ID. When provided, the flow will only be served to users in this audience.", alias="audienceId")
     validation_set_id: Optional[StrictStr] = Field(default=None, description="Optional ID of the validation set to use.", alias="validationSetId")
     starting_elo: Optional[StrictInt] = Field(default=None, description="Initial Elo rating for new items. Defaults to 1200.", alias="startingElo")
@@ -48,7 +50,7 @@ class CreateFlowEndpointInput(LazyValidatedModel):
     pid_max_sessions_per_minute: Optional[StrictInt] = Field(default=None, description="Maximum sessions per minute the PID can set. Defaults to 50.", alias="pidMaxSessionsPerMinute")
     pid_batch_mode: Optional[PidBatchMode] = Field(default=None, description="How PID output maps to campaign rate. Total: direct rate. PerBatch: multiplied by active batch count. PerBatchTimeWeighted: multiplied by time-weighted batch count. Defaults to Total.", alias="pidBatchMode")
     drain_duration_seconds: Optional[StrictInt] = Field(default=None, description="Seconds before an item's time to live at which it stops serving new users. Defaults to following the serve timeout.", alias="drainDurationSeconds")
-    __properties: ClassVar[List[str]] = ["name", "criteria", "audienceId", "validationSetId", "startingElo", "maxResponses", "serveResponses", "serveToResponseRatio", "serveTimeoutSeconds", "minResponses", "featureFlags", "targetResponseCount", "pidProportionalGain", "pidIntegralGain", "pidDerivativeGain", "pidOutputOffset", "pidMinSessionsPerMinute", "pidMaxSessionsPerMinute", "pidBatchMode", "drainDurationSeconds"]
+    __properties: ClassVar[List[str]] = ["name", "criteria", "openRapid", "audienceId", "validationSetId", "startingElo", "maxResponses", "serveResponses", "serveToResponseRatio", "serveTimeoutSeconds", "minResponses", "featureFlags", "targetResponseCount", "pidProportionalGain", "pidIntegralGain", "pidDerivativeGain", "pidOutputOffset", "pidMinSessionsPerMinute", "pidMaxSessionsPerMinute", "pidBatchMode", "drainDurationSeconds"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -85,6 +87,9 @@ class CreateFlowEndpointInput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of open_rapid
+        if self.open_rapid:
+            _dict['openRapid'] = self.open_rapid.to_dict()
         # override the default output from pydantic by calling `to_dict()` of each item in feature_flags (list)
         _items = []
         if self.feature_flags:
@@ -92,6 +97,11 @@ class CreateFlowEndpointInput(LazyValidatedModel):
                 if _item_feature_flags:
                     _items.append(_item_feature_flags.to_dict())
             _dict['featureFlags'] = _items
+        # set to None if criteria (nullable) is None
+        # and model_fields_set contains the field
+        if self.criteria is None and "criteria" in self.model_fields_set:
+            _dict['criteria'] = None
+
         # set to None if audience_id (nullable) is None
         # and model_fields_set contains the field
         if self.audience_id is None and "audience_id" in self.model_fields_set:
@@ -196,6 +206,7 @@ class CreateFlowEndpointInput(LazyValidatedModel):
         _data = {
             "name": obj.get("name"),
             "criteria": obj.get("criteria"),
+            "openRapid": OpenRankingRapid.from_dict(obj["openRapid"]) if obj.get("openRapid") is not None else None,
             "audienceId": obj.get("audienceId"),
             "validationSetId": obj.get("validationSetId"),
             "startingElo": obj.get("startingElo"),

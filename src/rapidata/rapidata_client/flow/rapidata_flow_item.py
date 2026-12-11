@@ -8,6 +8,11 @@ from rapidata.rapidata_client.flow.classify_flow_item_result import (
     ClassifyFlowItemResult,
 )
 from rapidata.rapidata_client.flow.flow_item_result import FlowItemResult
+from rapidata.rapidata_client.flow.open_flow_item_result import (
+    OpenResponse,
+    OpenResultRow,
+    RapidataRawResults,
+)
 from rapidata.service.openapi_service import OpenAPIService
 
 
@@ -18,6 +23,9 @@ if TYPE_CHECKING:
     )
     from rapidata.rapidata_client.flow._flow_type import FlowType
     import pandas as pd
+
+
+_RAW_RESULTS_PAGE_SIZE = 100
 
 
 class RapidataFlowItem:
@@ -95,6 +103,64 @@ class RapidataFlowItem:
                 return self._get_ranking_results()
             return self._get_classify_results()
 
+    def get_raw_results(self) -> RapidataRawResults:
+        """Get every response of this flow item, one row per rapid, with each answer as submitted.
+
+        Waits until the flow item has reached a terminal state. Works for classify, Open and
+        ranking flow items. Each answer is the stored result JSON: for an Open rapid, what the
+        bundle submitted.
+
+        Returns:
+            RapidataRawResults: One row per rapid with its inputs and every response;
+                export with ``to_pandas()``, ``to_json()`` or ``to_csv()``.
+        """
+        with tracer.start_as_current_span("RapidataFlowItem.get_raw_results"):
+            from rapidata.api_client.models.flow_item_state import FlowItemState
+
+            logger.debug("Getting raw results for flow item '%s'", self.id)
+            self._wait_for_state(
+                target_states=[
+                    FlowItemState.COMPLETED,
+                    FlowItemState.FAILED,
+                    FlowItemState.STOPPED,
+                    FlowItemState.INCOMPLETE,
+                ],
+                check_interval=1,
+                status_message="Flow item '%s' is in state %s, waiting for completion...",
+            )
+
+            rows = RapidataRawResults()
+            page = 1
+            while True:
+                result = self._openapi_service.flow.flow_item_api.flow_item_flow_item_id_raw_results_get(
+                    flow_item_id=self.id,
+                    page=page,
+                    page_size=_RAW_RESULTS_PAGE_SIZE,
+                )
+                rows.extend(
+                    OpenResultRow(
+                        identifier=(
+                            row.identifier
+                            if isinstance(row.identifier, list)
+                            else str(row.identifier)
+                        ),
+                        private_metadata=row.private_metadata,
+                        inputs=row.inputs,
+                        responses=[
+                            OpenResponse(
+                                user_id=response.user_id,
+                                user_score=response.user_score,
+                                answer=response.answer,
+                            )
+                            for response in row.responses
+                        ],
+                    )
+                    for row in result.items
+                )
+                if result.total_pages is None or page >= result.total_pages:
+                    return rows
+                page += 1
+
     def _get_ranking_results(self) -> FlowItemResult:
         results = self._openapi_service.flow.ranking_flow_item_api.flow_ranking_item_flow_item_id_results_get(
             flow_item_id=self.id,
@@ -111,21 +177,36 @@ class RapidataFlowItem:
         )
 
     def _get_classify_results(self) -> ClassifyFlowItemResult:
-        from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
-
-        results = self._openapi_service.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get(
-            flow_item_id=self.id,
+        from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import (
+            IFlowRapidBlueprintClassifyBlueprint,
         )
+        from rapidata.api_client.models.i_flow_rapid_blueprint_open_blueprint import (
+            IFlowRapidBlueprintOpenBlueprint,
+        )
+        from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
 
         # The backend's distribution omits categories nobody chose; fill them
         # in client-side until it returns the full blueprint itself.
         flow_response = self._openapi_service.flow.flow_api.flow_flow_id_get(
             flow_id=self.flow_id,
         )
-        category_values = (
-            [category.value for category in flow_response.blueprint.categories]
+        blueprint = (
+            flow_response.blueprint.actual_instance
             if isinstance(flow_response, IFlowSimpleFlow)
+            else None
+        )
+        if isinstance(blueprint, IFlowRapidBlueprintOpenBlueprint):
+            raise ValueError(
+                "Open flow items have no aggregated results; use get_raw_results()."
+            )
+        category_values = (
+            [category.value for category in blueprint.categories]
+            if isinstance(blueprint, IFlowRapidBlueprintClassifyBlueprint)
             else []
+        )
+
+        results = self._openapi_service.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get(
+            flow_item_id=self.id,
         )
 
         datapoints = {}

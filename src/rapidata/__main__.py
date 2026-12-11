@@ -42,6 +42,7 @@ SKILL_GUIDES: dict[str, str] = {
     "filters": "filters.md",
     "flows": "flows.md",
     "flows-for-preference-data": "flows-for-preference-data.md",
+    "open-flows": "open-flows.md",
     "signals": "signals.md",
     "billing": "billing.md",
     "capabilities": "capabilities.md",
