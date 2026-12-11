@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.origin import Origin
 from rapidata.api_client.models.prompt_processing_status import PromptProcessingStatus
@@ -40,7 +40,8 @@ class GetPromptsByBenchmarkEndpointOutput(LazyValidatedModel):
     tags: List[Tag]
     origin: Optional[Origin] = Field(default=None, description="Where the prompt came from, if known.")
     processing_status: PromptProcessingStatus = Field(description="Whether the prompt's English text is filled in; only Ready prompts reach generation and runs.", alias="processingStatus")
-    __properties: ClassVar[List[str]] = ["id", "englishPrompt", "originalPrompt", "segments", "identifier", "createdAt", "tags", "origin", "processingStatus"]
+    sort_index: Optional[StrictInt] = Field(default=None, alias="sortIndex")
+    __properties: ClassVar[List[str]] = ["id", "englishPrompt", "originalPrompt", "segments", "identifier", "createdAt", "tags", "origin", "processingStatus", "sortIndex"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -104,6 +105,11 @@ class GetPromptsByBenchmarkEndpointOutput(LazyValidatedModel):
         if self.original_prompt is None and "original_prompt" in self.model_fields_set:
             _dict['originalPrompt'] = None
 
+        # set to None if sort_index (nullable) is None
+        # and model_fields_set contains the field
+        if self.sort_index is None and "sort_index" in self.model_fields_set:
+            _dict['sortIndex'] = None
+
         return _dict
 
     @classmethod
@@ -124,7 +130,8 @@ class GetPromptsByBenchmarkEndpointOutput(LazyValidatedModel):
             "createdAt": obj.get("createdAt"),
             "tags": [Tag.from_dict(_item) for _item in obj["tags"]] if obj.get("tags") is not None else None,
             "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None,
-            "processingStatus": obj.get("processingStatus")
+            "processingStatus": obj.get("processingStatus"),
+            "sortIndex": obj.get("sortIndex")
         }
         try:
             _obj = cls.model_validate(_data)
