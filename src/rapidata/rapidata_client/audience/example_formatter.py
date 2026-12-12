@@ -6,8 +6,10 @@ if TYPE_CHECKING:
     from rapidata.api_client.models.query_examples_for_audience_endpoint_output import (
         QueryExamplesForAudienceEndpointOutput,
     )
+    from rapidata.api_client.models.example_box_shape import ExampleBoxShape
     from rapidata.api_client.models.i_asset import IAsset
     from rapidata.api_client.models.i_example_truth import IExampleTruth
+    from rapidata.rapidata_client.validation.rapids.box import Box
 
 
 class ExampleFormatter:
@@ -70,10 +72,48 @@ class ExampleFormatter:
         from rapidata.api_client.models.i_example_truth_compare_example_truth import (
             IExampleTruthCompareExampleTruth,
         )
+        from rapidata.api_client.models.i_example_truth_line_example_truth import (
+            IExampleTruthLineExampleTruth,
+        )
+        from rapidata.api_client.models.i_example_truth_locate_example_truth import (
+            IExampleTruthLocateExampleTruth,
+        )
+        from rapidata.api_client.models.i_example_truth_transcription_example_truth import (
+            IExampleTruthTranscriptionExampleTruth,
+        )
 
         instance = truth.actual_instance
         if isinstance(instance, IExampleTruthClassifyExampleTruth):
             return str(instance.correct_categories)
         if isinstance(instance, IExampleTruthCompareExampleTruth):
             return instance.winner_id
+        if isinstance(
+            instance, (IExampleTruthLocateExampleTruth, IExampleTruthLineExampleTruth)
+        ):
+            return str(
+                [
+                    ExampleFormatter._convert_to_box(shape)
+                    for shape in instance.bounding_boxes or []
+                ]
+            )
+        if isinstance(instance, IExampleTruthTranscriptionExampleTruth):
+            return str(
+                [(word.word_index, word.word) for word in instance.correct_words]
+            )
         return None
+
+    @staticmethod
+    def _convert_to_box(shape: ExampleBoxShape) -> Box:
+        """The box in image ratios, as add_locate_example and add_draw_example take it."""
+        from rapidata.rapidata_client.validation.rapids.box import Box
+
+        def to_ratio(percent: float | None) -> float:
+            return round((percent or 0) / 100, 4)
+
+        # model_construct: a stored box the validators would refuse must not fail the listing.
+        return Box.model_construct(
+            x_min=to_ratio(shape.x_min),
+            y_min=to_ratio(shape.y_min),
+            x_max=to_ratio(shape.x_max),
+            y_max=to_ratio(shape.y_max),
+        )
