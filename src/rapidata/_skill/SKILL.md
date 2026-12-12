@@ -11,7 +11,7 @@ Rapidata connects you with human labelers. Run `pip install -U rapidata` (or `uv
 
 Follow these for every job definition, audience example and leaderboard. The SDK only rejects instructions over 250 and contexts over 400 characters; design to the limits below.
 
-1. **Keep `responses_per_datapoint` at 10 or more.** Never lower it to cut cost; label fewer datapoints instead. Comparisons: keep the default `AdaptiveStopping()`.
+1. **Keep `responses_per_datapoint` at 10 or more.** The API rejects fewer; to cut cost, label fewer datapoints. Comparisons: keep the default `AdaptiveStopping()`.
 2. **Ask one short question about one criterion, in under 80 characters.** One job definition per aspect. Definitions and edge cases never go into the instruction.
 3. **Keep each context to one sentence under 150 characters**, holding only what the question checks. Never pass the full generation prompt. A benchmark prompt shown to labelers is a context too.
 4. **Use plain words that translate cleanly** in the instruction, context and answer options.
