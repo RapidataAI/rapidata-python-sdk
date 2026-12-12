@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from rapidata.service.services.translation_service import TranslationService
     from rapidata.service.services.payment_service import PaymentService
     from rapidata.service.services.pipeline_service import PipelineService
+    from rapidata.service.services.organization_service import OrganizationService
 
 
 class OpenAPIService:
@@ -82,6 +83,7 @@ class OpenAPIService:
         self._translation: TranslationService | None = None
         self._payment: PaymentService | None = None
         self._pipeline: PipelineService | None = None
+        self._organization: OrganizationService | None = None
 
         if token or token_file:
             if token is None:
@@ -237,6 +239,13 @@ class OpenAPIService:
             from rapidata.service.services.pipeline_service import PipelineService
             self._pipeline = PipelineService(self.api_client)
         return self._pipeline
+
+    @property
+    def organization(self) -> OrganizationService:
+        if self._organization is None:
+            from rapidata.service.services.organization_service import OrganizationService
+            self._organization = OrganizationService(self.api_client)
+        return self._organization
 
     def _get_rapidata_package_version(self):
         """
