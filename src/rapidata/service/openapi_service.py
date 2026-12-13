@@ -99,7 +99,8 @@ class OpenAPIService:
             logger.debug("Token authentication setup complete")
             return
 
-        if not client_id or not client_secret:
+        credentials_are_saved = not client_id or not client_secret
+        if credentials_are_saved:
             logger.debug(
                 "Client ID and secret not provided, fetching from credential manager"
             )
@@ -117,7 +118,8 @@ class OpenAPIService:
                 leeway=leeway,
             )
         except OAuthError as e:
-            if e.error != "invalid_client":
+            # Credentials the caller passed are theirs to fix: the saved login stays, no browser opens.
+            if e.error != "invalid_client" or not credentials_are_saved:
                 raise
             logger.warning(
                 "Invalid client credentials detected, resetting and retrying: %s", e
