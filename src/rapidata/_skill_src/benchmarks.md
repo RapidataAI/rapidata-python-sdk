@@ -93,7 +93,7 @@ participant = benchmark.add_model(
 participant.run()       # Submit one participant (via the batch endpoint as a batch of one).
                         # Submission always completes; if the benchmark has a minimum-samples-per-prompt
                         # gate, any prompt filled below it is logged via logger.warning (advisory, not a rejection).
-benchmark.run()         # Submit all unsubmitted (CREATED or SUBMITTABLE) participants in a single batch request
+benchmark.run()         # Submit all SUBMITTABLE participants (samples uploaded, not submitted) in one batch request
                         # (chunked at 100 ids). Batching evaluates them symmetrically as one run —
                         # each model compared against every other and against the already-submitted
                         # field (two candidates never) — rather than as separate per-participant runs.
@@ -399,7 +399,8 @@ for p in benchmark.participants:
 # min_assets_per_prompt must be an int >= 2 (bool is rejected).
 benchmark.update(min_assets_per_prompt=4)
 
-# Submit all CREATED and SUBMITTABLE participants in a single batch request. They
+# Submit all SUBMITTABLE participants in a single batch request; one without samples
+# (CREATED) is skipped with a warning. They
 # are evaluated symmetrically as one run — each model is compared against every other
 # and against the benchmark's already-submitted field, rather than as separate
 # per-participant runs.

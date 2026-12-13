@@ -1116,9 +1116,11 @@ class RapidataBenchmark:
             )
 
     def run(self) -> None:
-        """Submits all participants that are in `CREATED` state.
+        """Submits all participants that hold samples and are not submitted yet (`SUBMITTABLE`).
 
         This is a convenience method to submit all unsubmitted participants at once.
+        A participant without samples (`CREATED`) cannot be submitted: it is
+        left out and named in a warning.
 
         Unlike submitting each participant individually, a batch is evaluated
         symmetrically as one run: every participant is compared against every
@@ -1130,13 +1132,27 @@ class RapidataBenchmark:
         )
 
         with tracer.start_as_current_span("RapidataBenchmark.run"):
-            created = [
-                p
-                for p in self.participants
-                if p.status
-                in [ParticipantStatus.CREATED, ParticipantStatus.SUBMITTABLE]
+            # Read again: the cached list misses deletions and uploads made on the participants.
+            held = {p.id: p for p in self.__participants}
+            self.__participants = []
+            participants = self.participants
+
+            without_samples = [
+                p for p in participants if p.status == ParticipantStatus.CREATED
             ]
-            logger.info(f"Submitting {len(created)} participants in CREATED state")
+            if without_samples:
+                logger.warning(
+                    "%d participant(s) hold no samples and were not submitted: %s. "
+                    "Upload their media with `participant.retry_missing(media, identifiers)` "
+                    "or remove them with `participant.delete()`.",
+                    len(without_samples),
+                    ", ".join(f"'{p.name}'" for p in without_samples),
+                )
+
+            created = [
+                p for p in participants if p.status == ParticipantStatus.SUBMITTABLE
+            ]
+            logger.info(f"Submitting {len(created)} participants")
 
             name_by_id = {p.id: p.name for p in created}
             min_assets_per_prompt: int | None = None
@@ -1150,7 +1166,9 @@ class RapidataBenchmark:
                     )
                 )
                 for participant in batch:
-                    participant._status = ParticipantStatus.SUBMITTED
+                    held.get(participant.id, participant)._status = (
+                        ParticipantStatus.SUBMITTED
+                    )
 
                 warning = result.min_assets_per_prompt_warning
                 if warning is not None:

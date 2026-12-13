@@ -328,7 +328,7 @@ for participant in benchmark.participants:
 
 ### Submitting Participants
 
-When using `add_model`, participants are created in the `CREATED` state and are not yet submitted for evaluation. You can submit them individually or in bulk:
+When using `add_model`, participants are not yet submitted for evaluation: with their media uploaded they are in the `SUBMITTABLE` state. You can submit them individually or in bulk:
 
 ```python
 # Submit a single participant
@@ -342,7 +342,7 @@ participant.run()
 # Or add multiple models and submit them all at once
 benchmark.add_model(name="ModelB", media=["https://example.com/img2.png"], identifiers=["scene_1"])
 benchmark.add_model(name="ModelC", media=["https://example.com/img3.png"], identifiers=["scene_1"])
-benchmark.run()  # Submits all CREATED participants in a single batch request
+benchmark.run()  # Submits all SUBMITTABLE participants in a single batch request
 ```
 
 Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.
