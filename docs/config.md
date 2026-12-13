@@ -42,6 +42,8 @@ logger.info("This will be shown") # (2)!
 
 !!! note
     Rapidata SDK tracking is limited exclusively to SDK-generated logs and traces. No other data is collected.
+    They are sent to `otlp-sdk.rapidata.ai`. On a network that blocks this host, set `enable_otlp` to `False`
+    (or `RAPIDATA_enable_otlp=false`): otherwise a script waits up to 10 seconds at exit before the export gives up.
 
 ### Upload Configuration Options
 
