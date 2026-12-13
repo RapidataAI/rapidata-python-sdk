@@ -87,11 +87,11 @@ def test_participants_of_an_empty_benchmark() -> None:
     assert benchmark.participants == []
 
 
-def test_run_submits_created_participants_from_a_later_page() -> None:
+def test_run_submits_submittable_participants_from_a_later_page() -> None:
     benchmark = _make_benchmark(
         [
             _make_page(range(100), ParticipantStatus.SUBMITTED, total_pages=2),
-            _make_page(range(100, 105), ParticipantStatus.CREATED, total_pages=2),
+            _make_page(range(100, 105), ParticipantStatus.SUBMITTABLE, total_pages=2),
         ]
     )
 
