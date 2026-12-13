@@ -1059,22 +1059,44 @@ class RapidataBenchmark:
                             "... and %s more failed upload(s). Enable INFO logging to see each one.",
                             len(failed_uploads) - _MAX_REPORTED_FAILURES,
                         )
-                    logger.warning(
-                        "Some uploads failed. The model evaluation may be incomplete. "
-                        "Call `participant.retry_missing(media, identifiers)` to try "
-                        "again, or `participant.missing_counts(identifiers)` to see "
-                        "which identifiers are still short."
-                    )
+                    if successful_uploads:
+                        logger.warning(
+                            "Some uploads failed. The model evaluation may be incomplete. "
+                            "Call `participant.retry_missing(media, identifiers)` to try "
+                            "again, or `participant.missing_counts(identifiers)` to see "
+                            "which identifiers are still short."
+                        )
 
                 if len(successful_uploads) == 0:
                     raise RuntimeError(
-                        "No uploads were successful. The model evaluation will not be completed."
+                        "No uploads were successful. The model evaluation will not be completed. "
+                        f"{self._discard_participant_without_samples(participant)} Reasons: "
+                        + "; ".join(
+                            f"{failure.item}: {failure.error_message}"
+                            for failure in failed_uploads[:_MAX_REPORTED_FAILURES]
+                        )
                     )
 
             # Clear cache so next access re-fetches
             self.__participants = []
 
             return participant
+
+    @staticmethod
+    def _discard_participant_without_samples(participant: BenchmarkParticipant) -> str:
+        """Delete a participant the server holds no sample for, and say what became of it."""
+        try:
+            if participant._uploaded_identifier_counts():
+                return f"Participant '{participant.name}' ({participant.id}) holds samples and was kept."
+            participant.delete()
+        except Exception:
+            logger.warning(
+                "Could not delete the empty participant %s",
+                participant.id,
+                exc_info=True,
+            )
+            return f"The empty participant '{participant.name}' ({participant.id}) still exists."
+        return "Nothing was created: the empty participant was deleted."
 
     def update(self, min_assets_per_prompt: int | None = None) -> None:
         """Updates the benchmark's configuration.
