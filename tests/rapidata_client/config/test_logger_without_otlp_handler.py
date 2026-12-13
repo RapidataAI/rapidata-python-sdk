@@ -80,7 +80,7 @@ def test_attaches_the_logging_handler_when_resolved(
     )
     provider = MagicMock()
     monkeypatch.setattr(logger_module, "LoggerProvider", provider)
-    for name in ("set_logger_provider", "OTLPLogExporter", "BatchLogRecordProcessor"):
+    for name in ("OTLPLogExporter", "BatchLogRecordProcessor"):
         monkeypatch.setattr(logger_module, name, MagicMock())
 
     otlp_logger.warning("exported")
