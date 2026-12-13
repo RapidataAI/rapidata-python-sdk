@@ -145,10 +145,6 @@ class RapidataClient:
             asset (RapidataAssetManager): The RapidataAssetManager instance for
                 uploading media once and reusing the reference in job definitions.
         """
-        tracer.set_session_id(
-            uuid.UUID(int=random.Random().getrandbits(128), version=4).hex
-        )
-
         # Fall back to RAPIDATA_CLIENT_ID / RAPIDATA_CLIENT_SECRET /
         # RAPIDATA_ENVIRONMENT when the caller didn't pass them explicitly.
         # Empty env vars are treated as unset so we fall through to the
@@ -168,6 +164,11 @@ class RapidataClient:
         rapidata_config.logging.environment = environment
         if environment not in _OTLP_COLLECTOR_ENVIRONMENTS:
             rapidata_config.logging.enable_otlp = False
+
+        # After the environment is set: the first log line builds the exporter for that host.
+        tracer.set_session_id(
+            uuid.UUID(int=random.Random().getrandbits(128), version=4).hex
+        )
 
         with tracer.start_as_current_span("RapidataClient.__init__"):
             logger.debug("Checking version")
