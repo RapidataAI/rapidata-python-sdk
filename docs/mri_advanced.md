@@ -343,18 +343,16 @@ participant = benchmark.add_model(
 )
 participant.run()
 
-# Or add multiple models and submit them together
+# Or add multiple models and submit them all at once
 benchmark.add_model(name="ModelB", media=["https://example.com/img2.png"], identifiers=["scene_1"])
 benchmark.add_model(name="ModelC", media=["https://example.com/img3.png"], identifiers=["scene_1"])
-benchmark.run()
+benchmark.run()  # Submits all SUBMITTABLE participants in a single batch request
 ```
 
-`benchmark.run()` refreshes the participant list and submits only `SUBMITTABLE`
-participants in batches of up to 100 IDs per request. It skips participants
-without samples (`CREATED`) and names them in a warning.
+`benchmark.run()` sends up to 100 IDs per request and skips participants without
+samples (`CREATED`), naming them in a warning.
 
-Each batch starts a separate run. Models in the batch compete against one
-another and the previously submitted field. Two candidates never play each other.
+Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.
 
 ### Inspecting a Participant's Elo
 

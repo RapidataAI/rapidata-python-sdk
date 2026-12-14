@@ -89,21 +89,23 @@ participant = benchmark.add_model(
 ```
 
 ```python
-participant.run()  # Submit just this participant.
-
-# Or refresh the list and submit SUBMITTABLE participants in batches of up to 100 IDs.
-# benchmark.run() skips participants without samples (CREATED) and names them in a warning.
-benchmark.run()
+# Submit individually or all at once
+participant.run()       # Submit one participant (via the batch endpoint as a batch of one).
+                        # Submission always completes; if the benchmark has a minimum-samples-per-prompt
+                        # gate, any prompt filled below it is logged via logger.warning (advisory, not a rejection).
+benchmark.run()         # Submit all SUBMITTABLE participants in a single batch request
+                        # (chunked at 100 ids). Batching evaluates them symmetrically as one run —
+                        # each model compared against every other and against the already-submitted
+                        # field (two candidates never) — rather than as separate per-participant runs.
+                        # Participants without samples (CREATED) are skipped and named in a warning.
+                        # Emits a single aggregated logger.warning listing any participant that filled a
+                        # prompt below the benchmark's minimum-samples-per-prompt gate (advisory; submission still completes).
 
 # Update benchmark configuration (only passed args change; omitted ones keep their stored value)
 benchmark.update(
     min_assets_per_prompt=4,      # int >= 2 (bool rejected); ValueError otherwise
 )
 ```
-
-Each batch starts a separate run. Models in the batch compete against one another and the previously submitted field. Two candidates never play each other.
-
-Both submission methods log a warning for prompts below `min_assets_per_prompt`. This shortfall does not block submission.
 <!-- for: mcp -->
 - **Skipping the initial run:** never set `skip_initial_run: true` unless the user explicitly asks for it. The initial run evaluates the models already in the benchmark; skipping marks them submitted without comparing them, so a later run evaluates nothing.
 - **Batch submission:** submitting multiple unsubmitted models together evaluates them symmetrically in one run (each model compared against every other and the already-submitted field, while two candidates never play each other).
@@ -398,11 +400,17 @@ for p in benchmark.participants:
 # min_assets_per_prompt must be an int >= 2 (bool is rejected).
 benchmark.update(min_assets_per_prompt=4)
 
-# Submit SUBMITTABLE participants in batches of up to 100 IDs per request.
-# A warning names skipped participants without samples (CREATED).
+# Submit all SUBMITTABLE participants in a single batch request. They
+# are evaluated symmetrically as one run — each model is compared against every other
+# and against the benchmark's already-submitted field, rather than as separate
+# per-participant runs.
+# Participants without samples (CREATED) are skipped and named in a warning.
+#
+# The gate is advisory, not a rejection: submission always completes and participants
+# are marked SUBMITTED. If any submitted participant filled a prompt below the required
+# samples-per-prompt, run() emits a single aggregated logger.warning listing each
+# participant and its shortfall prompts, e.g. "DALL-E 3: 'mountain' (2/4)".
 benchmark.run()
 ```
-
-For submitted participants, `benchmark.run()` groups all prompts below the minimum into one warning, e.g. `DALL-E 3: 'mountain' (2/4)`.
 <!-- for: mcp -->
 Changing the budget applies to future evaluations — already-computed standings are not recomputed. Changing `vote_aggregation` re-counts already-collected responses immediately (no re-evaluation needed). `included_tags` and `excluded_tags` are fixed at creation — create a new leaderboard to re-scope.

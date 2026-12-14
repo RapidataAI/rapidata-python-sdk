@@ -1125,11 +1125,11 @@ class RapidataBenchmark:
     def run(self) -> None:
         """Submits `SUBMITTABLE` participants in batches of up to 100.
 
-        Refreshes the participant list and skips participants without samples
-        (`CREATED`), naming them in a warning.
+        Participants without samples (`CREATED`) are left out and named in a warning.
 
-        Each batch is evaluated as one run. Models compete against one another
-        and the previously submitted field. Two candidates never play each other.
+        Unlike submitting each participant individually, a batch is evaluated
+        symmetrically as one run: every participant is compared against every
+        other and against the benchmark's already-submitted field.
         """
         from rapidata.api_client.models.participant_status import ParticipantStatus
         from rapidata.api_client.models.submit_participants_endpoint_input import (

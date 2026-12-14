@@ -148,13 +148,12 @@ participant.upload_media(
 # Submit the individual participant
 participant.run()
 
-# Or submit the benchmark's ready participants
+# Or submit all unsubmitted participants at once
 benchmark.run()
 ```
 
-`benchmark.run()` refreshes the participant list and submits only `SUBMITTABLE`
-participants in batches of up to 100 IDs per request. It skips participants
-without samples (`CREATED`) and names them in a warning.
+`benchmark.run()` submits only `SUBMITTABLE` participants in batches of up to 100 IDs
+and skips participants without samples (`CREATED`), naming them in a warning.
 
 ### Update participant metadata
 
