@@ -12,7 +12,7 @@ from opentelemetry.sdk.resources import Resource
 from rapidata import __version__
 from rapidata._agent_hint import agent_trace_attributes, detected_coding_agent
 from .logging_config import LoggingConfig, register_config_handler
-from ._telemetry import OTEL_SERVICE_NAME
+from ._telemetry import OTEL_SERVICE_NAME, OTLP_EXPORT_TIMEOUT_SECONDS
 from rapidata.rapidata_client.config import logger
 from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
 
@@ -196,7 +196,7 @@ class RapidataTracer:
 
                 exporter = OTLPSpanExporter(
                     endpoint=f"https://otlp-sdk.{self._environment}/v1/traces",
-                    timeout=30,
+                    timeout=OTLP_EXPORT_TIMEOUT_SECONDS,
                 )
 
                 span_processor = BatchSpanProcessor(exporter)

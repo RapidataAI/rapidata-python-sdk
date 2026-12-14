@@ -5,12 +5,10 @@ from typing import Protocol, runtime_checkable
 
 try:
     from opentelemetry.exporter.otlp.proto.http.log_exporter import OTLPLogExporter
-    from opentelemetry.logs import set_logger_provider
     from opentelemetry.sdk import logs as otel_sdk_logs
     from opentelemetry.sdk.logs import LoggerProvider
     from opentelemetry.sdk.logs.export import BatchLogRecordProcessor
 except ImportError:
-    from opentelemetry._logs import set_logger_provider
     from opentelemetry.exporter.otlp.proto.http._log_exporter import OTLPLogExporter
     from opentelemetry.sdk import _logs as otel_sdk_logs
     from opentelemetry.sdk._logs import LoggerProvider
@@ -19,7 +17,7 @@ except ImportError:
 from opentelemetry.sdk.resources import Resource
 from rapidata import __version__
 from .logging_config import LoggingConfig, register_config_handler
-from ._telemetry import OTEL_SERVICE_NAME
+from ._telemetry import OTEL_SERVICE_NAME, OTLP_EXPORT_TIMEOUT_SECONDS
 
 
 def _resolve_logging_handler() -> Callable[..., logging.Handler] | None:
@@ -100,11 +98,10 @@ class RapidataLogger:
                         }
                     ),
                 )
-                set_logger_provider(logger_provider)
 
                 exporter = OTLPLogExporter(
                     endpoint=f"https://otlp-sdk.{self._environment}/v1/logs",
-                    timeout=30,
+                    timeout=OTLP_EXPORT_TIMEOUT_SECONDS,
                 )
 
                 processor = BatchLogRecordProcessor(
