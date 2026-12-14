@@ -53,6 +53,9 @@ if TYPE_CHECKING:
     from rapidata.api_client.models.get_prompts_by_benchmark_endpoint_output import (
         GetPromptsByBenchmarkEndpointOutput,
     )
+    from rapidata.api_client.models.query_participants_by_benchmark_endpoint_output import (
+        QueryParticipantsByBenchmarkEndpointOutput,
+    )
     from rapidata.api_client.models.i_asset import IAsset
     from rapidata.api_client.models.i_asset_file_asset import IAssetFileAsset
     from rapidata.rapidata_client.settings import RapidataSetting
@@ -400,49 +403,53 @@ class RapidataBenchmark:
     @property
     def participants(self) -> list[BenchmarkParticipant]:
         """Returns the participants that are registered for the benchmark."""
+        return self.__participants or self._refresh_participants()
+
+    def _refresh_participants(self) -> list[BenchmarkParticipant]:
         from rapidata.rapidata_client.benchmark.participant.participant import (
             BenchmarkParticipant,
         )
 
         with tracer.start_as_current_span("RapidataBenchmark.participants"):
-            if not self.__participants:
-                participants: list[BenchmarkParticipant] = []
-                current_page = 1
+            items: list[QueryParticipantsByBenchmarkEndpointOutput] = []
+            current_page = 1
+            while True:
+                result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get(
+                    benchmark_id=self.id,
+                    page=current_page,
+                    page_size=100,
+                    sort=["id"],
+                )
+                if result.total_pages is None:
+                    raise ValueError(
+                        "An error occurred while fetching participants: total_pages is None"
+                    )
+                items.extend(result.items)
+                if current_page >= result.total_pages:
+                    break
+                current_page += 1
 
-                while True:
-                    result = self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get(
+            # Callers can hold these objects across a failed batch and a retry.
+            cached = {p.id: p for p in self.__participants}
+            participants: list[BenchmarkParticipant] = []
+            for item in items:
+                participant = cached.get(item.id)
+                if participant is None:
+                    participant = BenchmarkParticipant(
+                        name=item.name,
+                        id=item.id,
+                        openapi_service=self._openapi_service,
                         benchmark_id=self.id,
-                        page=current_page,
-                        page_size=100,
-                        sort=["id"],
                     )
+                else:
+                    participant.name = item.name
+                participant._status = item.status
+                participant.price = item.cost
+                participant.price_unit = to_price_unit(item.cost_unit)
+                participants.append(participant)
 
-                    if result.total_pages is None:
-                        raise ValueError(
-                            "An error occurred while fetching participants: total_pages is None"
-                        )
-
-                    participants.extend(
-                        BenchmarkParticipant(
-                            name=p.name,
-                            id=p.id,
-                            openapi_service=self._openapi_service,
-                            benchmark_id=self.id,
-                            status=p.status,
-                            price=p.cost,
-                            price_unit=to_price_unit(p.cost_unit),
-                        )
-                        for p in result.items
-                    )
-
-                    if current_page >= result.total_pages:
-                        break
-
-                    current_page += 1
-
-                self.__participants = participants
-
-            return self.__participants
+            self.__participants = participants
+            return participants
 
     @staticmethod
     def _validate_and_pair_prompts(
@@ -1116,15 +1123,13 @@ class RapidataBenchmark:
             )
 
     def run(self) -> None:
-        """Submits all participants that hold samples and are not submitted yet (`SUBMITTABLE`).
+        """Submits `SUBMITTABLE` participants in batches of up to 100.
 
-        This is a convenience method to submit all unsubmitted participants at once.
-        A participant without samples (`CREATED`) cannot be submitted: it is
-        left out and named in a warning.
+        Refreshes the participant list and skips participants without samples
+        (`CREATED`), naming them in a warning.
 
-        Unlike submitting each participant individually, a batch is evaluated
-        symmetrically as one run: every participant is compared against every
-        other and against the benchmark's already-submitted field.
+        Each batch is evaluated as one run. Models compete against one another
+        and the previously submitted field. Two candidates never play each other.
         """
         from rapidata.api_client.models.participant_status import ParticipantStatus
         from rapidata.api_client.models.submit_participants_endpoint_input import (
@@ -1132,10 +1137,7 @@ class RapidataBenchmark:
         )
 
         with tracer.start_as_current_span("RapidataBenchmark.run"):
-            # Read again: the cached list misses deletions and uploads made on the participants.
-            held = {p.id: p for p in self.__participants}
-            self.__participants = []
-            participants = self.participants
+            participants = self._refresh_participants()
 
             without_samples = [
                 p for p in participants if p.status == ParticipantStatus.CREATED
@@ -1149,26 +1151,24 @@ class RapidataBenchmark:
                     ", ".join(f"'{p.name}'" for p in without_samples),
                 )
 
-            created = [
+            submittable = [
                 p for p in participants if p.status == ParticipantStatus.SUBMITTABLE
             ]
-            logger.info(f"Submitting {len(created)} participants")
+            logger.info(f"Submitting {len(submittable)} participants")
 
-            name_by_id = {p.id: p.name for p in created}
+            name_by_id = {p.id: p.name for p in submittable}
             min_assets_per_prompt: int | None = None
             underfilled: list[tuple[str, list]] = []
 
-            for start in range(0, len(created), _SUBMIT_BATCH_SIZE):
-                batch = created[start : start + _SUBMIT_BATCH_SIZE]
+            for start in range(0, len(submittable), _SUBMIT_BATCH_SIZE):
+                batch = submittable[start : start + _SUBMIT_BATCH_SIZE]
                 result = self._openapi_service.leaderboard.participant_api.participants_submit_post(
                     submit_participants_endpoint_input=SubmitParticipantsEndpointInput(
                         participantIds=[p.id for p in batch]
                     )
                 )
                 for participant in batch:
-                    held.get(participant.id, participant)._status = (
-                        ParticipantStatus.SUBMITTED
-                    )
+                    participant._status = ParticipantStatus.SUBMITTED
 
                 warning = result.min_assets_per_prompt_warning
                 if warning is not None:
@@ -1198,9 +1198,6 @@ class RapidataBenchmark:
                     min_assets_per_prompt,
                     lines,
                 )
-
-            # Clear cache so next access re-fetches
-            self.__participants = []
 
     def view(self) -> None:
         """

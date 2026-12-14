@@ -328,7 +328,11 @@ for participant in benchmark.participants:
 
 ### Submitting Participants
 
-When using `add_model`, participants are not yet submitted for evaluation: with their media uploaded they are in the `SUBMITTABLE` state. You can submit them individually or in bulk:
+`add_model()` uploads samples without submitting the participant. When the server
+saves the first sample, it moves the participant from `CREATED` to `SUBMITTABLE`.
+On the object returned by `add_model()`, `participant.status` still shows the state
+at creation (`CREATED`). Read `benchmark.participants` just after `add_model()` to
+see the server state.
 
 ```python
 # Submit a single participant
@@ -339,13 +343,18 @@ participant = benchmark.add_model(
 )
 participant.run()
 
-# Or add multiple models and submit them all at once
+# Or add multiple models and submit them together
 benchmark.add_model(name="ModelB", media=["https://example.com/img2.png"], identifiers=["scene_1"])
 benchmark.add_model(name="ModelC", media=["https://example.com/img3.png"], identifiers=["scene_1"])
-benchmark.run()  # Submits all SUBMITTABLE participants in a single batch request
+benchmark.run()
 ```
 
-Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.
+`benchmark.run()` refreshes the participant list and submits only `SUBMITTABLE`
+participants in batches of up to 100 IDs per request. It skips participants
+without samples (`CREATED`) and names them in a warning.
+
+Each batch starts a separate run. Models in the batch compete against one
+another and the previously submitted field. Two candidates never play each other.
 
 ### Inspecting a Participant's Elo
 
