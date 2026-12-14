@@ -69,8 +69,8 @@ from rapidata import rapidata_config, logger, CompressionConfig
 rapidata_config.logging.level = "INFO"       # DEBUG, INFO, WARNING, ERROR, CRITICAL
 rapidata_config.logging.log_file = "/path/to/log.txt"
 rapidata_config.logging.silent_mode = False  # also suppresses the dashboard preview link printed on job creation
-rapidata_config.logging.enable_otlp = True   # OpenTelemetry tracing (auto-disabled for environments without an OTLP collector — only rapidata.ai and rabbitdata.ch have one). Defaults to True, except under pytest (where it defaults to False); can also be disabled via RAPIDATA_DISABLE_OTLP=1, or forced on by passing it explicitly
-rapidata_config.logging.environment = "rapidata.ai"  # API environment; derives the OTLP collector host (otlp-sdk.<environment>). Set automatically by RapidataClient from its environment
+rapidata_config.logging.enable_otlp = True   # Allow log and trace export. Defaults to False under pytest or with RAPIDATA_DISABLE_OTLP=1, otherwise True.
+rapidata_config.logging.environment          # RapidataClient sets this automatically for otlp-sdk.<environment>.
 
 # Upload tuning
 rapidata_config.upload.maxWorkers = 25        # Concurrent upload threads (warns above 200)
@@ -92,6 +92,8 @@ rapidata_config.upload.checkForExplicitContent = None  # None = account default,
 client.clear_all_caches()
 client.reset_credentials()
 ```
+
+Only `rapidata.ai` and `rabbitdata.ch` have collectors. Create the client before using `logger` so the first log goes to the intended collector. Using clients for different environments stops log and trace export for the rest of the process, even if you set `enable_otlp` to `True` later.
 
 `CompressionConfig` fields (all default `None` = defer to server):
 

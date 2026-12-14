@@ -63,12 +63,12 @@ class RapidataLogger:
         self._otlp_initialized = False
         self._init_lock = threading.Lock()
         self._otlp_handler = None
-        self._otlp_enabled = True  # Default to enabled
+        self._otlp_enabled = True
         self._otlp_attached = False
         self._environment = "rapidata.ai"
+        self._mixed_environments = False
         self._own_handlers: list[logging.Handler] = []
 
-        # Register this logger to receive configuration updates
         register_config_handler(self._handle_config_update)
 
     def _handle_config_update(self, config: LoggingConfig) -> None:
@@ -127,33 +127,36 @@ class RapidataLogger:
 
     def _update_logger(self, config: LoggingConfig) -> None:
         """Update the logger based on the new configuration."""
-        self._otlp_enabled = config.enable_otlp
-        self._otlp_attached = False
-        self._environment = config.environment
+        with self._init_lock:
+            # Either client can keep logging even after the configuration switches back.
+            if not self._otlp_initialized:
+                self._environment = config.environment
+            elif self._environment != config.environment:
+                self._mixed_environments = True
+            self._otlp_enabled = (
+                config.should_export_otlp() and not self._mixed_environments
+            )
+            self._otlp_attached = False
+            if self._otlp_handler is not None:
+                self._logger.removeHandler(self._otlp_handler)
 
-        # Console handler with configurable level
         console_handler = logging.StreamHandler()
         console_level = getattr(logging, config.level.upper())
         console_handler.setLevel(console_level)
         console_formatter = logging.Formatter(config.format)
         console_handler.setFormatter(console_formatter)
 
-        # Configure the logger
         self._logger.setLevel(logging.DEBUG)  # Logger must allow DEBUG for OTLP
 
         # Replace only the handlers this class added: the application's own stay attached.
         for handler in self._own_handlers:
             self._logger.removeHandler(handler)
             handler.close()
-        if self._otlp_handler is not None:
-            self._logger.removeHandler(self._otlp_handler)
-
         self._own_handlers = [console_handler]
 
-        # Add file handler if log_file is provided
         if config.log_file:
             file_handler = logging.FileHandler(config.log_file)
-            file_handler.setLevel(console_level)  # Use same level as console
+            file_handler.setLevel(console_level)
             file_formatter = logging.Formatter(config.format)
             file_handler.setFormatter(file_formatter)
             self._own_handlers.append(file_handler)
@@ -167,9 +170,10 @@ class RapidataLogger:
             return
 
         self._ensure_otlp_initialized()
-        if self._otlp_handler and self._otlp_handler not in self._logger.handlers:
-            self._logger.addHandler(self._otlp_handler)
-        self._otlp_attached = True
+        with self._init_lock:
+            if self._otlp_enabled and self._otlp_handler is not None:
+                self._logger.addHandler(self._otlp_handler)
+            self._otlp_attached = True
 
     def __getattr__(self, name: str) -> object:
         """Delegate attribute access to the underlying logger."""

@@ -4,10 +4,12 @@ import os
 import sys
 from typing import Any, Callable
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, PrivateAttr, model_validator
 
 from rapidata.rapidata_client.config import logger
 from rapidata.rapidata_client.config._env_utils import apply_env_overrides
+
+_OTLP_COLLECTOR_ENVIRONMENTS = frozenset({"rapidata.ai", "rabbitdata.ch"})
 
 
 def _running_under_pytest() -> bool:
@@ -24,10 +26,7 @@ def _default_enable_otlp() -> bool:
     return not _running_under_pytest()
 
 
-# Type alias for config update handlers
 ConfigUpdateHandler = Callable[["LoggingConfig"], None]
-
-# Global list to store registered handlers
 _config_handlers: list[ConfigUpdateHandler] = []
 
 
@@ -51,9 +50,9 @@ class LoggingConfig(BaseModel):
         log_file (str | None): The logging file. Defaults to None.
         format (str): The logging format. Defaults to "%(asctime)s - %(name)s - %(levelname)s - %(message)s".
         silent_mode (bool): Whether to disable the prints and progress bars. Does NOT affect the logging. Defaults to False.
-        enable_otlp (bool): Whether to enable OpenTelemetry trace logs. Defaults to True,
-            except under pytest, where it defaults to False. Can also be disabled via the
-            RAPIDATA_DISABLE_OTLP=1 environment variable, or forced on by passing it explicitly.
+        enable_otlp (bool): Allow OpenTelemetry logs and traces. Defaults to True except
+            under pytest or with RAPIDATA_DISABLE_OTLP=1. Clients targeting different
+            environments stop export for the rest of the process.
         environment (str): The API environment the client targets, used to derive the
             OTLP collector host (``otlp-sdk.<environment>``). Set by RapidataClient.
     """
@@ -71,10 +70,23 @@ class LoggingConfig(BaseModel):
     silent_mode: bool = Field(default=False)
     enable_otlp: bool = Field(default_factory=_default_enable_otlp)
     environment: str = Field(default="rapidata.ai")
+    _client_environments: set[str] = PrivateAttr(default_factory=set)
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self._notify_handlers()
+
+    def set_client_environment(self, environment: str) -> None:
+        # Clients can outlive a period with export disabled or start before either exporter exists.
+        self._client_environments.add(environment)
+        self.environment = environment
+
+    def should_export_otlp(self) -> bool:
+        return (
+            self.enable_otlp
+            and self.environment in _OTLP_COLLECTOR_ENVIRONMENTS
+            and self._client_environments.issubset({self.environment})
+        )
 
     def __setattr__(self, name: str, value) -> None:
         super().__setattr__(name, value)

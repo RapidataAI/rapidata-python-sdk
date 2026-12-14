@@ -30,11 +30,13 @@ def otlp_logger() -> Iterator[RapidataLogger]:
 
 def test_import_survives_an_sdk_without_the_logging_handler():
     code = (
+        "from unittest.mock import patch\n"
         "import opentelemetry.sdk._logs as sdk_logs\n"
         "sdk_logs.__dict__.pop('LoggingHandler', None)\n"
         "import rapidata\n"
         "from rapidata.rapidata_client.config import logger\n"
-        "logger.warning('still logs')\n"
+        "with patch('rapidata.rapidata_client.config.logger.OTLPLogExporter'):\n"
+        "    logger.warning('still logs')\n"
     )
     env = {k: v for k, v in os.environ.items() if k != "PYTEST_CURRENT_TEST"}
     env["RAPIDATA_DISABLE_OTLP"] = "0"
