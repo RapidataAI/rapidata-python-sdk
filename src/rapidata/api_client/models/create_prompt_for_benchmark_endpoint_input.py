@@ -15,7 +15,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.origin import Origin
 from rapidata.api_client.models.prompt_segment_input import PromptSegmentInput
@@ -33,7 +33,8 @@ class CreatePromptForBenchmarkEndpointInput(LazyValidatedModel):
     segments: Optional[List[PromptSegmentInput]] = None
     tags: Optional[List[Tag]] = None
     origin: Optional[Origin] = Field(default=None, description="Where the prompt came from.")
-    __properties: ClassVar[List[str]] = ["identifier", "segments", "tags", "origin"]
+    sort_index: Optional[StrictInt] = Field(default=None, alias="sortIndex")
+    __properties: ClassVar[List[str]] = ["identifier", "segments", "tags", "origin", "sortIndex"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -97,6 +98,11 @@ class CreatePromptForBenchmarkEndpointInput(LazyValidatedModel):
         if self.tags is None and "tags" in self.model_fields_set:
             _dict['tags'] = None
 
+        # set to None if sort_index (nullable) is None
+        # and model_fields_set contains the field
+        if self.sort_index is None and "sort_index" in self.model_fields_set:
+            _dict['sortIndex'] = None
+
         return _dict
 
     @classmethod
@@ -112,7 +118,8 @@ class CreatePromptForBenchmarkEndpointInput(LazyValidatedModel):
             "identifier": obj.get("identifier"),
             "segments": [PromptSegmentInput.from_dict(_item) for _item in obj["segments"]] if obj.get("segments") is not None else None,
             "tags": [Tag.from_dict(_item) for _item in obj["tags"]] if obj.get("tags") is not None else None,
-            "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None
+            "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None,
+            "sortIndex": obj.get("sortIndex")
         }
         try:
             _obj = cls.model_validate(_data)
