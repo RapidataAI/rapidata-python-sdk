@@ -42,6 +42,9 @@ logger.info("This will be shown") # (2)!
 
 !!! note
     Rapidata SDK tracking is limited exclusively to SDK-generated logs and traces. No other data is collected.
+    If your network blocks `otlp-sdk.rapidata.ai`, queued logs and traces can delay exit by several seconds.
+    Each export attempt has a 5-second timeout. To avoid the delay, set `rapidata_config.logging.enable_otlp = False`
+    before creating the client or set `RAPIDATA_enable_otlp=false` before starting the script.
 
 ### Upload Configuration Options
 

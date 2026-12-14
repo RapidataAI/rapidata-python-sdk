@@ -17,7 +17,7 @@ except ImportError:
 from opentelemetry.sdk.resources import Resource
 from rapidata import __version__
 from .logging_config import LoggingConfig, register_config_handler
-from ._telemetry import OTEL_SERVICE_NAME
+from ._telemetry import OTEL_SERVICE_NAME, OTLP_EXPORT_TIMEOUT_SECONDS
 
 
 def _resolve_logging_handler() -> Callable[..., logging.Handler] | None:
@@ -101,7 +101,7 @@ class RapidataLogger:
 
                 exporter = OTLPLogExporter(
                     endpoint=f"https://otlp-sdk.{self._environment}/v1/logs",
-                    timeout=30,
+                    timeout=OTLP_EXPORT_TIMEOUT_SECONDS,
                 )
 
                 processor = BatchLogRecordProcessor(
