@@ -39,6 +39,11 @@ with no arguments. On a workstation, calling `RapidataClient()` with no
 credentials instead opens a browser login once and caches the token in
 `~/.config/rapidata/credentials.json`.
 
+If the server rejects client credentials you pass directly or through
+environment variables, `RapidataClient()` immediately raises `OAuthError`
+(`invalid_client`). The SDK leaves saved credentials untouched and does not
+open a browser.
+
 Credentials belong to one organization. To pin the saved credentials to a
 specific one, pass its id; the login page opens on that organization, and
 switching organization in the dashboard does not change which one the client
