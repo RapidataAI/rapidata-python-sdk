@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 from authlib.integrations.httpx_client import OAuthError
 
-from rapidata import RapidataClient
+from rapidata import RapidataClient, rapidata_config
 from rapidata.api_client.rest import RESTClientObject
 from rapidata.service.credential_manager import ClientCredential, CredentialManager
 from rapidata.service.openapi_service import OpenAPIService
@@ -79,6 +79,8 @@ def test_rejected_environment_credentials_raise_and_keep_the_saved_login(
     monkeypatch.setenv("RAPIDATA_CLIENT_ID", "env-client")
     monkeypatch.setenv("RAPIDATA_CLIENT_SECRET", "mistyped")
     monkeypatch.setattr(RapidataClient, "_check_version", lambda self: None)
+    # RapidataClient changes the global logging environment even when login fails.
+    monkeypatch.setattr(rapidata_config.logging, "environment", ENVIRONMENT)
     before = saved_login.read_bytes()
 
     with pytest.raises(OAuthError, match="'env-client' is invalid") as exc:
