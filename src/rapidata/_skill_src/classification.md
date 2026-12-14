@@ -10,6 +10,8 @@
 
 Labelers pick exactly one of the answer options; the task screen allows only one, so the instruction never needs to say so.
 
+**Several things to check?** Ask what is wrong and make each item an answer option, with `"Nothing"` and `"Can't tell"`: `"What is wrong with the person's body?"` → `["Extra or missing part", "Malformed hand or foot", "Malformed face", "Fused body parts", "Nothing", "Can't tell"]`. Any option but `"Nothing"` flags the item. A labeler picks one option, so when two defects often appear together and you need the rate of each, create one Yes/No job definition per defect instead.
+
 <!-- for: sdk -->
 ```python
 from rapidata import NoShuffleSetting
