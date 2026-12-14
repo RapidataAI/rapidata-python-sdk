@@ -206,7 +206,9 @@ Distinct from `get_standings(tags=...)`, which filters what you read back rather
 If some samples fail to upload (e.g. a flaky network), recover without re-sending
 everything. `add_model` already runs an automatic recovery sweep on its own
 failures, but you can also drive recovery yourself on any participant — including
-ones fetched from `benchmark.participants`.
+ones fetched from `benchmark.participants`. When not one sample uploads, `add_model`
+raises `RuntimeError` with the reasons and removes the empty participant: fix the
+media and call it again.
 
 ```python
 from rapidata import RapidataClient, SampleUpload
