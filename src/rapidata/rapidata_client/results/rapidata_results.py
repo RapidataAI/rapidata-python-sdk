@@ -28,7 +28,9 @@ class RapidataResults(dict):
         creates one row per datapoint and answer option, with ``option``,
         ``count``, ``ratio``, ``summedUserScore`` and ``summedUserScoreRatio``
         columns. For other results, flattens nested dictionaries into columns
-        with underscore-separated names.
+        with underscore-separated names. If a datapoint lacks a field such as
+        ``context``, its row shows ``NaN`` in that column, so use ``pd.isna()``
+        to check for missing values.
 
         Args:
             split_details: If True, splits each datapoint by its detailed results,
