@@ -156,13 +156,13 @@ class RapidataTracer:
         self._tracer_provider = None
         self._real_tracer = None
         self._no_op_tracer = NoOpTracer()
-        self._enabled = True  # Default to enabled
+        self._enabled = True
         self._environment = "rapidata.ai"
+        self._mixed_environments = False
         self.session_id: str | None = None
         self.client_id: str | None = None
         self.email: str | None = None
 
-        # Register this tracer to receive configuration updates
         register_config_handler(self._handle_config_update)
 
     def _handle_config_update(self, config: LoggingConfig) -> None:
@@ -171,8 +171,12 @@ class RapidataTracer:
 
     def _update_tracer(self, config: LoggingConfig) -> None:
         """Update the tracer based on the new configuration."""
-        self._enabled = config.enable_otlp
-        self._environment = config.environment
+        with self._init_lock:
+            if not self._otlp_initialized:
+                self._environment = config.environment
+            elif self._environment != config.environment:
+                self._mixed_environments = True
+            self._enabled = config.enable_otlp and not self._mixed_environments
 
     def _ensure_initialized(self) -> None:
         """Lazily initialize OTLP tracing on first use."""

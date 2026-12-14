@@ -9,6 +9,8 @@ from pydantic import BaseModel, Field, model_validator
 from rapidata.rapidata_client.config import logger
 from rapidata.rapidata_client.config._env_utils import apply_env_overrides
 
+_OTLP_COLLECTOR_ENVIRONMENTS = frozenset({"rapidata.ai", "rabbitdata.ch"})
+
 
 def _running_under_pytest() -> bool:
     """Return True when the importing process is a pytest run."""
@@ -24,10 +26,7 @@ def _default_enable_otlp() -> bool:
     return not _running_under_pytest()
 
 
-# Type alias for config update handlers
 ConfigUpdateHandler = Callable[["LoggingConfig"], None]
-
-# Global list to store registered handlers
 _config_handlers: list[ConfigUpdateHandler] = []
 
 
@@ -54,6 +53,7 @@ class LoggingConfig(BaseModel):
         enable_otlp (bool): Whether to enable OpenTelemetry trace logs. Defaults to True,
             except under pytest, where it defaults to False. Can also be disabled via the
             RAPIDATA_DISABLE_OTLP=1 environment variable, or forced on by passing it explicitly.
+            Once export starts, a client targeting a different environment stops it for the rest of the process.
         environment (str): The API environment the client targets, used to derive the
             OTLP collector host (``otlp-sdk.<environment>``). Set by RapidataClient.
     """
@@ -75,6 +75,12 @@ class LoggingConfig(BaseModel):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self._notify_handlers()
+
+    def set_client_environment(self, environment: str) -> None:
+        """Set the client environment and disable OTLP if it has no collector."""
+        self.environment = environment
+        if environment not in _OTLP_COLLECTOR_ENVIRONMENTS:
+            self.enable_otlp = False
 
     def __setattr__(self, name: str, value) -> None:
         super().__setattr__(name, value)

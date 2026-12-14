@@ -19,7 +19,7 @@ import sys
 from importlib import resources
 from pathlib import Path
 
-from rapidata import __version__
+from rapidata import __version__, rapidata_config
 from rapidata._agent_hint import AGENT_DOCS_URL, mark_skill_read
 from rapidata._skill_capabilities import (
     fetch_granted_capabilities,
@@ -77,6 +77,7 @@ def _credential_manager(environment: str, organization: str | None = None):
 
 
 def _auth_source(environment: str, organization: str | None = None) -> str | None:
+    rapidata_config.logging.set_client_environment(environment)
     if os.environ.get("RAPIDATA_TOKEN_FILE"):
         return f"the token file in RAPIDATA_TOKEN_FILE ({os.environ['RAPIDATA_TOKEN_FILE']})"
     if os.environ.get("RAPIDATA_CLIENT_ID") and os.environ.get(

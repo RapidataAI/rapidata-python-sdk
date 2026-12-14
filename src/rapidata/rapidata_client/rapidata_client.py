@@ -62,11 +62,6 @@ _USERINFO_CACHE_TTL_SECONDS = 24 * 60 * 60
 _userinfo_cache: dict[tuple[str, str], _UserInfoCacheEntry] = {}
 _userinfo_cache_lock = threading.Lock()
 
-# Environments with a deployed SDK OTLP collector at otlp-sdk.<environment>.
-# Other environments (e.g. local rapidata.dev) have no collector, so OTLP is
-# left disabled there to avoid noisy failed exports.
-_OTLP_COLLECTOR_ENVIRONMENTS = frozenset({"rapidata.ai", "rabbitdata.ch"})
-
 
 class RapidataClient:
     """The Rapidata client is the main entry point for interacting with the Rapidata API. It allows you to create jobs, audiences, and validation sets.
@@ -145,14 +140,7 @@ class RapidataClient:
             asset (RapidataAssetManager): The RapidataAssetManager instance for
                 uploading media once and reusing the reference in job definitions.
         """
-        tracer.set_session_id(
-            uuid.UUID(int=random.Random().getrandbits(128), version=4).hex
-        )
-
-        # Fall back to RAPIDATA_CLIENT_ID / RAPIDATA_CLIENT_SECRET /
-        # RAPIDATA_ENVIRONMENT when the caller didn't pass them explicitly.
-        # Empty env vars are treated as unset so we fall through to the
-        # next layer (credential file / browser flow, or the default env).
+        # Empty environment variables must still allow saved credentials or browser login.
         if client_id is None:
             client_id = os.environ.get("RAPIDATA_CLIENT_ID") or None
         if client_secret is None:
@@ -165,9 +153,11 @@ class RapidataClient:
         self._client_id = client_id
         self._environment = environment
 
-        rapidata_config.logging.environment = environment
-        if environment not in _OTLP_COLLECTOR_ENVIRONMENTS:
-            rapidata_config.logging.enable_otlp = False
+        # Setting the session ID logs a message, which can create the exporter.
+        rapidata_config.logging.set_client_environment(environment)
+        tracer.set_session_id(
+            uuid.UUID(int=random.Random().getrandbits(128), version=4).hex
+        )
 
         with tracer.start_as_current_span("RapidataClient.__init__"):
             logger.debug("Checking version")
