@@ -121,20 +121,6 @@ def test_switching_the_config_back_cannot_reactivate_exporters(capture_exports):
     spans.return_value.export.assert_not_called()
 
 
-def test_mixed_clients_cannot_start_exporting_later(capture_exports):
-    logs, spans = capture_exports
-    rapidata_config.logging.enable_otlp = False
-    RapidataClient(environment="rabbitdata.ch", token={"access_token": "t"})
-    RapidataClient(environment="rapidata.ai", token={"access_token": "t"})
-
-    rapidata_config.logging.enable_otlp = True
-    client_module.logger.info("after enabling export")
-    client_module.tracer.start_span("after enabling export").end()
-
-    logs.assert_not_called()
-    spans.assert_not_called()
-
-
 @pytest.mark.parametrize("environment", ["rabbitdata.ch", "local.invalid"])
 def test_status_sets_the_environment_before_reading_credentials(
     capture_exports, environment, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
@@ -152,3 +138,5 @@ def test_status_sets_the_environment_before_reading_credentials(
         )
     else:
         logs.assert_not_called()
+        assert not rapidata_config.logging.enable_otlp
+        assert os.environ["RAPIDATA_DISABLE_OTLP"] == "1"

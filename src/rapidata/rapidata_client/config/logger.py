@@ -133,9 +133,7 @@ class RapidataLogger:
                 self._environment = config.environment
             elif self._environment != config.environment:
                 self._mixed_environments = True
-            self._otlp_enabled = (
-                config.should_export_otlp() and not self._mixed_environments
-            )
+            self._otlp_enabled = config.enable_otlp and not self._mixed_environments
             self._otlp_attached = False
             if self._otlp_handler is not None:
                 self._logger.removeHandler(self._otlp_handler)

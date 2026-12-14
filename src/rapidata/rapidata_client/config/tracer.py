@@ -176,7 +176,7 @@ class RapidataTracer:
                 self._environment = config.environment
             elif self._environment != config.environment:
                 self._mixed_environments = True
-            self._enabled = config.should_export_otlp() and not self._mixed_environments
+            self._enabled = config.enable_otlp and not self._mixed_environments
 
     def _ensure_initialized(self) -> None:
         """Lazily initialize OTLP tracing on first use."""
