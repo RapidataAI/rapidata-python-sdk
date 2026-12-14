@@ -9,11 +9,13 @@ from pathlib import Path
 import pytest
 from authlib.integrations.httpx_client import OAuthError
 
+from rapidata import RapidataClient
 from rapidata.api_client.rest import RESTClientObject
 from rapidata.service.credential_manager import ClientCredential, CredentialManager
 from rapidata.service.openapi_service import OpenAPIService
 
-ENDPOINT = "https://auth.rapidata.ai"
+ENVIRONMENT = "rabbitdata.ch"
+ENDPOINT = f"https://auth.{ENVIRONMENT}"
 
 
 @pytest.fixture
@@ -37,7 +39,9 @@ def logins(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     started: list[str] = []
 
     def reject(self: RESTClientObject, client_id: str, **_: object) -> None:
-        raise OAuthError(error="invalid_client", description=f"'{client_id}' is invalid")
+        raise OAuthError(
+            error="invalid_client", description=f"'{client_id}' is invalid"
+        )
 
     def no_browser(self: CredentialManager) -> None:
         started.append("browser login")
@@ -59,12 +63,30 @@ def test_rejected_credentials_of_the_caller_raise_and_keep_the_saved_login(
         OpenAPIService(
             client_id="ci-client",
             client_secret="mistyped",
-            environment="rapidata.ai",
+            environment=ENVIRONMENT,
             oauth_scope="openid email api",
         )
 
     assert logins == []
     assert saved_client_ids(saved_login) == ["saved-client"]
+
+
+def test_rejected_environment_credentials_raise_and_keep_the_saved_login(
+    monkeypatch: pytest.MonkeyPatch, saved_login: Path, logins: list[str]
+):
+    monkeypatch.delenv("RAPIDATA_TOKEN_FILE", raising=False)
+    monkeypatch.setenv("RAPIDATA_ENVIRONMENT", ENVIRONMENT)
+    monkeypatch.setenv("RAPIDATA_CLIENT_ID", "env-client")
+    monkeypatch.setenv("RAPIDATA_CLIENT_SECRET", "mistyped")
+    monkeypatch.setattr(RapidataClient, "_check_version", lambda self: None)
+    before = saved_login.read_bytes()
+
+    with pytest.raises(OAuthError, match="'env-client' is invalid") as exc:
+        RapidataClient()
+
+    assert exc.value.error == "invalid_client"
+    assert logins == []
+    assert saved_login.read_bytes() == before
 
 
 def test_rejected_saved_credentials_are_reset_and_a_new_login_starts(
@@ -74,7 +96,7 @@ def test_rejected_saved_credentials_are_reset_and_a_new_login_starts(
         OpenAPIService(
             client_id=None,
             client_secret=None,
-            environment="rapidata.ai",
+            environment=ENVIRONMENT,
             oauth_scope="openid email api",
         )
 
