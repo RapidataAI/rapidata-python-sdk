@@ -1,4 +1,4 @@
 OTEL_SERVICE_NAME = "rapidata-python-sdk"
 
-# At exit, traces and logs each wait this long for a collector that does not answer.
+# This timeout applies to each export attempt. Shutdown can drain several batches.
 OTLP_EXPORT_TIMEOUT_SECONDS = 5
