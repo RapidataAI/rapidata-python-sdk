@@ -28,7 +28,9 @@ class RapidataResults(dict):
         creates one row per datapoint and answer option, with ``option``,
         ``count``, ``ratio``, ``summedUserScore`` and ``summedUserScoreRatio``
         columns. For other results, flattens nested dictionaries into columns
-        with underscore-separated names.
+        with underscore-separated names. If a datapoint lacks a field such as
+        ``context``, its row shows ``NaN`` in that column, so use ``pd.isna()``
+        to check for missing values.
 
         Args:
             split_details: If True, splits each datapoint by its detailed results,
@@ -41,7 +43,6 @@ class RapidataResults(dict):
             ValueError: If split_details is True but no detailed results are found
         """
         import pandas as pd
-        from pandas.core.indexes.base import Index
 
         if "results" not in self or not self["results"]:
             return pd.DataFrame()
@@ -70,24 +71,8 @@ class RapidataResults(dict):
         if task_type == "Classification":
             return self._classification_to_pandas()
 
-        # Get the structure from first item
-        first_item = self["results"][0]
-        columns = []
-        path_map = {}  # Maps flattened column names to paths to reach the values
-
-        # Build the column structure once
-        self._build_column_structure(first_item, columns, path_map)
-
-        # Extract data using the known structure
-        data = []
-        for item in self["results"]:
-            row = []
-            for path in path_map.values():
-                value = self._get_value_from_path(item, path)
-                row.append(value)
-            data.append(row)
-
-        return pd.DataFrame(data, columns=Index(columns))
+        # Entries leave out the keys that do not apply to them, so every entry adds its own columns.
+        return pd.DataFrame([self._flatten_dict(item) for item in self["results"]])
 
     def _task_type(self) -> str | None:
         """Return the task type from ``info``, tolerant of the field rename.
@@ -164,54 +149,6 @@ class RapidataResults(dict):
                 items.append((new_key, value))
 
         return dict(items)
-
-    def _build_column_structure(
-        self,
-        d: dict[str, Any],
-        columns: list[str],
-        path_map: dict[str, list[str]],
-        parent_key: str = "",
-        current_path: list[str] | None = None,
-    ) -> None:
-        """
-        Builds the column structure and paths to reach values in nested dictionaries.
-
-        Args:
-            d: The dictionary to analyze
-            columns: List to store column names
-            path_map: Dictionary mapping column names to paths for accessing values
-            parent_key: The parent key for nested dictionaries
-            current_path: The current path in the dictionary structure
-        """
-        if current_path is None:
-            current_path = []
-
-        for key, value in d.items():
-            new_key = f"{parent_key}_{key}" if parent_key else key
-            new_path: list[str] = current_path + [key]
-
-            if isinstance(value, dict):
-                self._build_column_structure(
-                    value, columns, path_map, new_key, new_path
-                )
-            else:
-                columns.append(new_key)
-                path_map[new_key] = new_path
-
-    def _get_value_from_path(self, d: dict[str, Any], path: list[str]) -> Any:
-        """
-        Retrieves a value from a nested dictionary using a path list.
-
-        Args:
-            d: The dictionary to retrieve the value from
-            path: List of keys forming the path to the desired value
-
-        Returns:
-            The value at the specified path, or None if the path doesn't exist
-        """
-        for key in path[:-1]:
-            d = d.get(key, {})
-        return d.get(path[-1])
 
     @staticmethod
     def _extract_compare_assets(result: dict[str, Any]) -> list[str]:
