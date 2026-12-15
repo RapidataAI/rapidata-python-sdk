@@ -89,3 +89,22 @@ Check these while writing the job definition; add one only when the case fits.
 ```
 
 `identifier` is the uploaded asset reference or the text of the datapoint; `summary` is the category counts summed over all datapoints. `detailedResults` is omitted unless `include_details` is set on `get_job_results`.
+
+## Every setting of this job type
+
+Pass the ones you need in `settings` and leave out the rest.
+
+| Setting | Value | What it does |
+|---|---|---|
+| `settings.no_shuffle` | `true` | Keep answer options in the given order instead of shuffling them per labeler. Use for scales and ordered options. |
+| `settings.play_video_percentage` | integer, 0 to 95 | Percentage of the video (0-95) labelers must watch before answering. |
+| `settings.disable_autoloop` | `true` | Stop videos from looping automatically after playback finishes. |
+| `settings.mute_video` | `true` | Start videos muted. |
+| `settings.markdown` | `true` | Render markdown formatting in text datapoints. |
+| `settings.original_language_only` | `true` | Skip machine translation and show the task in its original language. Requires filters.languages. |
+| `settings.translate_text_assets` | `true` | Machine-translate English text datapoints and text contexts into each labeler's language. |
+| `settings.swap_context_instruction` | `true` | Show the instruction above the context instead of the context above the instruction. |
+| `settings.pin_context_media` | `true` | Keep the context image or video pinned next to the task instead of inside the collapsible drawer. |
+| `settings.no_instruction_display` | `true` | Hide the instruction text from the task screen. |
+| `settings.no_mistake_option` | `true` | Add a 'No mistakes' button so labelers can confirm the media has no errors. |
+| `settings.classify_equirectangular` | `true` | Render classification media in the 360-degree equirectangular viewer. |

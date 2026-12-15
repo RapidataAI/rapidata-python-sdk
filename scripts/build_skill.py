@@ -13,7 +13,7 @@ import re
 import sys
 import tempfile
 from collections.abc import Collection, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Literal
 
@@ -63,6 +63,9 @@ class NameEntry:
     mcp: str | None
     value: Literal["bool", "int"] | None = None
     tasks: tuple[str, ...] = ()
+    description: str = ""
+    minimum: int | None = None
+    maximum: int | None = None
 
 
 @dataclass(frozen=True)
@@ -70,6 +73,7 @@ class Names:
     entries: dict[tuple[str, str], NameEntry]
     groups: dict[str, tuple[str, ...]]
     sdk_only_identifiers: tuple[str, ...]
+    guide_tasks: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     @classmethod
     def load(cls, path: Path) -> Names:
@@ -135,6 +139,7 @@ def load_names(path: Path) -> Names:
     raw: dict[str, Any] = tomllib.loads(path.read_text(encoding="utf-8"))
     entries: dict[tuple[str, str], NameEntry] = {}
     groups: dict[str, tuple[str, ...]] = {}
+    guide_tasks: dict[str, tuple[str, ...]] = {}
     sdk_only_ids: list[str] = []
 
     for section, table in raw.items():
@@ -150,6 +155,17 @@ def load_names(path: Path) -> Names:
                         f"[group.{group_name}] must define guides as a list of strings"
                     )
                 groups[group_name] = tuple(guides)
+            continue
+        if section == "guide":
+            for guide_name, spec in table.items():
+                tasks_of_guide = spec.get("tasks")
+                if not isinstance(tasks_of_guide, list) or not all(
+                    isinstance(t, str) for t in tasks_of_guide
+                ):
+                    raise ValueError(
+                        f"[guide.{guide_name}] must define tasks as a list of strings"
+                    )
+                guide_tasks[guide_name] = tuple(tasks_of_guide)
             continue
 
         for name_id, spec in table.items():
@@ -209,6 +225,9 @@ def load_names(path: Path) -> Names:
                 mcp=mcp,
                 value=value,
                 tasks=tasks,
+                description=str(spec.get("description", "")),
+                minimum=spec.get("min"),
+                maximum=spec.get("max"),
             )
             entries[(section, name_id)] = entry
             if mcp is None:
@@ -218,6 +237,7 @@ def load_names(path: Path) -> Names:
         entries=entries,
         groups=groups,
         sdk_only_identifiers=tuple(sorted(set(sdk_only_ids))),
+        guide_tasks=guide_tasks,
     )
 
 
@@ -497,6 +517,51 @@ def combine_shared_and_guide(shared: str, guide_body: str) -> str:
     return normalize_mcp_markdown(combined)
 
 
+def describe_setting_value(entry: NameEntry) -> str:
+    if entry.value == "bool":
+        return "`true`"
+    if entry.minimum is not None and entry.maximum is not None:
+        return f"integer, {entry.minimum} to {entry.maximum}"
+    if entry.minimum is not None:
+        return f"integer, {entry.minimum} or more"
+    return "integer"
+
+
+def render_settings_reference(names: Names, guide: str) -> str:
+    """Every setting the MCP takes for the guide's job types, as one table."""
+    guide_tasks = names.guide_tasks[guide]
+    rows = []
+    for (kind, _), entry in names.entries.items():
+        if kind != "setting" or entry.mcp is None:
+            continue
+        fitting = [task for task in guide_tasks if task in entry.tasks]
+        if not fitting:
+            continue
+        if not entry.description:
+            raise ValueError(f"[setting.{entry.id}] needs a description")
+        only = (
+            ""
+            if len(fitting) == len(guide_tasks)
+            else f" Only for {', '.join(task.replace('_', ' ') for task in fitting)}."
+        )
+        rows.append(
+            f"| `settings.{entry.id}` | {describe_setting_value(entry)} "
+            f"| {entry.description}{only} |"
+        )
+    return "\n".join(
+        [
+            "## Every setting of this job type",
+            "",
+            "Pass the ones you need in `settings` and leave out the rest.",
+            "",
+            "| Setting | Value | What it does |",
+            "|---|---|---|",
+            *rows,
+            "",
+        ]
+    )
+
+
 def strip_code_fences(text: str) -> str:
     out: list[str] = []
     fence: tuple[str, int] | None = None
@@ -578,6 +643,11 @@ def build_all_guides(source_dir: Path, sdk_dir: Path, mcp_dir: Path) -> None:
             else ""
         )
         mcp_text = combine_shared_and_guide(shared, mcp_body)
+        if src_path.stem in names.guide_tasks:
+            mcp_text = (
+                f"{mcp_text.rstrip()}\n\n"
+                f"{render_settings_reference(names, src_path.stem)}"
+            )
         validate_mcp_guide(mcp_text, names, src_path.name)
         (mcp_dir / src_path.name).write_text(mcp_text, encoding="utf-8")
         written_mcp.add(src_path.name)
