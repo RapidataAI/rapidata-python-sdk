@@ -182,7 +182,7 @@
   <label class="md-search__overlay" for="__search"></label>
   <div class="md-search__inner" role="search">
     <form class="md-search__form" name="search">
-      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required="">
       <label class="md-search__icon md-icon" for="__search">
         
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"></path></svg>
@@ -201,7 +201,7 @@
       
     </form>
     <div class="md-search__output">
-      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix="">
         <div class="md-search-result" data-md-component="search-result">
           <div class="md-search-result__meta">
             Initializing search
@@ -392,7 +392,7 @@
 </a>
     </div>
   
-  <ul class="md-nav__list" data-md-scrollfix>
+  <ul class="md-nav__list" data-md-scrollfix="">
     
       
       
@@ -485,7 +485,7 @@
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
             
@@ -965,7 +965,7 @@
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
             
@@ -1232,7 +1232,7 @@
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
                 
@@ -1384,7 +1384,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" checked="">
         
           
           <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
@@ -1414,7 +1414,7 @@
   
 
           </label>
-          <ul class="md-nav__list" data-md-scrollfix>
+          <ul class="md-nav__list" data-md-scrollfix="">
             
               
                 
@@ -1508,7 +1508,7 @@
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
   <a href="#overview" class="md-nav__link">
@@ -1831,6 +1831,17 @@
     <span class="md-ellipsis">
       
         Win/Loss Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combining-benchmarks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combining Benchmarks
       
     </span>
   </a>
@@ -1926,7 +1937,7 @@
       <span class="md-nav__icon md-icon"></span>
       Table of contents
     </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
   <a href="#overview" class="md-nav__link">
@@ -2249,6 +2260,17 @@
     <span class="md-ellipsis">
       
         Win/Loss Matrix
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combining-benchmarks" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Combining Benchmarks
       
     </span>
   </a>
@@ -2572,7 +2594,11 @@ under changing rules is hard to interpret. To re-scope, create a new leaderboard
 <p><code>price</code> and <code>price_unit</code> are <code>None</code> for models without a price. See
 <a href="../mri/#update-participant-metadata">Update participant metadata</a> for how to set them.</p>
 <h3 id="submitting-participants">Submitting Participants<a class="headerlink" href="#submitting-participants" title="Permanent link">#</a></h3>
-<p>When using <code>add_model</code>, participants are created in the <code>CREATED</code> state and are not yet submitted for evaluation. You can submit them individually or in bulk:</p>
+<p><code>add_model()</code> uploads samples without submitting the participant. When the server
+saves the first sample, it moves the participant from <code>CREATED</code> to <code>SUBMITTABLE</code>.
+On the object returned by <code>add_model()</code>, <code>participant.status</code> still shows the state
+at creation (<code>CREATED</code>). Read <code>benchmark.participants</code> just after <code>add_model()</code> to
+see the server state.</p>
 <div class="language-python highlight"><pre><span></span><code><span id="__span-18-1"><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="c1"># Submit a single participant</span>
 </span><span id="__span-18-2"><a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="n">participant</span> <span class="o">=</span> <span class="n">benchmark</span><span class="o">.</span><span class="n">add_model</span><span class="p">(</span>
 </span><span id="__span-18-3"><a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>    <span class="n">name</span><span class="o">=</span><span class="s2">"ModelA"</span><span class="p">,</span>
@@ -2584,8 +2610,10 @@ under changing rules is hard to interpret. To re-scope, create a new leaderboard
 </span><span id="__span-18-9"><a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="c1"># Or add multiple models and submit them all at once</span>
 </span><span id="__span-18-10"><a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a><span class="n">benchmark</span><span class="o">.</span><span class="n">add_model</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"ModelB"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="p">[</span><span class="s2">"https://example.com/img2.png"</span><span class="p">],</span> <span class="n">identifiers</span><span class="o">=</span><span class="p">[</span><span class="s2">"scene_1"</span><span class="p">])</span>
 </span><span id="__span-18-11"><a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a><span class="n">benchmark</span><span class="o">.</span><span class="n">add_model</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"ModelC"</span><span class="p">,</span> <span class="n">media</span><span class="o">=</span><span class="p">[</span><span class="s2">"https://example.com/img3.png"</span><span class="p">],</span> <span class="n">identifiers</span><span class="o">=</span><span class="p">[</span><span class="s2">"scene_1"</span><span class="p">])</span>
-</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">benchmark</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>  <span class="c1"># Submits all CREATED participants in a single batch request</span>
+</span><span id="__span-18-12"><a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a><span class="n">benchmark</span><span class="o">.</span><span class="n">run</span><span class="p">()</span>  <span class="c1"># Submits all SUBMITTABLE participants in a single batch request</span>
 </span></code></pre></div>
+<p><code>benchmark.run()</code> sends up to 100 IDs per request and skips participants without
+samples (<code>CREATED</code>), naming them in a warning.</p>
 <p>Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.</p>
 <h3 id="inspecting-a-participants-elo">Inspecting a Participant's Elo<a class="headerlink" href="#inspecting-a-participants-elo" title="Permanent link">#</a></h3>
 <p>Each participant has an Elo score aggregated across all of the benchmark's leaderboards. Read it directly from the participant:</p>
@@ -2731,23 +2759,78 @@ cells then hold weighted sums (floats) rather than integer counts.</p>
 </span><span id="__span-28-3"><a id="__codelineno-28-3" name="__codelineno-28-3" href="#__codelineno-28-3"></a>    <span class="n">use_weighted_scoring</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 </span><span id="__span-28-4"><a id="__codelineno-28-4" name="__codelineno-28-4" href="#__codelineno-28-4"></a><span class="p">)</span>
 </span></code></pre></div>
+<h2 id="combining-benchmarks">Combining Benchmarks<a class="headerlink" href="#combining-benchmarks" title="Permanent link">#</a></h2>
+<p><code>client.mri.query_benchmark_view</code> scores several benchmarks as one virtual benchmark.
+A view <strong>leaderboard</strong> groups one leaderboard per benchmark, such as every benchmark's
+"Realism" board. Each board weighs <code>benchmark weight x view leaderboard weight</code>, all
+boards are blended with equal match-up mass, and every view leaderboard is also scored on its
+own across the benchmarks.</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">rapidata</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>    <span class="n">WeightedBenchmark</span><span class="p">,</span>
+</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a>    <span class="n">WeightedLeaderboard</span><span class="p">,</span>
+</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a>    <span class="n">ParticipantGroup</span><span class="p">,</span>
+</span><span id="__span-29-5"><a id="__codelineno-29-5" name="__codelineno-29-5" href="#__codelineno-29-5"></a><span class="p">)</span>
+</span><span id="__span-29-6"><a id="__codelineno-29-6" name="__codelineno-29-6" href="#__codelineno-29-6"></a>
+</span><span id="__span-29-7"><a id="__codelineno-29-7" name="__codelineno-29-7" href="#__codelineno-29-7"></a><span class="n">view</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">mri</span><span class="o">.</span><span class="n">query_benchmark_view</span><span class="p">(</span>
+</span><span id="__span-29-8"><a id="__codelineno-29-8" name="__codelineno-29-8" href="#__codelineno-29-8"></a>    <span class="p">[</span>
+</span><span id="__span-29-9"><a id="__codelineno-29-9" name="__codelineno-29-9" href="#__codelineno-29-9"></a>        <span class="n">WeightedBenchmark</span><span class="p">(</span><span class="s2">"benchmark_id_1"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">1.0</span><span class="p">),</span>
+</span><span id="__span-29-10"><a id="__codelineno-29-10" name="__codelineno-29-10" href="#__codelineno-29-10"></a>        <span class="n">WeightedBenchmark</span><span class="p">(</span><span class="s2">"benchmark_id_2"</span><span class="p">,</span> <span class="n">weight</span><span class="o">=</span><span class="mf">0.5</span><span class="p">),</span>
+</span><span id="__span-29-11"><a id="__codelineno-29-11" name="__codelineno-29-11" href="#__codelineno-29-11"></a>    <span class="p">],</span>  <span class="c1"># or plain ids / benchmark objects for equal weights</span>
+</span><span id="__span-29-12"><a id="__codelineno-29-12" name="__codelineno-29-12" href="#__codelineno-29-12"></a><span class="p">)</span>
+</span><span id="__span-29-13"><a id="__codelineno-29-13" name="__codelineno-29-13" href="#__codelineno-29-13"></a>
+</span><span id="__span-29-14"><a id="__codelineno-29-14" name="__codelineno-29-14" href="#__codelineno-29-14"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">standings</span><span class="p">)</span>              <span class="c1"># name, participant_ids, wins, total_matches, score,</span>
+</span><span id="__span-29-15"><a id="__codelineno-29-15" name="__codelineno-29-15" href="#__codelineno-29-15"></a>                                   <span class="c1"># one score column per leaderboard, benchmarks</span>
+</span><span id="__span-29-16"><a id="__codelineno-29-16" name="__codelineno-29-16" href="#__codelineno-29-16"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">benchmarks</span><span class="p">)</span>             <span class="c1"># benchmark_id, weight, total_responses (0 = did not count)</span>
+</span><span id="__span-29-17"><a id="__codelineno-29-17" name="__codelineno-29-17" href="#__codelineno-29-17"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">leaderboards</span><span class="p">)</span>           <span class="c1"># list[WeightedLeaderboard]</span>
+</span><span id="__span-29-18"><a id="__codelineno-29-18" name="__codelineno-29-18" href="#__codelineno-29-18"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">models</span><span class="p">)</span>                 <span class="c1"># list[ParticipantGroup]</span>
+</span><span id="__span-29-19"><a id="__codelineno-29-19" name="__codelineno-29-19" href="#__codelineno-29-19"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">unmapped_leaderboards</span><span class="p">)</span>  <span class="c1"># in no view leaderboard, left out of every score</span>
+</span><span id="__span-29-20"><a id="__codelineno-29-20" name="__codelineno-29-20" href="#__codelineno-29-20"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">unmapped_participants</span><span class="p">)</span>  <span class="c1"># in no model, left out of every score</span>
+</span><span id="__span-29-21"><a id="__codelineno-29-21" name="__codelineno-29-21" href="#__codelineno-29-21"></a><span class="nb">print</span><span class="p">(</span><span class="n">view</span><span class="o">.</span><span class="n">matrix</span><span class="p">)</span>                 <span class="c1"># head-to-head wins (weighted when use_weighted_scoring=True)</span>
+</span></code></pre></div>
+<p>Without <code>leaderboards</code>, the benchmarks' leaderboards with matching names (trimmed, case
+ignored) form one view leaderboard; without <code>models</code>, participants with matching names form
+one model. When names differ, pass the dataclasses yourself, in the same shape the result
+returns:</p>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="n">view</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">mri</span><span class="o">.</span><span class="n">query_benchmark_view</span><span class="p">(</span>
+</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>    <span class="p">[</span><span class="s2">"benchmark_id_1"</span><span class="p">,</span> <span class="s2">"benchmark_id_2"</span><span class="p">],</span>
+</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>    <span class="n">leaderboards</span><span class="o">=</span><span class="p">[</span>
+</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>        <span class="n">WeightedLeaderboard</span><span class="p">(</span>
+</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>            <span class="n">name</span><span class="o">=</span><span class="s2">"Realism"</span><span class="p">,</span>
+</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>            <span class="n">leaderboard_ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"leaderboard_id_1"</span><span class="p">,</span> <span class="s2">"leaderboard_id_2"</span><span class="p">],</span>
+</span><span id="__span-30-7"><a id="__codelineno-30-7" name="__codelineno-30-7" href="#__codelineno-30-7"></a>            <span class="n">weight</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span>
+</span><span id="__span-30-8"><a id="__codelineno-30-8" name="__codelineno-30-8" href="#__codelineno-30-8"></a>        <span class="p">)</span>
+</span><span id="__span-30-9"><a id="__codelineno-30-9" name="__codelineno-30-9" href="#__codelineno-30-9"></a>    <span class="p">],</span>
+</span><span id="__span-30-10"><a id="__codelineno-30-10" name="__codelineno-30-10" href="#__codelineno-30-10"></a>    <span class="n">models</span><span class="o">=</span><span class="p">[</span>
+</span><span id="__span-30-11"><a id="__codelineno-30-11" name="__codelineno-30-11" href="#__codelineno-30-11"></a>        <span class="n">ParticipantGroup</span><span class="p">(</span>
+</span><span id="__span-30-12"><a id="__codelineno-30-12" name="__codelineno-30-12" href="#__codelineno-30-12"></a>            <span class="n">name</span><span class="o">=</span><span class="s2">"Model A"</span><span class="p">,</span>
+</span><span id="__span-30-13"><a id="__codelineno-30-13" name="__codelineno-30-13" href="#__codelineno-30-13"></a>            <span class="n">participant_ids</span><span class="o">=</span><span class="p">[</span><span class="s2">"participant_id_1"</span><span class="p">,</span> <span class="s2">"participant_id_2"</span><span class="p">],</span>
+</span><span id="__span-30-14"><a id="__codelineno-30-14" name="__codelineno-30-14" href="#__codelineno-30-14"></a>        <span class="p">)</span>
+</span><span id="__span-30-15"><a id="__codelineno-30-15" name="__codelineno-30-15" href="#__codelineno-30-15"></a>    <span class="p">],</span>
+</span><span id="__span-30-16"><a id="__codelineno-30-16" name="__codelineno-30-16" href="#__codelineno-30-16"></a><span class="p">)</span>
+</span></code></pre></div>
+<p>A view leaderboard whose name is already a standings column (such as "score") gets the
+column <code>leaderboard: &lt;name&gt;</code> instead.</p>
+<p>It filters like a benchmark page: <code>tags</code>, the demographic filters, and <code>include_deprecated</code>,
+plus <code>use_weighted_scoring</code>.</p>
+<p><code>view.url()</code> returns a dashboard link that opens the same view, with its weights, mapping and
+filters, to share or to keep adjusting in the browser.</p>
 <h2 id="accessing-the-underlying-jobs">Accessing the Underlying Jobs<a class="headerlink" href="#accessing-the-underlying-jobs" title="Permanent link">#</a></h2>
 <p>The standings and win/loss matrix are aggregates. If you need the raw responses
 behind them, use the leaderboard's <code>jobs</code> property: every model evaluation on a
 leaderboard runs as a job, and this returns all of them, most recent first.</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-29-1"><a id="__codelineno-29-1" name="__codelineno-29-1" href="#__codelineno-29-1"></a><span class="n">leaderboard</span> <span class="o">=</span> <span class="n">benchmark</span><span class="o">.</span><span class="n">leaderboards</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-</span><span id="__span-29-2"><a id="__codelineno-29-2" name="__codelineno-29-2" href="#__codelineno-29-2"></a>
-</span><span id="__span-29-3"><a id="__codelineno-29-3" name="__codelineno-29-3" href="#__codelineno-29-3"></a><span class="n">jobs</span> <span class="o">=</span> <span class="n">leaderboard</span><span class="o">.</span><span class="n">jobs</span> <span class="c1"># list[RapidataJob], newest first</span>
-</span><span id="__span-29-4"><a id="__codelineno-29-4" name="__codelineno-29-4" href="#__codelineno-29-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span><span class="si">}</span><span class="s2"> evaluations have run for this leaderboard"</span><span class="p">)</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-31-1"><a id="__codelineno-31-1" name="__codelineno-31-1" href="#__codelineno-31-1"></a><span class="n">leaderboard</span> <span class="o">=</span> <span class="n">benchmark</span><span class="o">.</span><span class="n">leaderboards</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+</span><span id="__span-31-2"><a id="__codelineno-31-2" name="__codelineno-31-2" href="#__codelineno-31-2"></a>
+</span><span id="__span-31-3"><a id="__codelineno-31-3" name="__codelineno-31-3" href="#__codelineno-31-3"></a><span class="n">jobs</span> <span class="o">=</span> <span class="n">leaderboard</span><span class="o">.</span><span class="n">jobs</span> <span class="c1"># list[RapidataJob], newest first</span>
+</span><span id="__span-31-4"><a id="__codelineno-31-4" name="__codelineno-31-4" href="#__codelineno-31-4"></a><span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">jobs</span><span class="p">)</span><span class="si">}</span><span class="s2"> evaluations have run for this leaderboard"</span><span class="p">)</span>
 </span></code></pre></div>
 <p>Each item is a full <code>RapidataJob</code>, so you can pull the detailed comparison
 results, check status, or open a job in the dashboard:</p>
-<div class="language-python highlight"><pre><span></span><code><span id="__span-30-1"><a id="__codelineno-30-1" name="__codelineno-30-1" href="#__codelineno-30-1"></a><span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">leaderboard</span><span class="o">.</span><span class="n">jobs</span><span class="p">:</span>
-</span><span id="__span-30-2"><a id="__codelineno-30-2" name="__codelineno-30-2" href="#__codelineno-30-2"></a>    <span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"Completed"</span><span class="p">:</span>
-</span><span id="__span-30-3"><a id="__codelineno-30-3" name="__codelineno-30-3" href="#__codelineno-30-3"></a>        <span class="k">continue</span>
-</span><span id="__span-30-4"><a id="__codelineno-30-4" name="__codelineno-30-4" href="#__codelineno-30-4"></a>
-</span><span id="__span-30-5"><a id="__codelineno-30-5" name="__codelineno-30-5" href="#__codelineno-30-5"></a>    <span class="n">results</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">get_results</span><span class="p">()</span> <span class="c1"># RapidataResults — the individual matchups</span>
-</span><span id="__span-30-6"><a id="__codelineno-30-6" name="__codelineno-30-6" href="#__codelineno-30-6"></a>    <span class="n">df</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>    <span class="c1"># or work with the raw dict directly</span>
+<div class="language-python highlight"><pre><span></span><code><span id="__span-32-1"><a id="__codelineno-32-1" name="__codelineno-32-1" href="#__codelineno-32-1"></a><span class="k">for</span> <span class="n">job</span> <span class="ow">in</span> <span class="n">leaderboard</span><span class="o">.</span><span class="n">jobs</span><span class="p">:</span>
+</span><span id="__span-32-2"><a id="__codelineno-32-2" name="__codelineno-32-2" href="#__codelineno-32-2"></a>    <span class="k">if</span> <span class="n">job</span><span class="o">.</span><span class="n">get_status</span><span class="p">()</span> <span class="o">!=</span> <span class="s2">"Completed"</span><span class="p">:</span>
+</span><span id="__span-32-3"><a id="__codelineno-32-3" name="__codelineno-32-3" href="#__codelineno-32-3"></a>        <span class="k">continue</span>
+</span><span id="__span-32-4"><a id="__codelineno-32-4" name="__codelineno-32-4" href="#__codelineno-32-4"></a>
+</span><span id="__span-32-5"><a id="__codelineno-32-5" name="__codelineno-32-5" href="#__codelineno-32-5"></a>    <span class="n">results</span> <span class="o">=</span> <span class="n">job</span><span class="o">.</span><span class="n">get_results</span><span class="p">()</span> <span class="c1"># RapidataResults — the individual matchups</span>
+</span><span id="__span-32-6"><a id="__codelineno-32-6" name="__codelineno-32-6" href="#__codelineno-32-6"></a>    <span class="n">df</span> <span class="o">=</span> <span class="n">results</span><span class="o">.</span><span class="n">to_pandas</span><span class="p">()</span>    <span class="c1"># or work with the raw dict directly</span>
 </span></code></pre></div>
 <p>Runs that don't yet have an associated job (for example, an evaluation still
 being set up) are skipped, so the list only contains jobs you can act on.</p>
@@ -2813,7 +2896,7 @@ being set up) are skipped, so the list only contains jobs you can act on.</p>
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
-          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden="">
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"></path></svg>
   Back to top
@@ -2828,7 +2911,7 @@ being set up) are skipped, so the list only contains jobs you can act on.</p>
       <div class="md-copyright">
   
     <div class="md-copyright__highlight">
-      <button type="button" class="rd-consent-link ph-no-capture" data-rd-consent>Analytics preferences</button>
+      <button type="button" class="rd-consent-link ph-no-capture" data-rd-consent="">Analytics preferences</button>
     </div>
   
   

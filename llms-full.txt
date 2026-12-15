@@ -567,6 +567,11 @@ with no arguments. On a workstation, calling `RapidataClient()` with no
 credentials instead opens a browser login once and caches the token in
 `~/.config/rapidata/credentials.json`.
 
+If the server rejects client credentials you pass directly or through
+environment variables, `RapidataClient()` immediately raises `OAuthError`
+(`invalid_client`). The SDK leaves saved credentials untouched and does not
+open a browser.
+
 Credentials belong to one organization. To pin the saved credentials to a
 specific one, pass its id; the login page opens on that organization, and
 switching organization in the dashboard does not change which one the client
@@ -678,6 +683,21 @@ Supplying just one of the two is fine — the other keeps its default. A higher
 bar yields fewer but more reliable labelers. Add at least `min_tasks`
 qualification examples before you start recruiting, or `start_recruiting()` is
 rejected because nobody could ever graduate.
+
+#### Fast-tracked graduation
+
+By default, starting recruitment also invites labelers who recently qualified
+on similar audiences. They take a shorter admission trial — `min(5, min_tasks)`
+qualification tasks at the same `target_accuracy` — so the first graduates
+arrive sooner, especially for audiences with narrow filters. To admit every
+labeler through the full trial, turn it off:
+
+```py
+audience = client.audience.create_audience(
+    name="Custom Prompt Alignment Audience",
+    accelerate_graduation=False,
+)
+```
 
 ### Step 2: Add Qualification Examples
 
@@ -1396,14 +1416,16 @@ Enables early stopping when a specified confidence level is reached. The system 
 
 **Related:** [Confidence Stopping](confidence_stopping.md#confidence-stopping)
 
+On a compare job, adaptive stopping replaces it:
+
 ```python
-job_definition = client.job.create_classification_job_definition(
-    name="Cat or Dog with Early Stopping",
-    instruction="What animal is in this image?",
-    answer_options=["Cat", "Dog"],
-    datapoints=["pet1.jpg", "pet2.jpg"],
-    responses_per_datapoint=50,  # Maximum responses
-    confidence_threshold=0.99,   # Stop at 99% confidence
+from rapidata import AdaptiveStopping
+
+job_definition = client.job.create_compare_job_definition(
+    name="Image Quality Comparison",
+    instruction="Which image is higher quality?",
+    datapoints=[["img_a.jpg", "img_b.jpg"]],
+    responses_per_datapoint=AdaptiveStopping(),  # The default for compare jobs
 )
 ```
 
@@ -2010,7 +2032,7 @@ df = results.to_pandas(split_details=True)  # one row per individual response
 results.to_json("results.json")             # save to a file
 ```
 
-`to_pandas()` gives Compare results `A_` / `B_` columns, Ranking results one row per ranked datapoint (`group`, `datapoint`, `score`, `rank`), and Classification results one row per datapoint and option. For Ranking, `split_details=True` gives one row per matchup response instead.
+`to_pandas()` gives Compare results `A_` / `B_` columns, Ranking results one row per ranked datapoint (`group`, `datapoint`, `score`, `rank`), and Classification results one row per datapoint and option. For Ranking, `split_details=True` gives one row per matchup response instead. If only some datapoints have a field like `context`, use `pd.isna()` to check for `NaN` in the other rows.
 
 [Flows](flows.md) return their own result objects, not this format.
 
@@ -2219,6 +2241,22 @@ except FailedUploadException as e:
 
 Note that this only re-uploads the datapoints; it does not create the job definition. Prefer `exception.retry()` unless you specifically need the lower-level control.
 
+## API errors
+
+A request the API rejects raises `RapidataError`. Printing it gives the reason; it also carries the HTTP `status_code`, the parsed `details` of the response and the `trace_id` to quote when you contact support.
+
+```py
+from rapidata import RapidataClient, RapidataError
+
+client = RapidataClient()
+
+try:
+    job = client.job.get_job_by_id("job_123")
+except RapidataError as e:
+    print(e.status_code, e.trace_id)
+    print(e)
+```
+
 ## Too many open files
 
 If uploads fail with `OSError: [Errno 24] Too many open files`, the process has hit its file-descriptor limit — the upload cache, worker pool, and HTTP connections all consume descriptors. When the SDK detects this it appends a hint to the `FailedUploadException` message pointing at the relevant knobs.
@@ -2366,22 +2404,14 @@ from rapidata import RapidataClient, QuorumStopping
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_classification_job_definition(
     name="Test Classification with Quorum Stopping",
     instruction="What do you see in the image?",
     answer_options=["Cat", "Dog"],
     datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (2)!
+    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (1)!
 )
 
 job = audience.assign_job(job_definition)
@@ -2391,8 +2421,7 @@ results = job.get_results()
 print(results)
 ```
 
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
+1. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
 
 !!! warning "Deprecated: `quorum_threshold`"
     The `quorum_threshold` parameter still works but emits a `DeprecationWarning`. Replace `quorum_threshold=7, responses_per_datapoint=10` with `responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10)`.
@@ -2408,7 +2437,7 @@ Quorum Stopping is a good choice when:
 ## Confidence Stopping
 
 !!! warning "Deprecated"
-    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use adaptive stopping, the default. For classification use `QuorumStopping` or a fixed `responses_per_datapoint`.
+    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use [adaptive stopping](#using-adaptive-stopping-in-your-job), the default. For classification use [`QuorumStopping`](#quorum-stopping) or a fixed `responses_per_datapoint`. The rest of this section explains the results of job definitions that still set it.
 
 ### How it Works
 
@@ -2425,7 +2454,7 @@ We've created a plot based on empirical data aided by simulations to give you an
 
 There are a few things to keep in mind when interpreting the results:
 
-- **Unambiguous Scenario**: The graph represents an ideal situation such as in the [example below](#using-confidence-stopping-in-your-job) with no ambiguity which category is the correct one. A counter-example would be subjective tasks like "Which image do you prefer?", where there's no clear correct answer.
+- **Unambiguous Scenario**: The graph represents an ideal situation with no ambiguity which category is the correct one, such as telling a cat from a dog. A counter-example would be subjective tasks like "Which image do you prefer?", where there's no clear correct answer.
 - **Real-World Variability**: Actual required responses may vary based on task complexity.
 - **Guidance Tool**: Use the graph as a reference to set realistic expectations for your jobs.
 - **Response Overflow**: The number of responses per datapoint may exceed the specified amount due to multiple users answering simultaneously.
@@ -2443,54 +2472,6 @@ There are a few things to keep in mind when interpreting the results:
 
 !!! note
     Confidence Stopping is supported for the Classification and Comparison workflows. The number of categories is the number of options in the Classification task. For the Comparison task, the number of categories is always 2.
-
-### Using Confidence Stopping in Your Job
-
-You simply add the `confidence_threshold` parameter when creating the job definition.
-
-#### Example: Classification Job with Confidence Stopping
-
-```python
-from rapidata import RapidataClient
-
-client = RapidataClient()
-
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
-
-job_definition = client.job.create_classification_job_definition(
-    name="Test Classification with Early Stopping",
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=50, # (2)!
-    confidence_threshold=0.99, # (3)!
-)
-
-job = audience.assign_job(job_definition)
-job.view()
-job.display_progress_bar()
-results = job.get_results()
-print(results)
-```
-
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Sets the **maximum** number of responses per datapoint.
-3. Stops collecting once 99% confidence is reached — for clear-cut tasks like this, expect roughly 4 responses.
-
-### When to Use Confidence Stopping
-
-We recommend using Confidence Stopping when:
-
-- **Cost Efficiency**: You want to optimize costs by reducing the number of responses per datapoint.
-- **Clear Correct Answer**: The task has a clear correct answer, and you're not interested in a distribution.
 
 ### Analyzing Confidence Stopping Results
 
@@ -2849,17 +2830,7 @@ from rapidata import RapidataClient
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Image Coherence Audience")
-audience.add_compare_example(
-    instruction="Which image has more glitches and is more likely to be AI generated?",
-    datapoint=[
-        "https://assets.rapidata.ai/good_ai_generated_image.png",
-        "https://assets.rapidata.ai/bad_ai_generated_image.png"
-    ],
-    truth="https://assets.rapidata.ai/bad_ai_generated_image.png"
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_compare_job_definition(
     name="Image Coherence Comparison",
@@ -2873,8 +2844,6 @@ job_definition = client.job.create_compare_job_definition(
 job = audience.assign_job(job_definition)
 job.view()
 ```
-
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
 
 ## Common Task Types and Recommended Instructions
 
@@ -2978,18 +2947,21 @@ logger.info("This will be shown") # (2)!
 
 !!! note
     Rapidata SDK tracking is limited exclusively to SDK-generated logs and traces. No other data is collected.
+    If your network blocks `otlp-sdk.rapidata.ai`, queued logs and traces can delay exit by several seconds.
+    Each export attempt has a 5-second timeout. To avoid the delay, set `rapidata_config.logging.enable_otlp = False`
+    before creating the client or set `RAPIDATA_enable_otlp=false` before starting the script.
 
 ### Upload Configuration Options
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `maxWorkers` | `int` | `25` | Maximum concurrent upload threads |
-| `maxRetries` | `int` | `3` | Retry attempts for failed uploads |
+| `maxRetries` | `int` | `3` | Attempts per upload, the first one included (at least 1) |
 | `cacheToDisk` | `bool` | `True` | Enable disk-based caching for file uploads |
 | `cacheTimeout` | `float` | `1` | Cache operation timeout in seconds |
 | `cacheLocation` | `Path` | `~/.cache/rapidata/upload_cache` | Directory for cache storage (immutable) |
 | `cacheShards` | `int` | `32` | Number of disk-cache shards for concurrent access (immutable). Each shard holds open file handles — see [Too many open files](#too-many-open-files) |
-| `batchSize` | `int` | `1000` | Number of URLs per batch (100–5000) |
+| `batchSize` | `int` | `1000` | Number of URLs per batch (100–10000) |
 | `batchPollInterval` | `float` | `0.5` | Batch polling interval in seconds |
 | `compression` | `CompressionConfig \| None` | `None` | Per-upload compression settings; `enabled=False` preserves the original image and video. See [Compression override](#compression-override) below. |
 | `contextShortening` | `bool` | `False` | Shorten every datapoint context for the job instruction before upload. Contexts longer than the 400-character backend limit are always shortened regardless of this setting, with a warning. See [contexts](job_definition_parameters.md#contexts). |
@@ -3297,7 +3269,7 @@ In this example, we rate images on a Likert scale to assess how well generated i
 
     client = RapidataClient()
 
-    audience = client.audience.get_audience_by_id("aud_mr3NbeWa4Uo") # (1)!
+    audience = client.audience.get_audience_by_id("aud_MU1GZYoESyO") # (1)!
 
     job_definition = client.job.create_classification_job_definition(
         name="Likert Scale Example",
@@ -3316,7 +3288,7 @@ In this example, we rate images on a Likert scale to assess how well generated i
     print(results)  # every field explained: https://docs.rapidata.ai/understanding_the_results/#classification
     ```
 
-    1. Looks up the curated **Coherence** audience by id, which already has trained labelers. A freshly created audience has no qualified labelers yet, so a job assigned to it would never collect responses — see the Advanced tab for how to build and train your own. You can browse the curated audiences and copy their ids from the [Rapidata Dashboard](https://app.rapidata.ai/audiences).
+    1. Looks up the curated **Alignment** audience by id, which already has trained labelers. A freshly created audience has no qualified labelers yet, so a job assigned to it would never collect responses — see the Advanced tab for how to build and train your own. You can browse the curated audiences and copy their ids from the [Rapidata Dashboard](https://app.rapidata.ai/audiences).
     2. Keeps the answer options in their specified order. Without this, options are randomized to reduce bias — but for Likert scales you want them ordered.
 
 === "Advanced"
@@ -4196,6 +4168,9 @@ participant.run()
 benchmark.run()
 ```
 
+`benchmark.run()` submits only `SUBMITTABLE` participants in batches of up to 100 IDs
+and skips participants without samples (`CREATED`), naming them in a warning.
+
 ### Update participant metadata
 
 A participant's metadata can be changed after it has been added, independently
@@ -4669,7 +4644,11 @@ for participant in benchmark.participants:
 
 ### Submitting Participants
 
-When using `add_model`, participants are created in the `CREATED` state and are not yet submitted for evaluation. You can submit them individually or in bulk:
+`add_model()` uploads samples without submitting the participant. When the server
+saves the first sample, it moves the participant from `CREATED` to `SUBMITTABLE`.
+On the object returned by `add_model()`, `participant.status` still shows the state
+at creation (`CREATED`). Read `benchmark.participants` just after `add_model()` to
+see the server state.
 
 ```python
 # Submit a single participant
@@ -4683,8 +4662,11 @@ participant.run()
 # Or add multiple models and submit them all at once
 benchmark.add_model(name="ModelB", media=["https://example.com/img2.png"], identifiers=["scene_1"])
 benchmark.add_model(name="ModelC", media=["https://example.com/img3.png"], identifiers=["scene_1"])
-benchmark.run()  # Submits all CREATED participants in a single batch request
+benchmark.run()  # Submits all SUBMITTABLE participants in a single batch request
 ```
+
+`benchmark.run()` sends up to 100 IDs per request and skips participants without
+samples (`CREATED`), naming them in a warning.
 
 Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.
 
@@ -4875,6 +4857,71 @@ matrix = leaderboard.get_win_loss_matrix(
 )
 ```
 
+## Combining Benchmarks
+
+`client.mri.query_benchmark_view` scores several benchmarks as one virtual benchmark.
+A view **leaderboard** groups one leaderboard per benchmark, such as every benchmark's
+"Realism" board. Each board weighs `benchmark weight x view leaderboard weight`, all
+boards are blended with equal match-up mass, and every view leaderboard is also scored on its
+own across the benchmarks.
+
+```python
+from rapidata import (
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
+)
+
+view = client.mri.query_benchmark_view(
+    [
+        WeightedBenchmark("benchmark_id_1", weight=1.0),
+        WeightedBenchmark("benchmark_id_2", weight=0.5),
+    ],  # or plain ids / benchmark objects for equal weights
+)
+
+print(view.standings)              # name, participant_ids, wins, total_matches, score,
+                                   # one score column per leaderboard, benchmarks
+print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
+print(view.leaderboards)           # list[WeightedLeaderboard]
+print(view.models)                 # list[ParticipantGroup]
+print(view.unmapped_leaderboards)  # in no view leaderboard, left out of every score
+print(view.unmapped_participants)  # in no model, left out of every score
+print(view.matrix)                 # head-to-head wins (weighted when use_weighted_scoring=True)
+```
+
+Without `leaderboards`, the benchmarks' leaderboards with matching names (trimmed, case
+ignored) form one view leaderboard; without `models`, participants with matching names form
+one model. When names differ, pass the dataclasses yourself, in the same shape the result
+returns:
+
+```python
+view = client.mri.query_benchmark_view(
+    ["benchmark_id_1", "benchmark_id_2"],
+    leaderboards=[
+        WeightedLeaderboard(
+            name="Realism",
+            leaderboard_ids=["leaderboard_id_1", "leaderboard_id_2"],
+            weight=2.0,
+        )
+    ],
+    models=[
+        ParticipantGroup(
+            name="Model A",
+            participant_ids=["participant_id_1", "participant_id_2"],
+        )
+    ],
+)
+```
+
+A view leaderboard whose name is already a standings column (such as "score") gets the
+column `leaderboard: <name>` instead.
+
+It filters like a benchmark page: `tags`, the demographic filters, and `include_deprecated`,
+plus `use_weighted_scoring`.
+
+`view.url()` returns a dashboard link that opens the same view, with its weights, mapping and
+filters, to share or to keep adjusting in the browser.
+
 ## Accessing the Underlying Jobs
 
 The standings and win/loss matrix are aggregates. If you need the raw responses
@@ -4955,6 +5002,8 @@ client.flow.preheat()
 ```
 
 This warms up internal resources so that subsequent flow batches are processed faster. Call it around 5 minutes before submitting time-sensitive batches.
+
+Preheating is enabled per organization. Without it the call raises a `RapidataError` with status 403 that says so; flows work the same, only the first items of a burst take longer.
 
 Preheating is enabled per organization. Contact Rapidata (info@rapidata.ai) to enable it; `python -m rapidata skill capabilities` shows whether your organization has it.
 
@@ -5277,6 +5326,13 @@ flow.update_config(
 )
 ```
 
+`max_responses` caps the responses accepted and billed per flow item; `serve_responses` is the count at which an item stops being served, at most `max_responses`. A flow created with `max_response_threshold=100` stops serving at 100 and accepts up to 150, so raising how many responses you collect means raising `serve_responses`, and lowering `max_responses` below it means passing both:
+
+```python
+flow.update_config(max_responses=200, serve_responses=150)
+flow.update_config(max_responses=80, serve_responses=80)
+```
+
 !!! note
     This config will only affect new flow items and not modify existing ones.
 
@@ -5480,7 +5536,7 @@ pip install -U rapidata   # or: uv lock --upgrade-package rapidata
 
 ## Editing the skill
 
-The guide lives in the SDK repository at [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
+The guide lives in the SDK repository at [`src/rapidata/_skill_src/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill_src) (built into [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and `src/rapidata/_skill_mcp/`) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
 
 ## The import-time hint
 

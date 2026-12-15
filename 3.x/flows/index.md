@@ -39,6 +39,8 @@ client.flow.preheat()
 
 This warms up internal resources so that subsequent flow batches are processed faster. Call it around 5 minutes before submitting time-sensitive batches.
 
+Preheating is enabled per organization. Without it the call raises a `RapidataError` with status 403 that says so; flows work the same, only the first items of a burst take longer.
+
 Preheating is enabled per organization. Contact Rapidata (info@rapidata.ai) to enable it; `python -m rapidata skill capabilities` shows whether your organization has it.
 
 ### Retrieving Existing Flows

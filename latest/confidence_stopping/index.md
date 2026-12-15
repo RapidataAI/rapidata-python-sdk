@@ -136,22 +136,14 @@ from rapidata import RapidataClient, QuorumStopping
 
 client = RapidataClient()
 
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
+audience = client.audience.get_audience_by_id("global")
 
 job_definition = client.job.create_classification_job_definition(
     name="Test Classification with Quorum Stopping",
     instruction="What do you see in the image?",
     answer_options=["Cat", "Dog"],
     datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (2)!
+    responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10), # (1)!
 )
 
 job = audience.assign_job(job_definition)
@@ -161,8 +153,7 @@ results = job.get_results()
 print(results)
 ```
 
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
+1. Stops collecting once 7 responses agree on the same answer, and after 10 responses at most.
 
 !!! warning "Deprecated: `quorum_threshold`"
     The `quorum_threshold` parameter still works but emits a `DeprecationWarning`. Replace `quorum_threshold=7, responses_per_datapoint=10` with `responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10)`.
@@ -178,7 +169,7 @@ Quorum Stopping is a good choice when:
 ## Confidence Stopping
 
 !!! warning "Deprecated"
-    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use adaptive stopping, the default. For classification use `QuorumStopping` or a fixed `responses_per_datapoint`.
+    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use [adaptive stopping](#using-adaptive-stopping-in-your-job), the default. For classification use [`QuorumStopping`](#quorum-stopping) or a fixed `responses_per_datapoint`. The rest of this section explains the results of job definitions that still set it.
 
 ### How it Works
 
@@ -195,7 +186,7 @@ We've created a plot based on empirical data aided by simulations to give you an
 
 There are a few things to keep in mind when interpreting the results:
 
-- **Unambiguous Scenario**: The graph represents an ideal situation such as in the [example below](#using-confidence-stopping-in-your-job) with no ambiguity which category is the correct one. A counter-example would be subjective tasks like "Which image do you prefer?", where there's no clear correct answer.
+- **Unambiguous Scenario**: The graph represents an ideal situation with no ambiguity which category is the correct one, such as telling a cat from a dog. A counter-example would be subjective tasks like "Which image do you prefer?", where there's no clear correct answer.
 - **Real-World Variability**: Actual required responses may vary based on task complexity.
 - **Guidance Tool**: Use the graph as a reference to set realistic expectations for your jobs.
 - **Response Overflow**: The number of responses per datapoint may exceed the specified amount due to multiple users answering simultaneously.
@@ -213,54 +204,6 @@ There are a few things to keep in mind when interpreting the results:
 
 !!! note
     Confidence Stopping is supported for the Classification and Comparison workflows. The number of categories is the number of options in the Classification task. For the Comparison task, the number of categories is always 2.
-
-### Using Confidence Stopping in Your Job
-
-You simply add the `confidence_threshold` parameter when creating the job definition.
-
-#### Example: Classification Job with Confidence Stopping
-
-```python
-from rapidata import RapidataClient
-
-client = RapidataClient()
-
-audience = client.audience.create_audience(name="Animal Classification Audience")
-audience.add_classification_example(
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoint="https://assets.rapidata.ai/dog.jpeg",
-    truth=["Dog"]
-)
-
-audience.start_recruiting() # (1)!
-
-job_definition = client.job.create_classification_job_definition(
-    name="Test Classification with Early Stopping",
-    instruction="What do you see in the image?",
-    answer_options=["Cat", "Dog"],
-    datapoints=["https://assets.rapidata.ai/dog.jpeg"],
-    responses_per_datapoint=50, # (2)!
-    confidence_threshold=0.99, # (3)!
-)
-
-job = audience.assign_job(job_definition)
-job.view()
-job.display_progress_bar()
-results = job.get_results()
-print(results)
-```
-
-1. Starts recruiting once all qualification examples are added and reviewed. Adding examples does not start recruiting on its own.
-2. Sets the **maximum** number of responses per datapoint.
-3. Stops collecting once 99% confidence is reached — for clear-cut tasks like this, expect roughly 4 responses.
-
-### When to Use Confidence Stopping
-
-We recommend using Confidence Stopping when:
-
-- **Cost Efficiency**: You want to optimize costs by reducing the number of responses per datapoint.
-- **Clear Correct Answer**: The task has a clear correct answer, and you're not interested in a distribution.
 
 ### Analyzing Confidence Stopping Results
 

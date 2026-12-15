@@ -66,7 +66,7 @@ pip install -U rapidata   # or: uv lock --upgrade-package rapidata
 
 ## Editing the skill
 
-The guide lives in the SDK repository at [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
+The guide lives in the SDK repository at [`src/rapidata/_skill_src/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill_src) (built into [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and `src/rapidata/_skill_mcp/`) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
 
 ## The import-time hint
 

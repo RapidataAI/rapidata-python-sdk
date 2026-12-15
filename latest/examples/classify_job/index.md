@@ -21,7 +21,7 @@ In this example, we rate images on a Likert scale to assess how well generated i
 
     client = RapidataClient()
 
-    audience = client.audience.get_audience_by_id("aud_mr3NbeWa4Uo") # (1)!
+    audience = client.audience.get_audience_by_id("aud_MU1GZYoESyO") # (1)!
 
     job_definition = client.job.create_classification_job_definition(
         name="Likert Scale Example",
@@ -40,7 +40,7 @@ In this example, we rate images on a Likert scale to assess how well generated i
     print(results)  # every field explained: https://docs.rapidata.ai/understanding_the_results/#classification
     ```
 
-    1. Looks up the curated **Coherence** audience by id, which already has trained labelers. A freshly created audience has no qualified labelers yet, so a job assigned to it would never collect responses — see the Advanced tab for how to build and train your own. You can browse the curated audiences and copy their ids from the [Rapidata Dashboard](https://app.rapidata.ai/audiences).
+    1. Looks up the curated **Alignment** audience by id, which already has trained labelers. A freshly created audience has no qualified labelers yet, so a job assigned to it would never collect responses — see the Advanced tab for how to build and train your own. You can browse the curated audiences and copy their ids from the [Rapidata Dashboard](https://app.rapidata.ai/audiences).
     2. Keeps the answer options in their specified order. Without this, options are randomized to reduce bias — but for Likert scales you want them ordered.
 
 === "Advanced"

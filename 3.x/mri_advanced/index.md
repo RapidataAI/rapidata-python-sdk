@@ -328,7 +328,11 @@ for participant in benchmark.participants:
 
 ### Submitting Participants
 
-When using `add_model`, participants are created in the `CREATED` state and are not yet submitted for evaluation. You can submit them individually or in bulk:
+`add_model()` uploads samples without submitting the participant. When the server
+saves the first sample, it moves the participant from `CREATED` to `SUBMITTABLE`.
+On the object returned by `add_model()`, `participant.status` still shows the state
+at creation (`CREATED`). Read `benchmark.participants` just after `add_model()` to
+see the server state.
 
 ```python
 # Submit a single participant
@@ -342,8 +346,11 @@ participant.run()
 # Or add multiple models and submit them all at once
 benchmark.add_model(name="ModelB", media=["https://example.com/img2.png"], identifiers=["scene_1"])
 benchmark.add_model(name="ModelC", media=["https://example.com/img3.png"], identifiers=["scene_1"])
-benchmark.run()  # Submits all CREATED participants in a single batch request
+benchmark.run()  # Submits all SUBMITTABLE participants in a single batch request
 ```
+
+`benchmark.run()` sends up to 100 IDs per request and skips participants without
+samples (`CREATED`), naming them in a warning.
 
 Submitting in one batch evaluates the participants symmetrically as a single run — each model compared against every other and against the benchmark's already-submitted field — rather than as separate per-participant runs.
 
@@ -533,6 +540,71 @@ matrix = leaderboard.get_win_loss_matrix(
     use_weighted_scoring=True,
 )
 ```
+
+## Combining Benchmarks
+
+`client.mri.query_benchmark_view` scores several benchmarks as one virtual benchmark.
+A view **leaderboard** groups one leaderboard per benchmark, such as every benchmark's
+"Realism" board. Each board weighs `benchmark weight x view leaderboard weight`, all
+boards are blended with equal match-up mass, and every view leaderboard is also scored on its
+own across the benchmarks.
+
+```python
+from rapidata import (
+    WeightedBenchmark,
+    WeightedLeaderboard,
+    ParticipantGroup,
+)
+
+view = client.mri.query_benchmark_view(
+    [
+        WeightedBenchmark("benchmark_id_1", weight=1.0),
+        WeightedBenchmark("benchmark_id_2", weight=0.5),
+    ],  # or plain ids / benchmark objects for equal weights
+)
+
+print(view.standings)              # name, participant_ids, wins, total_matches, score,
+                                   # one score column per leaderboard, benchmarks
+print(view.benchmarks)             # benchmark_id, weight, total_responses (0 = did not count)
+print(view.leaderboards)           # list[WeightedLeaderboard]
+print(view.models)                 # list[ParticipantGroup]
+print(view.unmapped_leaderboards)  # in no view leaderboard, left out of every score
+print(view.unmapped_participants)  # in no model, left out of every score
+print(view.matrix)                 # head-to-head wins (weighted when use_weighted_scoring=True)
+```
+
+Without `leaderboards`, the benchmarks' leaderboards with matching names (trimmed, case
+ignored) form one view leaderboard; without `models`, participants with matching names form
+one model. When names differ, pass the dataclasses yourself, in the same shape the result
+returns:
+
+```python
+view = client.mri.query_benchmark_view(
+    ["benchmark_id_1", "benchmark_id_2"],
+    leaderboards=[
+        WeightedLeaderboard(
+            name="Realism",
+            leaderboard_ids=["leaderboard_id_1", "leaderboard_id_2"],
+            weight=2.0,
+        )
+    ],
+    models=[
+        ParticipantGroup(
+            name="Model A",
+            participant_ids=["participant_id_1", "participant_id_2"],
+        )
+    ],
+)
+```
+
+A view leaderboard whose name is already a standings column (such as "score") gets the
+column `leaderboard: <name>` instead.
+
+It filters like a benchmark page: `tags`, the demographic filters, and `include_deprecated`,
+plus `use_weighted_scoring`.
+
+`view.url()` returns a dashboard link that opens the same view, with its weights, mapping and
+filters, to share or to keep adjusting in the browser.
 
 ## Accessing the Underlying Jobs
 

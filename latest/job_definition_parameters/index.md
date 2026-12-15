@@ -265,14 +265,16 @@ Enables early stopping when a specified confidence level is reached. The system 
 
 **Related:** [Confidence Stopping](confidence_stopping.md#confidence-stopping)
 
+On a compare job, adaptive stopping replaces it:
+
 ```python
-job_definition = client.job.create_classification_job_definition(
-    name="Cat or Dog with Early Stopping",
-    instruction="What animal is in this image?",
-    answer_options=["Cat", "Dog"],
-    datapoints=["pet1.jpg", "pet2.jpg"],
-    responses_per_datapoint=50,  # Maximum responses
-    confidence_threshold=0.99,   # Stop at 99% confidence
+from rapidata import AdaptiveStopping
+
+job_definition = client.job.create_compare_job_definition(
+    name="Image Quality Comparison",
+    instruction="Which image is higher quality?",
+    datapoints=[["img_a.jpg", "img_b.jpg"]],
+    responses_per_datapoint=AdaptiveStopping(),  # The default for compare jobs
 )
 ```
 

@@ -328,6 +328,6 @@ df = results.to_pandas(split_details=True)  # one row per individual response
 results.to_json("results.json")             # save to a file
 ```
 
-`to_pandas()` gives Compare results `A_` / `B_` columns, Ranking results one row per ranked datapoint (`group`, `datapoint`, `score`, `rank`), and Classification results one row per datapoint and option. For Ranking, `split_details=True` gives one row per matchup response instead.
+`to_pandas()` gives Compare results `A_` / `B_` columns, Ranking results one row per ranked datapoint (`group`, `datapoint`, `score`, `rank`), and Classification results one row per datapoint and option. For Ranking, `split_details=True` gives one row per matchup response instead. If only some datapoints have a field like `context`, use `pd.isna()` to check for `NaN` in the other rows.
 
 [Flows](flows.md) return their own result objects, not this format.

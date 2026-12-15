@@ -152,6 +152,9 @@ participant.run()
 benchmark.run()
 ```
 
+`benchmark.run()` submits only `SUBMITTABLE` participants in batches of up to 100 IDs
+and skips participants without samples (`CREATED`), naming them in a warning.
+
 ### Update participant metadata
 
 A participant's metadata can be changed after it has been added, independently

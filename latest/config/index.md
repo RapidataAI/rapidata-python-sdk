@@ -42,18 +42,21 @@ logger.info("This will be shown") # (2)!
 
 !!! note
     Rapidata SDK tracking is limited exclusively to SDK-generated logs and traces. No other data is collected.
+    If your network blocks `otlp-sdk.rapidata.ai`, queued logs and traces can delay exit by several seconds.
+    Each export attempt has a 5-second timeout. To avoid the delay, set `rapidata_config.logging.enable_otlp = False`
+    before creating the client or set `RAPIDATA_enable_otlp=false` before starting the script.
 
 ### Upload Configuration Options
 
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `maxWorkers` | `int` | `25` | Maximum concurrent upload threads |
-| `maxRetries` | `int` | `3` | Retry attempts for failed uploads |
+| `maxRetries` | `int` | `3` | Attempts per upload, the first one included (at least 1) |
 | `cacheToDisk` | `bool` | `True` | Enable disk-based caching for file uploads |
 | `cacheTimeout` | `float` | `1` | Cache operation timeout in seconds |
 | `cacheLocation` | `Path` | `~/.cache/rapidata/upload_cache` | Directory for cache storage (immutable) |
 | `cacheShards` | `int` | `32` | Number of disk-cache shards for concurrent access (immutable). Each shard holds open file handles — see [Too many open files](#too-many-open-files) |
-| `batchSize` | `int` | `1000` | Number of URLs per batch (100–5000) |
+| `batchSize` | `int` | `1000` | Number of URLs per batch (100–10000) |
 | `batchPollInterval` | `float` | `0.5` | Batch polling interval in seconds |
 | `compression` | `CompressionConfig \| None` | `None` | Per-upload compression settings; `enabled=False` preserves the original image and video. See [Compression override](#compression-override) below. |
 | `contextShortening` | `bool` | `False` | Shorten every datapoint context for the job instruction before upload. Contexts longer than the 400-character backend limit are always shortened regardless of this setting, with a warning. See [contexts](job_definition_parameters.md#contexts). |
