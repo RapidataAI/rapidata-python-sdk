@@ -5,7 +5,7 @@ ships with this version first: ``python -m rapidata skill``. Check authenticatio
 ``python -m rapidata status`` and log the user in with ``python -m rapidata login``.
 """
 
-__version__ = "3.34.4"
+__version__ = "3.34.5"
 
 from ._agent_hint import print_agent_hint as _print_agent_hint
 
