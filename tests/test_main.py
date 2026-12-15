@@ -89,6 +89,37 @@ def test_skill_survives_a_closed_pipe(tmp_path: Path):
     assert "BrokenPipeError" not in result.stderr
 
 
+@pytest.mark.parametrize("guide", ["main", "settings"])
+def test_skill_prints_through_a_legacy_code_page(guide: str, tmp_path: Path):
+    # Windows on Python < 3.15 writes piped or redirected output in the ANSI code
+    # page, which has no arrows, comparison signs or check marks.
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-m", "rapidata", "skill", guide],
+        cwd=tmp_path,
+        env={**os.environ, "HOME": str(tmp_path), "PYTHONIOENCODING": "cp1252"},
+        capture_output=True,
+    )
+    assert result.returncode == 0, result.stderr.decode(errors="replace")
+    assert result.stdout.decode("utf-8") == cli.bundled_skill(guide) + os.linesep
+
+
+def test_skill_keeps_the_stdout_encoding_when_it_fits(tmp_path: Path):
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-m", "rapidata", "skill", "errors"],
+        cwd=tmp_path,
+        env={**os.environ, "HOME": str(tmp_path), "PYTHONIOENCODING": "cp1252"},
+        capture_output=True,
+    )
+    assert result.returncode == 0
+    assert result.stdout.decode("cp1252") == cli.bundled_skill("errors") + os.linesep
+
+
 def test_no_command_prints_help(capsys: pytest.CaptureFixture[str]):
     assert cli.main([]) == 0
     assert "skill" in capsys.readouterr().out
