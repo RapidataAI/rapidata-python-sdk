@@ -137,3 +137,25 @@ Use length constraints (`settings.free_text_minimum_characters: <int>` / `settin
   ]
 }
 ```
+
+## Every setting of this job type
+
+Pass the ones you need in `settings` and leave out the rest.
+
+| Setting | Value | What it does |
+|---|---|---|
+| `settings.play_video_percentage` | integer, 0 to 95 | Percentage of the video (0-95) labelers must watch before answering. |
+| `settings.disable_autoloop` | `true` | Stop videos from looping automatically after playback finishes. |
+| `settings.mute_video` | `true` | Start videos muted. |
+| `settings.markdown` | `true` | Render markdown formatting in text datapoints. |
+| `settings.original_language_only` | `true` | Skip machine translation and show the task in its original language. Requires filters.languages. |
+| `settings.translate_text_assets` | `true` | Machine-translate English text datapoints and text contexts into each labeler's language. |
+| `settings.swap_context_instruction` | `true` | Show the instruction above the context instead of the context above the instruction. |
+| `settings.pin_context_media` | `true` | Keep the context image or video pinned next to the task instead of inside the collapsible drawer. |
+| `settings.no_instruction_display` | `true` | Hide the instruction text from the task screen. |
+| `settings.no_mistake_option` | `true` | Add a 'No mistakes' button so labelers can confirm the media has no errors. |
+| `settings.free_text_minimum_characters` | integer, 1 or more | Minimum number of characters required in a free-text answer. Only for free text. |
+| `settings.free_text_max_characters` | integer, 1 or more | Maximum number of characters allowed in a free-text answer. Only for free text. |
+| `settings.keyboard_numeric` | `true` | Open a numeric keyboard on mobile devices for free-text answers. Only for free text. |
+| `settings.locate_min_points` | integer, 1 or more | Minimum number of points a labeler must place on a locate task. Only for locate. |
+| `settings.locate_max_points` | integer, 1 or more | Maximum number of points a labeler can place on a locate task. Only for locate. |

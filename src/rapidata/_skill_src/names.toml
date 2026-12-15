@@ -251,3 +251,17 @@ mcp = false
 
 [group.creates-job-definition]
 guides = ["classification", "comparison", "ranking", "annotation", "benchmarks"]
+
+# --- Job types each MCP guide covers; its settings table lists exactly their settings ---
+
+[guide.classification]
+tasks = ["classification"]
+
+[guide.comparison]
+tasks = ["comparison"]
+
+[guide.ranking]
+tasks = ["ranking"]
+
+[guide.annotation]
+tasks = ["locate", "draw", "select_words", "free_text"]

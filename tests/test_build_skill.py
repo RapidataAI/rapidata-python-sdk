@@ -184,6 +184,28 @@ def test_mcp_guides_only_reference_settings_valid_for_their_task():
                 )
 
 
+def test_mcp_guides_list_every_setting_of_their_job_types():
+    names = build_skill.load_names(build_skill.DEFAULT_SOURCE_DIR / "names.toml")
+    assert set(names.guide_tasks) == {
+        "classification",
+        "comparison",
+        "ranking",
+        "annotation",
+    }
+    for guide, tasks in names.guide_tasks.items():
+        text = (build_skill.DEFAULT_MCP_DIR / f"{guide}.md").read_text(encoding="utf-8")
+        table = text.split("## Every setting of this job type", 1)[1]
+        listed = set(re.findall(r"^\| `settings\.([a-z0-9_]+)`", table, flags=re.M))
+        expected = {
+            entry.id
+            for (kind, _), entry in names.entries.items()
+            if kind == "setting"
+            and entry.mcp is not None
+            and set(entry.tasks) & set(tasks)
+        }
+        assert listed == expected, guide
+
+
 def test_package_resources_expose_mcp_guides_and_names_table():
     pkg = resources.files("rapidata")
     assert pkg.joinpath("_skill_src/names.toml").is_file()
