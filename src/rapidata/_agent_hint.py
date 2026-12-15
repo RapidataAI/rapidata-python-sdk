@@ -239,14 +239,27 @@ def print_agent_hint() -> None:
         print(hint, file=sys.stderr)
 
 
+def _undetected_skill_attributes() -> dict[str, str | bool]:
+    state = _load_state()
+    read, guides = _read_this_session(state), _guides_read(state)
+    if not read and not guides:
+        return {}
+    attrs: dict[str, str | bool] = {"agent.skill.read": read}
+    if guides:
+        attrs["agent.skill.guides"] = ",".join(guides)
+    return attrs
+
+
 def agent_trace_attributes() -> dict[str, str | bool]:
-    """Return the agent session's hint and skill state for the SDK's trace resource, or ``{}`` outside an agent.
+    """Return the agent session's hint and skill state for the SDK's trace resource.
 
     ``agent.session.id`` is shared by every SDK process the same agent session starts.
+    Outside a detected agent the skill state is reported only after a guide was printed:
+    dashboards count every set ``agent.skill.read`` as an agent session.
     """
     try:
         if detected_coding_agent() is None:
-            return {}
+            return _undetected_skill_attributes()
         attrs: dict[str, str | bool] = {
             "agent.hint.shown": _hint_shown,
             "agent.skill.read": _read_this_session(_load_state()),

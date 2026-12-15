@@ -31,7 +31,7 @@ def get_system_attributes() -> dict[str, str | int | bool | None]:
         attrs["agent.detected"] = agent is not None
         if agent:
             attrs["agent.name"] = agent
-            attrs.update(agent_trace_attributes())
+        attrs.update(agent_trace_attributes())
         logger.debug(f"System attributes: {attrs}")
         return attrs
     except Exception:

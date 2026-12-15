@@ -237,6 +237,35 @@ def test_no_trace_attributes_outside_an_agent():
     assert agent_trace_attributes() == {}
 
 
+def test_a_guide_read_outside_a_detected_agent_is_reported(
+    monkeypatch: pytest.MonkeyPatch,
+):
+    mark_skill_read("comparison")
+    assert agent_trace_attributes() == {
+        "agent.skill.read": False,
+        "agent.skill.guides": "comparison",
+    }
+    _after(monkeypatch, 1)
+    mark_skill_read()
+    assert agent_trace_attributes() == {
+        "agent.skill.read": True,
+        "agent.skill.guides": "comparison,main",
+    }
+    _after(monkeypatch, _agent_hint.ANON_READ_TTL + 2)
+    assert agent_trace_attributes() == {}
+
+
+def test_system_attributes_report_a_guide_read_outside_a_detected_agent():
+    from rapidata.rapidata_client.config.tracer import get_system_attributes
+
+    mark_skill_read()
+    attrs = get_system_attributes()
+    assert attrs["agent.detected"] is False
+    assert attrs["agent.skill.read"] is True
+    assert "agent.name" not in attrs
+    assert "agent.hint.shown" not in attrs
+
+
 def test_trace_reports_whether_this_session_read_the_skill(
     monkeypatch: pytest.MonkeyPatch, hint_not_shown: None
 ):
