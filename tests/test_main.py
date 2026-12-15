@@ -89,6 +89,32 @@ def test_skill_survives_a_closed_pipe(tmp_path: Path):
     assert "BrokenPipeError" not in result.stderr
 
 
+@pytest.mark.parametrize(
+    ("guide", "expected_encoding"),
+    [("main", "utf-8"), ("settings", "utf-8"), ("errors", "cp1252")],
+)
+def test_skill_prints_through_a_legacy_code_page(
+    guide: str, expected_encoding: str, tmp_path: Path
+):
+    import subprocess
+    import sys
+
+    result = subprocess.run(
+        [sys.executable, "-m", "rapidata", "skill", guide],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "HOME": str(tmp_path),
+            "USERPROFILE": str(tmp_path),
+            "PYTHONIOENCODING": "cp1252",
+        },
+        capture_output=True,
+        encoding=expected_encoding,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == cli.bundled_skill(guide) + "\n"
+
+
 def test_no_command_prints_help(capsys: pytest.CaptureFixture[str]):
     assert cli.main([]) == 0
     assert "skill" in capsys.readouterr().out

@@ -131,6 +131,24 @@ def login(environment: str, organization: str | None = None) -> int:
     return 0
 
 
+def _stdout_for(content: str) -> None:
+    """Switches stdout to UTF-8 when its own encoding cannot hold ``content``.
+
+    Windows on Python < 3.15 writes piped or redirected output in the ANSI code page
+    (cp1252 and the like), which has none of the arrows, comparison signs or check
+    marks in the guides, so a coding agent running ``rapidata skill`` got a
+    ``UnicodeEncodeError`` and no guide at all.
+    """
+    encoding = getattr(sys.stdout, "encoding", None)
+    reconfigure = getattr(sys.stdout, "reconfigure", None)
+    if not encoding or reconfigure is None:
+        return
+    try:
+        content.encode(encoding)
+    except (UnicodeEncodeError, LookupError):
+        reconfigure(encoding="utf-8")
+
+
 def _build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="rapidata",
@@ -182,6 +200,7 @@ def main(argv: list[str] | None = None) -> int:
     mark_skill_read(
         "main" if args.guide == "main" else Path(SKILL_GUIDES[args.guide]).stem
     )
+    _stdout_for(content)
     try:
         print(content)
         sys.stdout.flush()
