@@ -4,7 +4,7 @@ Agents explore a freshly installed SDK with ``import rapidata`` / ``dir()`` /
 ``inspect`` before they write a script, and they read stderr but not
 docstrings, so the pointer is printed at import time:
 
-- Once per agent session until that session reads the guide with
+- On each import until that session reads the guide with
   ``python -m rapidata skill``. Each guide a session prints is recorded too and
   reported in traces as ``agent.skill.guides``. Sessions are told apart by the id the runtime
   exports (:data:`_SESSION_ENV_VARS`); runtimes without one get a read that
@@ -73,8 +73,8 @@ _SESSION_ENV_VARS = (
 _STAMP_RE = re.compile(r'^  rapidata-sdk-version: "([^"]+)"$', re.MULTILINE)
 
 AGENT_HINT = (
-    "rapidata: coding agent detected. Read the SDK guide for this version before exploring "
-    "the installed source (skip if this session already read it):\n"
+    "rapidata: coding agent detected. Read the SDK guide for this version before making "
+    "SDK writes (skip if this session already read it):\n"
     "  python -m rapidata skill  # print the guide\n"
     "Before the first RapidataClient(), run `python -m rapidata status`. If it reports not logged in,\n"
     "run `python -m rapidata login` and show the user the URL it prints (it waits up to 5 minutes)."
@@ -176,6 +176,19 @@ def mark_skill_read(guide: str = "main") -> None:
     if guide not in _guides_read(state):
         state["guides"].setdefault(key, {})[guide] = now
     _save_state(state)
+
+
+class RapidataAgentGuideRequired(RuntimeError):
+    """A detected agent attempted a write before reading the main guide."""
+
+
+def require_agent_guide() -> None:
+    if detected_coding_agent() is None or _read_this_session(_load_state()):
+        return
+    raise RapidataAgentGuideRequired(
+        "SDK write blocked. Run `python -m rapidata skill` in this agent session "
+        "as a separate command. Read the guide, review your code, then retry."
+    )
 
 
 def find_leftover_copies(root: Path | None = None) -> list[tuple[Path, str]]:

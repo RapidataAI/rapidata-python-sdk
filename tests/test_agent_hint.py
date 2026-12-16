@@ -357,3 +357,43 @@ def test_system_attributes_carry_the_agent_state(
     assert attrs["agent.name"] == "claude-code"
     assert attrs["agent.skill.read"] is False
     assert "agent.session.id" in attrs
+
+
+@pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
+def test_writes_require_main_guide_in_current_session(monkeypatch, method):
+    from unittest.mock import Mock
+    from rapidata.api_client.api_client import ApiClient
+    from rapidata.rapidata_client.api.rapidata_api_client import RapidataApiClient
+
+    send = Mock()
+    monkeypatch.setattr(ApiClient, "call_api", send)
+    client = RapidataApiClient()
+    url = "https://api.rapidata.ai/flow/ranking"
+    client.call_api(method, url)
+    send.assert_called_once()
+    send.reset_mock()
+
+    _agent(monkeypatch)
+    client.call_api("GET", url)
+    client.call_api("POST", "https://api.rapidata.ai/benchmark-view/query?page=1")
+    assert send.call_count == 2
+    send.reset_mock()
+
+    def check_blocked():
+        with pytest.raises(
+            _agent_hint.RapidataAgentGuideRequired, match="python -m rapidata skill"
+        ):
+            client.call_api(method, url)
+        send.assert_not_called()
+
+    check_blocked()
+    check_blocked()
+    mark_skill_read("flows")
+    check_blocked()
+    mark_skill_read()
+    client.call_api(method, url)
+    client.call_api(method, url)
+    assert send.call_count == 2
+    send.reset_mock()
+    _agent(monkeypatch, "s2")
+    check_blocked()

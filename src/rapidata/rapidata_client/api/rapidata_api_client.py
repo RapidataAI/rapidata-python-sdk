@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+from rapidata._agent_hint import require_agent_guide
 from typing import Optional, Any
 from rapidata.api_client.api_client import (
     ApiClient,
@@ -126,7 +128,14 @@ class RapidataApiClient(ApiClient):
         post_params=None,
         _request_timeout=None,
     ) -> rest.RESTResponse:
-        # Get the current span from OpenTelemetry
+        if method.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
+            # Benchmark listing sends its filters in a POST body.
+            if not (
+                method.upper() == "POST"
+                and urlsplit(url).path == "/benchmark-view/query"
+            ):
+                require_agent_guide()
+
         current_span = trace.get_current_span()
 
         # Initialize header_params if it's None
