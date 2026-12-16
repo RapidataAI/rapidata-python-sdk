@@ -538,7 +538,9 @@ def test_other_run_errors_propagate_unchanged(dataset):
 @pytest.mark.parametrize(
     "failure", [504, httpx2.ReadTimeout("no response"), httpx2.ReadError("reset")]
 )
-def test_through_the_real_client_a_lost_answer_is_sent_once(monkeypatch, failure):
+def test_through_the_real_client_a_lost_answer_is_sent_once(
+    monkeypatch, failure, agent_sandbox
+):
     api_client = RapidataApiClient(
         configuration=Configuration(host="https://api.rapidata.ai")
     )
@@ -668,7 +670,9 @@ def test_contexts_and_a_b_names_are_keyword_only():
         httpx2.PoolTimeout("no free connection"),
     ],
 )
-def test_a_start_that_never_left_the_client_raises_as_is(monkeypatch, failure):
+def test_a_start_that_never_left_the_client_raises_as_is(
+    monkeypatch, failure, agent_sandbox
+):
     api_client = RapidataApiClient(
         configuration=Configuration(host="https://api.rapidata.ai")
     )

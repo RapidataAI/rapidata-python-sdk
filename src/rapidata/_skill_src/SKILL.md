@@ -6,7 +6,7 @@ description: Explains how to use the Rapidata API to get real and fast human ann
 
 # Rapidata Python SDK
 
-Rapidata connects you with human labelers. Run `pip install -U rapidata` (or `uv add rapidata --upgrade`) first: outdated versions can fail against the API. Upgrade when `RapidataClient()` says a new version exists, then re-read this guide.
+Run `pip install -U rapidata` (or `uv add rapidata --upgrade`). After upgrades, re-read this guide. Detected agents must run `python -m rapidata skill` once per session before SDK writes.
 
 ## Task design rules
 
