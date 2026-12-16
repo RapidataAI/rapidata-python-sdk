@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -29,7 +30,7 @@ class CreateJobEndpointInput(LazyValidatedModel):
     job_definition_id: StrictStr = Field(description="The id of the job definition to use.", alias="jobDefinitionId")
     audience_id: StrictStr = Field(description="The id of the audience to target.", alias="audienceId")
     revision_number: Optional[StrictInt] = Field(default=None, description="The revision number to use. If not specified, the latest revision will be used.", alias="revisionNumber")
-    name: Optional[StrictStr] = Field(default=None, description="The name of the job. If not specified, defaults to \"{definition name}:{revision number}\".")
+    name: Optional[Annotated[str, Field(strict=True, max_length=256)]] = Field(default=None, description="The name of the job. If not specified, defaults to \"{definition name}:{revision number}\".")
     priority: Optional[StrictInt] = Field(default=None, description="The priority of the job. Higher values mean higher priority. When omitted, a  per-owner default is applied server-side. A requested value is capped for  non-admin customers.")
     preceding_job_id: Optional[StrictStr] = Field(default=None, description="Optional id of a job that must finish before this job starts. When set, this job is  queued until the preceding job completes or fails.", alias="precedingJobId")
     notify_owner_on_completion: Optional[StrictBool] = Field(default=None, description="Whether the job's owner should be emailed when the job completes. Defaults to false.", alias="notifyOwnerOnCompletion")

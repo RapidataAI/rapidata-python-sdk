@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_board_rapid_spec import IBoardRapidSpec
 from rapidata.api_client.models.vote_aggregation import VoteAggregation
@@ -33,7 +34,7 @@ class CreateLeaderboardEndpointInput(LazyValidatedModel):
     benchmark_name: Optional[StrictStr] = Field(default=None, description="When no BenchmarkId is provided, the name of the new benchmark to create.", alias="benchmarkName")
     benchmark_description: Optional[StrictStr] = Field(default=None, description="Optional plain-text credit for the people or sources behind the benchmark created via BenchmarkName.  Limited to 2000 characters; ignored when BenchmarkId is set.", alias="benchmarkDescription")
     name: StrictStr = Field(description="The name of the leaderboard.")
-    instruction: StrictStr = Field(description="The instruction datapoints will be matched up against.")
+    instruction: Annotated[str, Field(strict=True, max_length=250)] = Field(description="The instruction datapoints will be matched up against.")
     display_instruction: Optional[StrictStr] = Field(default=None, description="Optional text to display instead of instruction. Presentation-only; it never changes what annotators are  asked or how results are scored. Leave unset to display instruction itself.", alias="displayInstruction")
     rapid_spec: Optional[IBoardRapidSpec] = Field(default=None, description="The rapid the leaderboard runs its matchups on. Defaults to comparing the sample part without context.", alias="rapidSpec")
     response_budget: Optional[StrictInt] = Field(default=None, description="Responses collected per onboarded participant, not per run: a run onboarding N participants collects N times this (N − 1 on the first run), spread over its comparisons with at least minResponses each.", alias="responseBudget")

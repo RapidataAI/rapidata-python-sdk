@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.i_asset_input import IAssetInput
 from rapidata.api_client.models.i_validation_truth import IValidationTruth
 from pydantic import ValidationError
@@ -28,9 +29,9 @@ class UpdateValidationRapidEndpointInput(LazyValidatedModel):
     """
     UpdateValidationRapidEndpointInput
     """ # noqa: E501
-    truth: Optional[IValidationTruth] = Field(default=None, description="The truth for the validation rapid.")
+    truth: Optional[IValidationTruth] = Field(default=None, description="The truth for the validation rapid; null clears it.")
     explanation: Optional[StrictStr] = Field(default=None, description="The optional explanation shown when users answer incorrectly.")
-    context: Optional[StrictStr] = Field(default=None, description="An optional text context to show the user.")
+    context: Optional[Annotated[str, Field(strict=True, max_length=500)]] = Field(default=None, description="An optional text context to show the user.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="An optional asset to use as context to show the user.", alias="contextAsset")
     random_correct_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability that a random answer is correct.", alias="randomCorrectProbability")
     sort_index: Optional[StrictInt] = Field(default=None, description="Controls the serving order of rapids within a target group.", alias="sortIndex")
@@ -77,6 +78,11 @@ class UpdateValidationRapidEndpointInput(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of context_asset
         if self.context_asset:
             _dict['contextAsset'] = self.context_asset.to_dict()
+        # set to None if truth (nullable) is None
+        # and model_fields_set contains the field
+        if self.truth is None and "truth" in self.model_fields_set:
+            _dict['truth'] = None
+
         # set to None if explanation (nullable) is None
         # and model_fields_set contains the field
         if self.explanation is None and "explanation" in self.model_fields_set:

@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.matchup_config import MatchupConfig
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -27,7 +28,7 @@ class CreateBenchmarkCustomRunsEndpointInput(LazyValidatedModel):
     """
     CreateBenchmarkCustomRunsEndpointInput
     """ # noqa: E501
-    name: StrictStr = Field(description="The display name given to every created run.")
+    name: Annotated[str, Field(strict=True, max_length=256)] = Field(description="The display name given to every created run.")
     matchups: List[MatchupConfig]
     seed: Optional[StrictInt] = Field(default=None, description="Optional seed for deterministic matchup selection, applied to every created run. Omit to  have one generated, which still keeps the runs aligned with each other.")
     leaderboard_ids: Optional[List[StrictStr]] = Field(default=None, alias="leaderboardIds")

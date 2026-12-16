@@ -15,8 +15,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.retrieval_mode import RetrievalMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -29,11 +29,12 @@ class ICampaignSelectionLabelingSelection(LazyValidatedModel):
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
     amount: Optional[StrictInt] = None
-    effort_budget: StrictInt = Field(alias="effortBudget")
+    effort_budget: Optional[StrictInt] = Field(default=None, alias="effortBudget")
+    effort_weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="effortWeight")
     retrieval_mode: RetrievalMode = Field(alias="retrievalMode")
     max_iterations: Optional[StrictInt] = Field(default=None, alias="maxIterations")
     advance_on_view: Optional[StrictBool] = Field(default=None, alias="advanceOnView")
-    __properties: ClassVar[List[str]] = ["_t", "amount", "effortBudget", "retrievalMode", "maxIterations", "advanceOnView"]
+    __properties: ClassVar[List[str]] = ["_t", "amount", "effortBudget", "effortWeight", "retrievalMode", "maxIterations", "advanceOnView"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -82,6 +83,16 @@ class ICampaignSelectionLabelingSelection(LazyValidatedModel):
         if self.amount is None and "amount" in self.model_fields_set:
             _dict['amount'] = None
 
+        # set to None if effort_budget (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_budget is None and "effort_budget" in self.model_fields_set:
+            _dict['effortBudget'] = None
+
+        # set to None if effort_weight (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_weight is None and "effort_weight" in self.model_fields_set:
+            _dict['effortWeight'] = None
+
         # set to None if max_iterations (nullable) is None
         # and model_fields_set contains the field
         if self.max_iterations is None and "max_iterations" in self.model_fields_set:
@@ -102,6 +113,7 @@ class ICampaignSelectionLabelingSelection(LazyValidatedModel):
             "_t": obj.get("_t"),
             "amount": obj.get("amount"),
             "effortBudget": obj.get("effortBudget"),
+            "effortWeight": obj.get("effortWeight"),
             "retrievalMode": obj.get("retrievalMode"),
             "maxIterations": obj.get("maxIterations"),
             "advanceOnView": obj.get("advanceOnView")

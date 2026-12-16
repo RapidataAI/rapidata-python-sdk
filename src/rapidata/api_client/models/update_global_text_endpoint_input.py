@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,8 +27,8 @@ class UpdateGlobalTextEndpointInput(LazyValidatedModel):
     """
     UpdateGlobalTextEndpointInput
     """ # noqa: E501
-    key: Optional[StrictStr] = Field(default=None, description="The new key for the global text entry.")
-    english_text: Optional[StrictStr] = Field(default=None, description="The new English source text for the global text entry.", alias="englishText")
+    key: Optional[Annotated[str, Field(strict=True, max_length=200)]] = Field(default=None, description="The new key for the global text entry.")
+    english_text: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="The new English source text for the global text entry.", alias="englishText")
     __properties: ClassVar[List[str]] = ["key", "englishText"]
 
     # model_config is inherited from LazyValidatedModel

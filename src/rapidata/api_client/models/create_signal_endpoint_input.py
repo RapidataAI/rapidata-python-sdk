@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,8 +27,8 @@ class CreateSignalEndpointInput(LazyValidatedModel):
     """
     CreateSignalEndpointInput
     """ # noqa: E501
-    name: StrictStr = Field(description="The human-readable name of the signal.")
-    description: Optional[StrictStr] = Field(default=None, description="Optional description.")
+    name: Annotated[str, Field(strict=True, max_length=200)] = Field(description="The human-readable name of the signal.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="Optional description.")
     audience_id: StrictStr = Field(description="The audience the spawned jobs will target.", alias="audienceId")
     job_definition_id: StrictStr = Field(description="The job definition each firing creates a job from.", alias="jobDefinitionId")
     revision_number: Optional[StrictInt] = Field(default=None, description="Optional revision pin; omit for \"latest at fire time\".", alias="revisionNumber")

@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class CreateOrganizationEndpointInput(LazyValidatedModel):
     """
     CreateOrganizationEndpointInput
     """ # noqa: E501
-    name: StrictStr = Field(description="The human-readable name of the organization.")
+    name: Annotated[str, Field(strict=True, max_length=200)] = Field(description="The human-readable name of the organization.")
     primary_domain: Optional[StrictStr] = Field(default=None, description="The primary email domain associated with the organization, if any.", alias="primaryDomain")
     __properties: ClassVar[List[str]] = ["name", "primaryDomain"]
 

@@ -16,8 +16,8 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from rapidata.api_client.models.flow_type import FlowType
 from pydantic import ValidationError
@@ -32,11 +32,13 @@ class QueryFlowsEndpointOutput(LazyValidatedModel):
     id: StrictStr = Field(description="The unique identifier of the flow.")
     name: StrictStr = Field(description="The name of the flow.")
     type: FlowType = Field(description="The type of the flow.")
+    active_flow_item_count: StrictInt = Field(description="The number of flow items currently in a collecting state.", alias="activeFlowItemCount")
+    last_flow_item_created_at: Optional[datetime] = Field(default=None, description="The timestamp when the most recent flow item was created, or null if none exist.", alias="lastFlowItemCreatedAt")
     owner_id: UUID = Field(description="The ID of the customer who owns the flow.", alias="ownerId")
     owner_mail: StrictStr = Field(description="The email of the customer who owns the flow.", alias="ownerMail")
     organization_id: StrictStr = Field(description="The id of the organization that owns the entity.", alias="organizationId")
     created_at: datetime = Field(description="The timestamp when the flow was created.", alias="createdAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "type", "ownerId", "ownerMail", "organizationId", "createdAt"]
+    __properties: ClassVar[List[str]] = ["id", "name", "type", "activeFlowItemCount", "lastFlowItemCreatedAt", "ownerId", "ownerMail", "organizationId", "createdAt"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -73,6 +75,11 @@ class QueryFlowsEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if last_flow_item_created_at (nullable) is None
+        # and model_fields_set contains the field
+        if self.last_flow_item_created_at is None and "last_flow_item_created_at" in self.model_fields_set:
+            _dict['lastFlowItemCreatedAt'] = None
+
         return _dict
 
     @classmethod
@@ -88,6 +95,8 @@ class QueryFlowsEndpointOutput(LazyValidatedModel):
             "id": obj.get("id"),
             "name": obj.get("name"),
             "type": obj.get("type"),
+            "activeFlowItemCount": obj.get("activeFlowItemCount"),
+            "lastFlowItemCreatedAt": obj.get("lastFlowItemCreatedAt"),
             "ownerId": obj.get("ownerId"),
             "ownerMail": obj.get("ownerMail"),
             "organizationId": obj.get("organizationId"),

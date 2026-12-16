@@ -15,8 +15,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.retrieval_mode import RetrievalMode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -29,10 +29,11 @@ class ICampaignSelectionAudienceSelection(LazyValidatedModel):
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
     audience_id: StrictStr = Field(alias="audienceId")
-    effort: StrictInt
+    effort: Optional[StrictInt] = None
+    effort_weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="effortWeight")
     retrieval_mode: RetrievalMode = Field(alias="retrievalMode")
     max_iterations: Optional[StrictInt] = Field(default=None, alias="maxIterations")
-    __properties: ClassVar[List[str]] = ["_t", "audienceId", "effort", "retrievalMode", "maxIterations"]
+    __properties: ClassVar[List[str]] = ["_t", "audienceId", "effort", "effortWeight", "retrievalMode", "maxIterations"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -76,6 +77,16 @@ class ICampaignSelectionAudienceSelection(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if effort (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort is None and "effort" in self.model_fields_set:
+            _dict['effort'] = None
+
+        # set to None if effort_weight (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_weight is None and "effort_weight" in self.model_fields_set:
+            _dict['effortWeight'] = None
+
         # set to None if max_iterations (nullable) is None
         # and model_fields_set contains the field
         if self.max_iterations is None and "max_iterations" in self.model_fields_set:
@@ -96,6 +107,7 @@ class ICampaignSelectionAudienceSelection(LazyValidatedModel):
             "_t": obj.get("_t"),
             "audienceId": obj.get("audienceId"),
             "effort": obj.get("effort"),
+            "effortWeight": obj.get("effortWeight"),
             "retrievalMode": obj.get("retrievalMode"),
             "maxIterations": obj.get("maxIterations")
         }

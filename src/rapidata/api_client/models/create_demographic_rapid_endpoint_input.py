@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.classify_payload import ClassifyPayload
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_asset_input import IAssetInput
@@ -29,11 +30,11 @@ class CreateDemographicRapidEndpointInput(LazyValidatedModel):
     """
     CreateDemographicRapidEndpointInput
     """ # noqa: E501
-    key: StrictStr = Field(description="The identifier of the demographic classification.")
+    key: Annotated[str, Field(strict=True, max_length=100)] = Field(description="The identifier of the demographic classification.")
     payload: ClassifyPayload = Field(description="The payload for the classification.")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")
     asset: Optional[IAssetInput] = Field(default=None, description="An optional asset to associate with the rapid.")
-    context: Optional[StrictStr] = Field(default=None, description="An optional text context to show to the user.")
+    context: Optional[Annotated[str, Field(strict=True, max_length=500)]] = Field(default=None, description="An optional text context to show to the user.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="An optional asset to use as context to show to the user.", alias="contextAsset")
     __properties: ClassVar[List[str]] = ["key", "payload", "featureFlags", "asset", "context", "contextAsset"]
 

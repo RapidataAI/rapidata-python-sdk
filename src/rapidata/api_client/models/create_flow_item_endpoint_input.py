@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.i_asset_input import IAssetInput
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -27,8 +28,8 @@ class CreateFlowItemEndpointInput(LazyValidatedModel):
     """
     CreateFlowItemEndpointInput
     """ # noqa: E501
-    dataset_id: StrictStr = Field(description="The ID of the dataset to use for this flow item.", alias="datasetId")
-    context: Optional[StrictStr] = Field(default=None, description="Optional context to provide additional ranking guidance.")
+    dataset_id: Annotated[str, Field(strict=True, max_length=32)] = Field(description="The ID of the dataset to use for this flow item.", alias="datasetId")
+    context: Optional[Annotated[str, Field(strict=True, max_length=500)]] = Field(default=None, description="Optional context to provide additional ranking guidance.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="Optional asset context to provide additional ranking guidance.", alias="contextAsset")
     time_to_live_in_seconds: Optional[StrictInt] = Field(default=None, description="Optional time-to-live in seconds before the flow item expires. Must be between 20 seconds and 1 hour, and must exceed the drain duration by at least 20 seconds; defaults to 4 minutes when omitted.", alias="timeToLiveInSeconds")
     drain_duration_in_seconds: Optional[StrictInt] = Field(default=None, description="Optional drain duration in seconds. When set, rapids are paused this many seconds before TTL expiry to allow in-flight responses to complete.", alias="drainDurationInSeconds")

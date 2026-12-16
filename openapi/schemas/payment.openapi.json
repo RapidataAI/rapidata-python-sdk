@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Payment API",
     "description": "The API for the Rapidata Payment service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -1075,6 +1075,24 @@
         "summary": "Queries billing periods accessible to the current customer.",
         "description": "The has_billables filter selects periods by whether they have anything to invoice —\n billable response cost, a manual charge, or an external-service charge. It is not applied\n unless requested.",
         "parameters": [
+          {
+            "name": "includeLatestInvoice",
+            "in": "query",
+            "description": "Adds each period's most recently created invoice.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "includeVolumeDiscounts",
+            "in": "query",
+            "description": "Adds each period's volume discount brackets.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
           {
             "name": "page",
             "in": "query",
@@ -4339,6 +4357,7 @@
             "nullable": true
           },
           "reason": {
+            "maxLength": 1024,
             "type": "string",
             "description": "Why the remaining amounts will never be invoiced."
           },
@@ -4379,6 +4398,7 @@
         "type": "object",
         "properties": {
           "reason": {
+            "maxLength": 1024,
             "type": "string",
             "description": "Why the remaining amount will never be invoiced."
           }
@@ -4714,6 +4734,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 512,
             "type": "string",
             "description": "The name of the manual charge."
           },
@@ -4732,6 +4753,7 @@
             "nullable": true
           },
           "customerMail": {
+            "maxLength": 256,
             "type": "string",
             "description": "The email address of the member named by CustomerId.",
             "nullable": true
@@ -4764,6 +4786,7 @@
             "description": "The reason for the manual charge."
           },
           "comment": {
+            "maxLength": 1024,
             "type": "string",
             "description": "An optional comment describing the charge.",
             "nullable": true
@@ -5101,6 +5124,18 @@
           "voucherCoverage": {
             "type": "number",
             "description": "How much of the period's billable usage vouchers absorbed at the last settlement.",
+            "format": "double",
+            "nullable": true
+          },
+          "projectedVoucherCoverage": {
+            "type": "number",
+            "description": "Projected voucher coverage for an open or reconciling period; null once settled.",
+            "format": "double",
+            "nullable": true
+          },
+          "projectedNetInvoiceableAmount": {
+            "type": "number",
+            "description": "Projected net invoiceable amount for an open or reconciling period; null once settled.",
             "format": "double",
             "nullable": true
           },
@@ -5451,7 +5486,6 @@
           "correlationId": {
             "type": "string",
             "description": "The correlation identifier for the bulk operation.",
-            "nullable": true,
             "deprecated": true
           },
           "dispatchState": {
@@ -6062,6 +6096,7 @@
           "audienceId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6128,6 +6163,7 @@
           "audienceId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6197,6 +6233,7 @@
           "benchmarkId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6262,6 +6299,7 @@
           "orderId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6327,6 +6365,7 @@
           "flowId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6392,6 +6431,7 @@
           "validationSetId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6489,6 +6529,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6522,6 +6563,7 @@
           "unitPrice",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6560,6 +6602,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6592,6 +6635,7 @@
           "unitPrice",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6628,6 +6672,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6647,6 +6692,7 @@
           "effectiveDiscountRatio",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6685,6 +6731,7 @@
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 512,
             "type": "string",
             "description": "The invoice recipient email."
           }
@@ -6763,6 +6810,11 @@
             "type": "string",
             "description": "The organization the billing period belongs to."
           },
+          "organizationName": {
+            "type": "string",
+            "description": "The organization's name; null without organization:read, on other organizations' rows without customer list access, or when unresolved.",
+            "nullable": true
+          },
           "startDate": {
             "type": "string",
             "description": "The start date of the billing period.",
@@ -6812,6 +6864,90 @@
             "type": "string",
             "description": "The date the billing period was created.",
             "format": "date-time"
+          },
+          "latestInvoice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueryBillingPeriodsEndpoint_Output_Invoice"
+              }
+            ],
+            "description": "The period's most recently created invoice; null when it has none, was not requested, or is another organization's without invoice list access."
+          },
+          "volumeDiscounts": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryBillingPeriodsEndpoint_Output_VolumeDiscount"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "The period's volume discount brackets by minimum responses; null when not included."
+          }
+        }
+      },
+      "QueryBillingPeriodsEndpoint_Output_Invoice": {
+        "required": [
+          "id",
+          "status",
+          "amountDue"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stripeInvoiceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "amountDue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "finalizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "voidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "QueryBillingPeriodsEndpoint_Output_VolumeDiscount": {
+        "required": [
+          "id",
+          "minResponses",
+          "discountRatio"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "minResponses": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "discountRatio": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -7132,6 +7268,7 @@
           "id",
           "amount",
           "used",
+          "pending",
           "remaining",
           "issuedAt",
           "expiresAt",
@@ -7151,12 +7288,17 @@
           },
           "used": {
             "type": "number",
-            "description": "The amount already consumed across closed billing periods.",
+            "description": "The amount already consumed across settled billing periods.",
+            "format": "double"
+          },
+          "pending": {
+            "type": "number",
+            "description": "Projected consumption against currently open or reconciling billing periods.",
             "format": "double"
           },
           "remaining": {
             "type": "number",
-            "description": "The remaining free usage the voucher can still grant.",
+            "description": "The live remaining balance after settled and pending consumption.",
             "format": "double"
           },
           "issuedAt": {
@@ -7430,7 +7572,6 @@
           "correlationId": {
             "type": "string",
             "description": "The correlation identifier for all jobs created in this bulk operation.",
-            "nullable": true,
             "deprecated": true
           }
         }

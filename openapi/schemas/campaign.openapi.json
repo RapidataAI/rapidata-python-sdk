@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Campaign API",
     "description": "The API for the Rapidata Campaign service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -199,6 +199,65 @@
           }
         },
         "deprecated": true,
+        "security": [
+          {
+            "OpenIdConnect": [
+              "campaign:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/campaign/composition": {
+      "post": {
+        "tags": [
+          "Campaign"
+        ],
+        "summary": "Creates a composition campaign that combines bags from multiple routed campaigns to fill a session's effort budget.",
+        "requestBody": {
+          "description": "The composition campaign configuration.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompositionCampaignEndpoint_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCompositionCampaignEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
         "security": [
           {
             "OpenIdConnect": [
@@ -2477,6 +2536,75 @@
         ],
         "description": "Serialized as the ISO 3166-1 alpha-2 code."
       },
+      "CreateCompositionCampaignEndpoint_Input": {
+        "required": [
+          "name",
+          "priority"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the campaign."
+          },
+          "priority": {
+            "type": "integer",
+            "description": "The priority weight used when competing with other composition campaigns.",
+            "format": "int32"
+          },
+          "maxSubCampaigns": {
+            "type": "integer",
+            "description": "Maximum number of routed sub-campaigns composed into one session (1–20, defaults to 5).",
+            "format": "int32",
+            "nullable": true
+          },
+          "filters": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ICampaignFilter"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "Targeting filters controlling which sessions enter composition."
+          },
+          "featureFlags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FeatureFlag"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "Feature flags attached to composed sessions."
+          },
+          "experimentId": {
+            "type": "string",
+            "description": "Optional experiment attached to the composition campaign.",
+            "nullable": true
+          },
+          "isLanguageExperimentEnabled": {
+            "type": "boolean",
+            "description": "Whether eligible sessions participate in the language experiment."
+          }
+        }
+      },
+      "CreateCompositionCampaignEndpoint_Output": {
+        "required": [
+          "campaignId"
+        ],
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string",
+            "description": "The ID of the created composition campaign."
+          }
+        }
+      },
       "CreateExperimentEndpoint_Input": {
         "required": [
           "name",
@@ -2487,10 +2615,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 100,
             "type": "string",
             "description": "Human-readable name."
           },
           "description": {
+            "maxLength": 1000,
             "type": "string",
             "description": "Human-readable description of the hypothesis."
           },
@@ -2618,6 +2748,12 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           },
           "routingId": {
             "type": "string",
@@ -3033,6 +3169,9 @@
           },
           {
             "$ref": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails"
+          },
+          {
+            "$ref": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails"
           }
         ],
         "description": "A campaign's details, identified by a discriminator. Implementations describe the\n type-specific configuration: a routed campaign's selections or a program campaign's\n stream program.",
@@ -3040,9 +3179,106 @@
           "propertyName": "_t",
           "mapping": {
             "RoutedCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_RoutedCampaignDetails",
-            "ProgramCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails"
+            "ProgramCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails",
+            "CompositionCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails"
           }
         }
+      },
+      "GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails": {
+        "required": [
+          "id",
+          "name",
+          "status",
+          "priority",
+          "maxSubCampaigns",
+          "filters",
+          "featureFlags",
+          "isLanguageExperimentEnabled",
+          "ownerMail",
+          "organizationId",
+          "createdAt",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "CompositionCampaign"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the campaign."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the campaign."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignStatus"
+              }
+            ],
+            "description": "The current status of the campaign."
+          },
+          "priority": {
+            "type": "integer",
+            "description": "The priority level of the campaign.",
+            "format": "int32"
+          },
+          "maxSubCampaigns": {
+            "type": "integer",
+            "description": "Maximum number of routed sub-campaigns composed into one session.",
+            "format": "int32"
+          },
+          "filters": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ICampaignFilter"
+                }
+              }
+            ],
+            "description": "The targeting filters for this campaign."
+          },
+          "featureFlags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FeatureFlag"
+                }
+              }
+            ],
+            "description": "The feature flags configured for this campaign."
+          },
+          "experimentId": {
+            "type": "string",
+            "description": "The id of the experiment attached to this campaign, or null when none is attached.",
+            "nullable": true
+          },
+          "isLanguageExperimentEnabled": {
+            "type": "boolean",
+            "description": "Whether eligible sessions of the campaign take part in the language experiment."
+          },
+          "ownerMail": {
+            "type": "string",
+            "description": "The email of the campaign owner."
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "The id of the organization that owns the campaign."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The timestamp when the campaign was created.",
+            "format": "date-time"
+          }
+        },
+        "description": "A composition campaign: combines bags from multiple routed campaigns to fill a session's effort budget."
       },
       "GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails": {
         "required": [
@@ -3068,6 +3304,7 @@
           "maxDurationSeconds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3207,6 +3444,12 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           }
         },
         "description": "A program campaign: its sessions stream their rapids, driven by a stream program."
@@ -3231,6 +3474,7 @@
           "createdAt",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3608,6 +3852,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3630,6 +3875,7 @@
           "includeUnknownState",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3656,6 +3902,7 @@
           "cooldown",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3677,6 +3924,7 @@
           "campaignIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3698,6 +3946,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3720,6 +3969,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3741,6 +3991,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3762,6 +4013,7 @@
           "values",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3785,6 +4037,7 @@
           "deviceTypes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3805,6 +4058,7 @@
           "dspNames",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3825,6 +4079,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3844,6 +4099,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3858,6 +4114,7 @@
           "filter",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3875,6 +4132,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3897,6 +4155,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3921,6 +4180,7 @@
           "validSources",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3941,6 +4201,7 @@
           "requiredActions",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3948,7 +4209,12 @@
             ],
             "type": "string"
           },
-          "requiredActions": { }
+          "requiredActions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActionRestriction"
+            }
+          }
         }
       },
       "ICampaignFilterUserScoreFilter": {
@@ -3958,6 +4224,7 @@
           "upperbound",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4037,6 +4304,7 @@
           "b",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4061,10 +4329,10 @@
       "ICampaignSelectionAudienceSelection": {
         "required": [
           "audienceId",
-          "effort",
           "retrievalMode",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4077,7 +4345,13 @@
           },
           "effort": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "retrievalMode": {
             "$ref": "#/components/schemas/RetrievalMode"
@@ -4095,6 +4369,7 @@
           "maxRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4120,6 +4395,7 @@
           "dimensions",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4147,6 +4423,7 @@
           "maxRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4178,6 +4455,7 @@
           "minRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4203,10 +4481,10 @@
       },
       "ICampaignSelectionLabelingSelection": {
         "required": [
-          "effortBudget",
           "retrievalMode",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4221,7 +4499,13 @@
           },
           "effortBudget": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "retrievalMode": {
             "$ref": "#/components/schemas/RetrievalMode"
@@ -4241,6 +4525,7 @@
           "selections",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4261,6 +4546,7 @@
           "rapidIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4281,6 +4567,7 @@
           "validationSetId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4299,6 +4586,11 @@
           "effortBudget": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         }
@@ -4329,6 +4621,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4349,6 +4642,7 @@
           "seedByUserId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4394,6 +4688,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4408,6 +4703,7 @@
           "routingId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4456,6 +4752,7 @@
           "action",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4473,6 +4770,7 @@
           "cases",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4497,6 +4795,7 @@
           "branches",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4567,6 +4866,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4593,6 +4893,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4615,6 +4916,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4637,6 +4939,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4659,6 +4962,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4680,6 +4984,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4700,6 +5005,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4721,6 +5027,7 @@
           "seconds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4743,6 +5050,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5392,8 +5700,20 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           }
         }
+      },
+      "UserActionRestriction": {
+        "enum": [
+          "Listen",
+          "UseKeyboard"
+        ]
       },
       "ValidationChance": {
         "required": [

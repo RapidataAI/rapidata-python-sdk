@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,8 +28,8 @@ class ReviewTaskSetupEndpointInputDatapoint(LazyValidatedModel):
     ReviewTaskSetupEndpointInputDatapoint
     """ # noqa: E501
     assets: Optional[List[StrictStr]] = None
-    text: Optional[StrictStr] = None
-    context: Optional[StrictStr] = None
+    text: Optional[Annotated[str, Field(strict=True, max_length=4096)]] = None
+    context: Optional[Annotated[str, Field(strict=True, max_length=400)]] = None
     __properties: ClassVar[List[str]] = ["assets", "text", "context"]
 
     # model_config is inherited from LazyValidatedModel

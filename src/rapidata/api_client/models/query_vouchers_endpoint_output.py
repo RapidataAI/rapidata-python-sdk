@@ -31,13 +31,14 @@ class QueryVouchersEndpointOutput(LazyValidatedModel):
     """ # noqa: E501
     id: StrictStr = Field(description="The voucher id.")
     amount: Union[StrictFloat, StrictInt] = Field(description="The face value of the voucher in dollars.")
-    used: Union[StrictFloat, StrictInt] = Field(description="The amount already consumed across closed billing periods.")
-    remaining: Union[StrictFloat, StrictInt] = Field(description="The remaining free usage the voucher can still grant.")
+    used: Union[StrictFloat, StrictInt] = Field(description="The amount already consumed across settled billing periods.")
+    pending: Union[StrictFloat, StrictInt] = Field(description="Projected consumption against currently open or reconciling billing periods.")
+    remaining: Union[StrictFloat, StrictInt] = Field(description="The live remaining balance after settled and pending consumption.")
     issued_at: datetime = Field(description="When the voucher was issued.", alias="issuedAt")
     expires_at: datetime = Field(description="When the voucher expires.", alias="expiresAt")
     status: VoucherStatus = Field(description="The voucher's lifecycle status.")
     source: VoucherSource = Field(description="Where the voucher came from.")
-    __properties: ClassVar[List[str]] = ["id", "amount", "used", "remaining", "issuedAt", "expiresAt", "status", "source"]
+    __properties: ClassVar[List[str]] = ["id", "amount", "used", "pending", "remaining", "issuedAt", "expiresAt", "status", "source"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -89,6 +90,7 @@ class QueryVouchersEndpointOutput(LazyValidatedModel):
             "id": obj.get("id"),
             "amount": obj.get("amount"),
             "used": obj.get("used"),
+            "pending": obj.get("pending"),
             "remaining": obj.get("remaining"),
             "issuedAt": obj.get("issuedAt"),
             "expiresAt": obj.get("expiresAt"),

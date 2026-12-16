@@ -7116,6 +7116,8 @@ class BillingApi:
     @validate_call
     def billing_periods_get(
         self,
+        include_latest_invoice: Annotated[Optional[StrictBool], Field(description="Adds each period's most recently created invoice.")] = None,
+        include_volume_discounts: Annotated[Optional[StrictBool], Field(description="Adds each period's volume discount brackets.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="The 1-based page index.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of items per page.")] = None,
         sort: Annotated[Optional[List[StrictStr]], Field(description="Sort fields. Prefix with - for descending order (e.g. -created_at).")] = None,
@@ -7144,6 +7146,10 @@ class BillingApi:
 
         The has_billables filter selects periods by whether they have anything to invoice —  billable response cost, a manual charge, or an external-service charge. It is not applied  unless requested.
 
+        :param include_latest_invoice: Adds each period's most recently created invoice.
+        :type include_latest_invoice: bool
+        :param include_volume_discounts: Adds each period's volume discount brackets.
+        :type include_volume_discounts: bool
         :param page: The 1-based page index.
         :type page: int
         :param page_size: The number of items per page.
@@ -7189,6 +7195,8 @@ class BillingApi:
         """ # noqa: E501
 
         _param = self._billing_periods_get_serialize(
+            include_latest_invoice=include_latest_invoice,
+            include_volume_discounts=include_volume_discounts,
             page=page,
             page_size=page_size,
             sort=sort,
@@ -7226,6 +7234,8 @@ class BillingApi:
     @validate_call
     def billing_periods_get_with_http_info(
         self,
+        include_latest_invoice: Annotated[Optional[StrictBool], Field(description="Adds each period's most recently created invoice.")] = None,
+        include_volume_discounts: Annotated[Optional[StrictBool], Field(description="Adds each period's volume discount brackets.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="The 1-based page index.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of items per page.")] = None,
         sort: Annotated[Optional[List[StrictStr]], Field(description="Sort fields. Prefix with - for descending order (e.g. -created_at).")] = None,
@@ -7254,6 +7264,10 @@ class BillingApi:
 
         The has_billables filter selects periods by whether they have anything to invoice —  billable response cost, a manual charge, or an external-service charge. It is not applied  unless requested.
 
+        :param include_latest_invoice: Adds each period's most recently created invoice.
+        :type include_latest_invoice: bool
+        :param include_volume_discounts: Adds each period's volume discount brackets.
+        :type include_volume_discounts: bool
         :param page: The 1-based page index.
         :type page: int
         :param page_size: The number of items per page.
@@ -7299,6 +7313,8 @@ class BillingApi:
         """ # noqa: E501
 
         _param = self._billing_periods_get_serialize(
+            include_latest_invoice=include_latest_invoice,
+            include_volume_discounts=include_volume_discounts,
             page=page,
             page_size=page_size,
             sort=sort,
@@ -7336,6 +7352,8 @@ class BillingApi:
     @validate_call
     def billing_periods_get_without_preload_content(
         self,
+        include_latest_invoice: Annotated[Optional[StrictBool], Field(description="Adds each period's most recently created invoice.")] = None,
+        include_volume_discounts: Annotated[Optional[StrictBool], Field(description="Adds each period's volume discount brackets.")] = None,
         page: Annotated[Optional[StrictInt], Field(description="The 1-based page index.")] = None,
         page_size: Annotated[Optional[StrictInt], Field(description="The number of items per page.")] = None,
         sort: Annotated[Optional[List[StrictStr]], Field(description="Sort fields. Prefix with - for descending order (e.g. -created_at).")] = None,
@@ -7364,6 +7382,10 @@ class BillingApi:
 
         The has_billables filter selects periods by whether they have anything to invoice —  billable response cost, a manual charge, or an external-service charge. It is not applied  unless requested.
 
+        :param include_latest_invoice: Adds each period's most recently created invoice.
+        :type include_latest_invoice: bool
+        :param include_volume_discounts: Adds each period's volume discount brackets.
+        :type include_volume_discounts: bool
         :param page: The 1-based page index.
         :type page: int
         :param page_size: The number of items per page.
@@ -7409,6 +7431,8 @@ class BillingApi:
         """ # noqa: E501
 
         _param = self._billing_periods_get_serialize(
+            include_latest_invoice=include_latest_invoice,
+            include_volume_discounts=include_volume_discounts,
             page=page,
             page_size=page_size,
             sort=sort,
@@ -7441,6 +7465,8 @@ class BillingApi:
 
     def _billing_periods_get_serialize(
         self,
+        include_latest_invoice,
+        include_volume_discounts,
         page,
         page_size,
         sort,
@@ -7475,6 +7501,14 @@ class BillingApi:
 
         # process the path parameters
         # process the query parameters
+        if include_latest_invoice is not None:
+            
+            _query_params.append(('includeLatestInvoice', include_latest_invoice))
+            
+        if include_volume_discounts is not None:
+            
+            _query_params.append(('includeVolumeDiscounts', include_volume_discounts))
+            
         if page is not None:
             
             _query_params.append(('page', page))

@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "tags": [
@@ -106,6 +106,10 @@
     {
       "name": "Customer",
       "x-displayName": "Customer"
+    },
+    {
+      "name": "ExternalGroups",
+      "x-displayName": "ExternalGroups"
     },
     {
       "name": "Iam",
@@ -3508,7 +3512,11 @@
               "items": {
                 "enum": [
                   "sort_index",
-                  "-sort_index"
+                  "-sort_index",
+                  "pass_rate",
+                  "-pass_rate",
+                  "answer_count",
+                  "-answer_count"
                 ],
                 "type": "string"
               }
@@ -4292,6 +4300,65 @@
           }
         },
         "deprecated": true,
+        "security": [
+          {
+            "OpenIdConnect": [
+              "campaign:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/campaign/composition": {
+      "post": {
+        "tags": [
+          "Campaign"
+        ],
+        "summary": "Creates a composition campaign that combines bags from multiple routed campaigns to fill a session's effort budget.",
+        "requestBody": {
+          "description": "The composition campaign configuration.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCompositionCampaignEndpoint_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateCompositionCampaignEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
         "security": [
           {
             "OpenIdConnect": [
@@ -7481,7 +7548,9 @@
                   "name",
                   "-name",
                   "created_at",
-                  "-created_at"
+                  "-created_at",
+                  "last_flow_item_created_at",
+                  "-last_flow_item_created_at"
                 ],
                 "type": "string"
               }
@@ -7587,6 +7656,55 @@
             "x-parameter-group": "filters"
           },
           {
+            "name": "last_flow_item_created_at",
+            "in": "query",
+            "description": "Filter by last_flow_item_created_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
             "name": "logic",
             "in": "query",
             "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
@@ -7606,6 +7724,84 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryFlowsEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "flow:read"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/flow/item/{flowItemId}/raw-results": {
+      "get": {
+        "tags": [
+          "FlowItem"
+        ],
+        "summary": "Returns every response of a flow item, one row per rapid, in the shape of an open job-result row.",
+        "description": "Rows are partial while the item is still collecting; 409 Conflict until the item has started. Answers are the stored results, unaggregated.",
+        "parameters": [
+          {
+            "name": "flowItemId",
+            "in": "path",
+            "description": "The ID of the flow item to read.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_PagedResultOfOutput"
                 }
               }
             }
@@ -9764,6 +9960,161 @@
         ]
       }
     },
+    "/identity/external-groups/{group}/members/{customerId}": {
+      "put": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Idempotently adds a customer to an external group.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "description": "The seeded external group name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "description": "The customer ID to add.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Idempotently removes a customer from an external group.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "description": "The seeded external group name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "description": "The customer ID to remove.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/identity/external-groups": {
+      "get": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Returns every seeded external group with its audiences and member customer IDs.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:read"
+            ]
+          }
+        ]
+      }
+    },
     "/iam/policies/{type}/{id}": {
       "get": {
         "tags": [
@@ -10062,37 +10413,6 @@
           },
           "403": {
             "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
-    "/identity/referrer": {
-      "post": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Stores the referrer in a cookie for later use during sign-up.",
-        "parameters": [
-          {
-            "name": "referrer",
-            "in": "query",
-            "description": "The referrer value to store.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
           }
         },
         "security": [
@@ -13393,6 +13713,142 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetBenchmarkDemographicsEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmark/{benchmarkId}/generation-stats": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Aggregates the requested sample metrics over each participant's samples.",
+        "description": "Rows for submitted participants, deprecated ones only with include_deprecated_participants[eq]=true.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aggregations",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "excludedTags",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "include_deprecated_participants",
+            "in": "query",
+            "description": "Filter by include_deprecated_participants.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBenchmarkGenerationStatsEndpoint_Output"
                 }
               }
             }
@@ -19448,6 +19904,672 @@
         ]
       }
     },
+    "/benchmark/{benchmarkId}/matrix/by-prompt": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Returns each prompt's win and loss totals for up to 20 prompt_identifier[in] and 20 participant_id[in] values.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "useWeightedScoring",
+            "in": "query",
+            "description": "Whether to apply weighted scoring based on user scores.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "Filter by country.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "Filter by language.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "gender",
+            "in": "query",
+            "description": "Filter by gender.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "age_bucket",
+            "in": "query",
+            "description": "Filter by age_bucket.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "occupation",
+            "in": "query",
+            "description": "Filter by occupation.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Filter by tags.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "participant_id",
+            "in": "query",
+            "description": "Filter by participant_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "leaderboard_id",
+            "in": "query",
+            "description": "Filter by leaderboard_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "description": "Filter by run_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "prompt_identifier",
+            "in": "query",
+            "description": "Filter by prompt_identifier.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "voted_at",
+            "in": "query",
+            "description": "Filter by voted_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "include_deprecated_participants",
+            "in": "query",
+            "description": "Filter by include_deprecated_participants.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryMatrixByPromptEndpoint_Output"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
     "/benchmark/{benchmarkId}/prompt-ratings/query": {
       "get": {
         "tags": [
@@ -20521,6 +21643,354 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryPublishedBenchmarksEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmark/{benchmarkId}/sample-series": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Pages the benchmark's prompts with each requested participant's samples, or why it has none.",
+        "description": "Send the participants as participant_id[in]; only prompts every one of them has a sample for come back unless include_failures[eq]=true.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The benchmark whose prompts to page.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort fields. Prefix with - for descending order (e.g. -created_at).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "identifier",
+                  "-identifier",
+                  "created_at",
+                  "-created_at"
+                ],
+                "type": "string"
+              }
+            },
+            "x-parameter-group": "sort"
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "description": "Filter by identifier.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Filter by tags.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "Filter by created_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "participant_id",
+            "in": "query",
+            "description": "Filter by participant_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "include_failures",
+            "in": "query",
+            "description": "Filter by include_failures.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_PagedResultOfOutput"
                 }
               }
             }
@@ -28146,68 +29616,6 @@
         ]
       }
     },
-    "/job/definition/{definitionId}/revision/{revisionNumber}/accept": {
-      "post": {
-        "tags": [
-          "Job"
-        ],
-        "summary": "Accepts a revision in Review, which makes it Completed.",
-        "parameters": [
-          {
-            "name": "definitionId",
-            "in": "path",
-            "description": "The id of the job definition.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "revisionNumber",
-            "in": "path",
-            "description": "The revision to accept.",
-            "required": true,
-            "schema": {
-              "type": "integer",
-              "format": "int32"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "job:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
     "/job/{jobId}/approve": {
       "post": {
         "tags": [
@@ -28342,7 +29750,7 @@
           "Job"
         ],
         "summary": "Creates a new job definition.",
-        "description": "A preview pipeline is automatically created and returned in the response.",
+        "description": "A preview pipeline is created and returned, except for an Open rapid with an Instruction: the authoring\n agent builds revision 1 first, and its preview starts once the rapid validates.",
         "requestBody": {
           "description": "The job definition parameters.",
           "content": {
@@ -28462,7 +29870,7 @@
           "Job"
         ],
         "summary": "Creates a new revision for an existing job definition.",
-        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring and must be accepted before jobs run it.",
+        "description": "Unspecified fields are inherited from the latest revision; requireLatest turns an overwrite\n into 409. An instruction revision starts Authoring; jobs run it once it is built.",
         "parameters": [
           {
             "name": "definitionId",
@@ -29277,7 +30685,9 @@
                   "id",
                   "-id",
                   "created_at",
-                  "-created_at"
+                  "-created_at",
+                  "content_flagged",
+                  "-content_flagged"
                 ],
                 "type": "string"
               }
@@ -35552,6 +36962,24 @@
         "description": "The has_billables filter selects periods by whether they have anything to invoice —\n billable response cost, a manual charge, or an external-service charge. It is not applied\n unless requested.",
         "parameters": [
           {
+            "name": "includeLatestInvoice",
+            "in": "query",
+            "description": "Adds each period's most recently created invoice.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "includeVolumeDiscounts",
+            "in": "query",
+            "description": "Adds each period's volume discount brackets.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "The 1-based page index.",
@@ -39014,7 +40442,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -39107,6 +40535,84 @@
           }
         },
         "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/rapid/{rapidId}/partial-responses": {
+      "get": {
+        "tags": [
+          "CustomerRapid"
+        ],
+        "summary": "Gets live partial responses for a rapid.",
+        "description": "Returns responses last updated at least 180 seconds ago.",
+        "parameters": [
+          {
+            "name": "rapidId",
+            "in": "path",
+            "description": "The rapid to get partial responses for.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPartialResponsesForRapidEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "job:read"
+            ]
+          },
           {
             "OpenIdConnect": [
               "api"
@@ -39944,7 +41450,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -39985,7 +41491,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -40032,7 +41538,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -40088,7 +41594,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -40245,7 +41751,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -40335,7 +41841,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -40443,7 +41949,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -40839,7 +42345,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -40868,6 +42374,53 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReportRapidEndpoint_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/rapid/response/partial": {
+      "post": {
+        "tags": [
+          "UserRapid"
+        ],
+        "summary": "Saves an in-progress partial answer for an open rapid.",
+        "requestBody": {
+          "description": "The partial answer and client ordering metadata.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePartialResponseEndpoint_Input"
               }
             }
           },
@@ -44804,6 +46357,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 400,
             "type": "string",
             "description": "An optional textual context that provides additional information to the user.",
             "nullable": true
@@ -44949,6 +46503,261 @@
           "Global"
         ]
       },
+      "Country": {
+        "enum": [
+          "AF",
+          "AX",
+          "AL",
+          "DZ",
+          "AS",
+          "AD",
+          "AO",
+          "AI",
+          "AQ",
+          "AG",
+          "AR",
+          "AM",
+          "AW",
+          "AU",
+          "AT",
+          "AZ",
+          "BS",
+          "BH",
+          "BD",
+          "BB",
+          "BY",
+          "BE",
+          "BZ",
+          "BJ",
+          "BM",
+          "BT",
+          "BO",
+          "BQ",
+          "BA",
+          "BW",
+          "BV",
+          "BR",
+          "IO",
+          "VG",
+          "BN",
+          "BG",
+          "BF",
+          "BI",
+          "CV",
+          "KH",
+          "CM",
+          "CA",
+          "KY",
+          "CF",
+          "TD",
+          "CL",
+          "CN",
+          "CX",
+          "CC",
+          "CO",
+          "KM",
+          "CG",
+          "CK",
+          "CR",
+          "CI",
+          "HR",
+          "CU",
+          "CW",
+          "CY",
+          "CZ",
+          "CD",
+          "DK",
+          "DJ",
+          "DM",
+          "DO",
+          "EC",
+          "EG",
+          "SV",
+          "GQ",
+          "ER",
+          "EE",
+          "SZ",
+          "ET",
+          "FK",
+          "FO",
+          "FM",
+          "FJ",
+          "FI",
+          "FR",
+          "GF",
+          "PF",
+          "TF",
+          "GA",
+          "GM",
+          "GE",
+          "DE",
+          "GH",
+          "GI",
+          "GR",
+          "GL",
+          "GD",
+          "GP",
+          "GU",
+          "GT",
+          "GG",
+          "GN",
+          "GW",
+          "GY",
+          "HT",
+          "HM",
+          "VA",
+          "HN",
+          "HK",
+          "HU",
+          "IS",
+          "IN",
+          "ID",
+          "IR",
+          "IQ",
+          "IE",
+          "IM",
+          "IL",
+          "IT",
+          "JM",
+          "JP",
+          "JE",
+          "JO",
+          "KZ",
+          "KE",
+          "KI",
+          "XK",
+          "KW",
+          "KG",
+          "LA",
+          "LV",
+          "LB",
+          "LS",
+          "LR",
+          "LY",
+          "LI",
+          "LT",
+          "LU",
+          "MO",
+          "MG",
+          "MW",
+          "MY",
+          "MV",
+          "ML",
+          "MT",
+          "MH",
+          "MQ",
+          "MR",
+          "MU",
+          "YT",
+          "MX",
+          "MD",
+          "MC",
+          "MN",
+          "ME",
+          "MS",
+          "MA",
+          "MZ",
+          "MM",
+          "NA",
+          "NR",
+          "NP",
+          "NL",
+          "NC",
+          "NZ",
+          "NI",
+          "NE",
+          "NG",
+          "NU",
+          "NF",
+          "MP",
+          "KP",
+          "MK",
+          "NO",
+          "OM",
+          "PK",
+          "PW",
+          "PA",
+          "PG",
+          "PY",
+          "PE",
+          "PH",
+          "PN",
+          "PL",
+          "PT",
+          "PR",
+          "QA",
+          "RE",
+          "RO",
+          "RU",
+          "RW",
+          "BL",
+          "SH",
+          "KN",
+          "LC",
+          "MF",
+          "PM",
+          "VC",
+          "WS",
+          "SM",
+          "ST",
+          "SA",
+          "SN",
+          "RS",
+          "SC",
+          "SL",
+          "SG",
+          "SX",
+          "SK",
+          "SI",
+          "SB",
+          "SO",
+          "ZA",
+          "GS",
+          "KR",
+          "SS",
+          "ES",
+          "LK",
+          "PS",
+          "SD",
+          "SR",
+          "SJ",
+          "SE",
+          "CH",
+          "SY",
+          "TW",
+          "TJ",
+          "TZ",
+          "TH",
+          "TL",
+          "TG",
+          "TK",
+          "TO",
+          "TT",
+          "TN",
+          "TR",
+          "TM",
+          "TC",
+          "TV",
+          "UG",
+          "UA",
+          "AE",
+          "GB",
+          "US",
+          "UM",
+          "UY",
+          "VI",
+          "UZ",
+          "VU",
+          "VE",
+          "VN",
+          "WF",
+          "EH",
+          "YE",
+          "ZM",
+          "ZW"
+        ],
+        "description": "Serialized as the ISO 3166-1 alpha-2 code."
+      },
       "CreateAudienceEndpoint_Input": {
         "required": [
           "name"
@@ -44960,6 +46769,7 @@
             "description": "The name to give the newly created audience."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "An optional markdown-supported description of the audience's purpose.",
             "nullable": true
@@ -45124,6 +46934,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the audience."
           }
@@ -45256,8 +47067,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -45996,6 +47806,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46044,6 +47855,7 @@
           "name",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46064,8 +47876,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -46074,6 +47885,7 @@
           "assets",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46097,8 +47909,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -46107,6 +47918,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46127,8 +47939,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -46139,6 +47950,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46166,6 +47978,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46188,6 +48001,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46261,6 +48075,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46281,6 +48096,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46291,7 +48107,7 @@
           "countries": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Country"
             }
           }
         }
@@ -46302,6 +48118,7 @@
           "values",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46325,6 +48142,7 @@
           "deviceTypes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46345,6 +48163,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46365,6 +48184,7 @@
           "filter",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46382,6 +48202,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46444,6 +48265,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46467,6 +48289,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46484,6 +48307,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46501,6 +48325,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46518,6 +48343,7 @@
           "bundleFileName",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46541,6 +48367,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46559,6 +48386,7 @@
           "transcription",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46623,6 +48451,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46643,6 +48472,7 @@
           "winnerId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46659,6 +48489,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46690,6 +48521,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46720,6 +48552,7 @@
           "schema",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46737,6 +48570,7 @@
           "validRanges",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46757,6 +48591,7 @@
           "correctWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46817,6 +48652,7 @@
           "minAcceptedRatio",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46844,6 +48680,7 @@
           "graduationScore",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46873,6 +48710,7 @@
           "minTasks",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46891,6 +48729,11 @@
           "maxTasks": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "minAccuracyGraduated": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         }
@@ -46953,6 +48796,7 @@
           "classification",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46970,6 +48814,7 @@
           "count",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -46988,6 +48833,7 @@
           "fileType",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47004,6 +48850,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47044,6 +48891,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47066,6 +48914,7 @@
           "y",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47088,6 +48937,7 @@
           "originalFilename",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47105,6 +48955,7 @@
           "url",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47124,6 +48975,7 @@
           "hasSubtitles",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47147,6 +48999,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47165,6 +49018,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47208,6 +49062,7 @@
           "file",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47225,6 +49080,7 @@
           "files",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -47245,6 +49101,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -48048,6 +49905,7 @@
             "description": "The new name to give to this audience."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new description for the audience. Supports markdown. Set to null to remove.",
             "nullable": true
@@ -48185,6 +50043,7 @@
             "nullable": true
           },
           "instructionText": {
+            "maxLength": 250,
             "type": "string",
             "description": "The instruction shown to the user — the criteria for a compare example, the target\n for a locate, line or scrub example, or the title for a classify or transcription\n example. The example's answer options are left unchanged."
           },
@@ -48194,6 +50053,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 400,
             "type": "string",
             "description": "An optional text context that will be shown to the user.",
             "nullable": true
@@ -48404,260 +50264,74 @@
           "GreaterThanOrEqual"
         ]
       },
-      "Country": {
-        "enum": [
-          "AF",
-          "AX",
-          "AL",
-          "DZ",
-          "AS",
-          "AD",
-          "AO",
-          "AI",
-          "AQ",
-          "AG",
-          "AR",
-          "AM",
-          "AW",
-          "AU",
-          "AT",
-          "AZ",
-          "BS",
-          "BH",
-          "BD",
-          "BB",
-          "BY",
-          "BE",
-          "BZ",
-          "BJ",
-          "BM",
-          "BT",
-          "BO",
-          "BQ",
-          "BA",
-          "BW",
-          "BV",
-          "BR",
-          "IO",
-          "VG",
-          "BN",
-          "BG",
-          "BF",
-          "BI",
-          "CV",
-          "KH",
-          "CM",
-          "CA",
-          "KY",
-          "CF",
-          "TD",
-          "CL",
-          "CN",
-          "CX",
-          "CC",
-          "CO",
-          "KM",
-          "CG",
-          "CK",
-          "CR",
-          "CI",
-          "HR",
-          "CU",
-          "CW",
-          "CY",
-          "CZ",
-          "CD",
-          "DK",
-          "DJ",
-          "DM",
-          "DO",
-          "EC",
-          "EG",
-          "SV",
-          "GQ",
-          "ER",
-          "EE",
-          "SZ",
-          "ET",
-          "FK",
-          "FO",
-          "FM",
-          "FJ",
-          "FI",
-          "FR",
-          "GF",
-          "PF",
-          "TF",
-          "GA",
-          "GM",
-          "GE",
-          "DE",
-          "GH",
-          "GI",
-          "GR",
-          "GL",
-          "GD",
-          "GP",
-          "GU",
-          "GT",
-          "GG",
-          "GN",
-          "GW",
-          "GY",
-          "HT",
-          "HM",
-          "VA",
-          "HN",
-          "HK",
-          "HU",
-          "IS",
-          "IN",
-          "ID",
-          "IR",
-          "IQ",
-          "IE",
-          "IM",
-          "IL",
-          "IT",
-          "JM",
-          "JP",
-          "JE",
-          "JO",
-          "KZ",
-          "KE",
-          "KI",
-          "XK",
-          "KW",
-          "KG",
-          "LA",
-          "LV",
-          "LB",
-          "LS",
-          "LR",
-          "LY",
-          "LI",
-          "LT",
-          "LU",
-          "MO",
-          "MG",
-          "MW",
-          "MY",
-          "MV",
-          "ML",
-          "MT",
-          "MH",
-          "MQ",
-          "MR",
-          "MU",
-          "YT",
-          "MX",
-          "MD",
-          "MC",
-          "MN",
-          "ME",
-          "MS",
-          "MA",
-          "MZ",
-          "MM",
-          "NA",
-          "NR",
-          "NP",
-          "NL",
-          "NC",
-          "NZ",
-          "NI",
-          "NE",
-          "NG",
-          "NU",
-          "NF",
-          "MP",
-          "KP",
-          "MK",
-          "NO",
-          "OM",
-          "PK",
-          "PW",
-          "PA",
-          "PG",
-          "PY",
-          "PE",
-          "PH",
-          "PN",
-          "PL",
-          "PT",
-          "PR",
-          "QA",
-          "RE",
-          "RO",
-          "RU",
-          "RW",
-          "BL",
-          "SH",
-          "KN",
-          "LC",
-          "MF",
-          "PM",
-          "VC",
-          "WS",
-          "SM",
-          "ST",
-          "SA",
-          "SN",
-          "RS",
-          "SC",
-          "SL",
-          "SG",
-          "SX",
-          "SK",
-          "SI",
-          "SB",
-          "SO",
-          "ZA",
-          "GS",
-          "KR",
-          "SS",
-          "ES",
-          "LK",
-          "PS",
-          "SD",
-          "SR",
-          "SJ",
-          "SE",
-          "CH",
-          "SY",
-          "TW",
-          "TJ",
-          "TZ",
-          "TH",
-          "TL",
-          "TG",
-          "TK",
-          "TO",
-          "TT",
-          "TN",
-          "TR",
-          "TM",
-          "TC",
-          "TV",
-          "UG",
-          "UA",
-          "AE",
-          "GB",
-          "US",
-          "UM",
-          "UY",
-          "VI",
-          "UZ",
-          "VU",
-          "VE",
-          "VN",
-          "WF",
-          "EH",
-          "YE",
-          "ZM",
-          "ZW"
+      "CreateCompositionCampaignEndpoint_Input": {
+        "required": [
+          "name",
+          "priority"
         ],
-        "description": "Serialized as the ISO 3166-1 alpha-2 code."
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "The name of the campaign."
+          },
+          "priority": {
+            "type": "integer",
+            "description": "The priority weight used when competing with other composition campaigns.",
+            "format": "int32"
+          },
+          "maxSubCampaigns": {
+            "type": "integer",
+            "description": "Maximum number of routed sub-campaigns composed into one session (1–20, defaults to 5).",
+            "format": "int32",
+            "nullable": true
+          },
+          "filters": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ICampaignFilter"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "Targeting filters controlling which sessions enter composition."
+          },
+          "featureFlags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FeatureFlag"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "Feature flags attached to composed sessions."
+          },
+          "experimentId": {
+            "type": "string",
+            "description": "Optional experiment attached to the composition campaign.",
+            "nullable": true
+          },
+          "isLanguageExperimentEnabled": {
+            "type": "boolean",
+            "description": "Whether eligible sessions participate in the language experiment."
+          }
+        }
+      },
+      "CreateCompositionCampaignEndpoint_Output": {
+        "required": [
+          "campaignId"
+        ],
+        "type": "object",
+        "properties": {
+          "campaignId": {
+            "type": "string",
+            "description": "The ID of the created composition campaign."
+          }
+        }
       },
       "CreateExperimentEndpoint_Input": {
         "required": [
@@ -48669,10 +50343,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 100,
             "type": "string",
             "description": "Human-readable name."
           },
           "description": {
+            "maxLength": 1000,
             "type": "string",
             "description": "Human-readable description of the hypothesis."
           },
@@ -48800,6 +50476,12 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           },
           "routingId": {
             "type": "string",
@@ -49190,6 +50872,9 @@
           },
           {
             "$ref": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails"
+          },
+          {
+            "$ref": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails"
           }
         ],
         "description": "A campaign's details, identified by a discriminator. Implementations describe the\n type-specific configuration: a routed campaign's selections or a program campaign's\n stream program.",
@@ -49197,9 +50882,106 @@
           "propertyName": "_t",
           "mapping": {
             "RoutedCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_RoutedCampaignDetails",
-            "ProgramCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails"
+            "ProgramCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails",
+            "CompositionCampaign": "#/components/schemas/GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails"
           }
         }
+      },
+      "GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_CompositionCampaignDetails": {
+        "required": [
+          "id",
+          "name",
+          "status",
+          "priority",
+          "maxSubCampaigns",
+          "filters",
+          "featureFlags",
+          "isLanguageExperimentEnabled",
+          "ownerMail",
+          "organizationId",
+          "createdAt",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "CompositionCampaign"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the campaign."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the campaign."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CampaignStatus"
+              }
+            ],
+            "description": "The current status of the campaign."
+          },
+          "priority": {
+            "type": "integer",
+            "description": "The priority level of the campaign.",
+            "format": "int32"
+          },
+          "maxSubCampaigns": {
+            "type": "integer",
+            "description": "Maximum number of routed sub-campaigns composed into one session.",
+            "format": "int32"
+          },
+          "filters": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ICampaignFilter"
+                }
+              }
+            ],
+            "description": "The targeting filters for this campaign."
+          },
+          "featureFlags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/FeatureFlag"
+                }
+              }
+            ],
+            "description": "The feature flags configured for this campaign."
+          },
+          "experimentId": {
+            "type": "string",
+            "description": "The id of the experiment attached to this campaign, or null when none is attached.",
+            "nullable": true
+          },
+          "isLanguageExperimentEnabled": {
+            "type": "boolean",
+            "description": "Whether eligible sessions of the campaign take part in the language experiment."
+          },
+          "ownerMail": {
+            "type": "string",
+            "description": "The email of the campaign owner."
+          },
+          "organizationId": {
+            "type": "string",
+            "description": "The id of the organization that owns the campaign."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The timestamp when the campaign was created.",
+            "format": "date-time"
+          }
+        },
+        "description": "A composition campaign: combines bags from multiple routed campaigns to fill a session's effort budget."
       },
       "GetCampaignByIdEndpoint_ICampaignDetailsGetCampaignByIdEndpoint_ProgramCampaignDetails": {
         "required": [
@@ -49225,6 +51007,7 @@
           "maxDurationSeconds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49364,6 +51147,12 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           }
         },
         "description": "A program campaign: its sessions stream their rapids, driven by a stream program."
@@ -49388,6 +51177,7 @@
           "createdAt",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49765,6 +51555,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49787,6 +51578,7 @@
           "includeUnknownState",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49813,6 +51605,7 @@
           "cooldown",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49834,6 +51627,7 @@
           "campaignIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49855,6 +51649,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49877,6 +51672,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49898,6 +51694,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49919,6 +51716,7 @@
           "values",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49942,6 +51740,7 @@
           "deviceTypes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49962,6 +51761,7 @@
           "dspNames",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -49982,6 +51782,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50001,6 +51802,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50015,6 +51817,7 @@
           "filter",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50032,6 +51835,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50054,6 +51858,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50078,6 +51883,7 @@
           "validSources",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50098,6 +51904,7 @@
           "requiredActions",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50105,7 +51912,12 @@
             ],
             "type": "string"
           },
-          "requiredActions": {}
+          "requiredActions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserActionRestriction"
+            }
+          }
         }
       },
       "ICampaignFilterUserScoreFilter": {
@@ -50115,6 +51927,7 @@
           "upperbound",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50194,6 +52007,7 @@
           "b",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50218,10 +52032,10 @@
       "ICampaignSelectionAudienceSelection": {
         "required": [
           "audienceId",
-          "effort",
           "retrievalMode",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50234,7 +52048,13 @@
           },
           "effort": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "retrievalMode": {
             "$ref": "#/components/schemas/RetrievalMode"
@@ -50252,6 +52072,7 @@
           "maxRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50277,6 +52098,7 @@
           "dimensions",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50304,6 +52126,7 @@
           "maxRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50335,6 +52158,7 @@
           "minRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50360,10 +52184,10 @@
       },
       "ICampaignSelectionLabelingSelection": {
         "required": [
-          "effortBudget",
           "retrievalMode",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50378,7 +52202,13 @@
           },
           "effortBudget": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "retrievalMode": {
             "$ref": "#/components/schemas/RetrievalMode"
@@ -50398,6 +52228,7 @@
           "selections",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50418,6 +52249,7 @@
           "rapidIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50438,6 +52270,7 @@
           "validationSetId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50456,6 +52289,11 @@
           "effortBudget": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         }
@@ -50486,6 +52324,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50506,6 +52345,7 @@
           "seedByUserId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50551,6 +52391,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50565,6 +52406,7 @@
           "routingId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50613,6 +52455,7 @@
           "action",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50630,6 +52473,7 @@
           "cases",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50654,6 +52498,7 @@
           "branches",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50724,6 +52569,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50750,6 +52596,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50772,6 +52619,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50794,6 +52642,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50816,6 +52665,7 @@
           "value",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50837,6 +52687,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50857,6 +52708,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50878,6 +52730,7 @@
           "seconds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -50900,6 +52753,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -51353,8 +53207,20 @@
             "type": "integer",
             "description": "The session ends after this many seconds.",
             "format": "int32"
+          },
+          "maxEffort": {
+            "type": "integer",
+            "description": "Optional effort cap for the session; when unset, the session's effort budget applies.",
+            "format": "int32",
+            "nullable": true
           }
         }
+      },
+      "UserActionRestriction": {
+        "enum": [
+          "Listen",
+          "UseKeyboard"
+        ]
       },
       "ValidationChance": {
         "required": [
@@ -51463,6 +53329,7 @@
         "type": "object",
         "properties": {
           "question": {
+            "maxLength": 1000,
             "type": "string"
           }
         }
@@ -51998,18 +53865,28 @@
       },
       "CreateFlowEndpoint_Input": {
         "required": [
-          "name",
-          "criteria"
+          "name"
         ],
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the ranking flow."
           },
           "criteria": {
+            "maxLength": 256,
             "type": "string",
-            "description": "The ranking criteria used to compare items."
+            "description": "The ranking criteria used to compare items; required unless openRapid is set.",
+            "nullable": true
+          },
+          "openRapid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRankingRapid"
+              }
+            ],
+            "description": "Optional open rapid shown on every matchup instead of the compare rapid."
           },
           "audienceId": {
             "type": "string",
@@ -52155,10 +54032,12 @@
         "type": "object",
         "properties": {
           "datasetId": {
+            "maxLength": 32,
             "type": "string",
             "description": "The ID of the dataset to use for this flow item."
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "Optional context to provide additional ranking guidance.",
             "nullable": true
@@ -52205,6 +54084,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the flow."
           },
@@ -52341,6 +54221,7 @@
         "type": "object",
         "properties": {
           "datasetId": {
+            "maxLength": 32,
             "type": "string",
             "description": "The ID of the dataset to label with this flow item."
           },
@@ -52545,6 +54426,97 @@
           "count": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_Output": {
+        "required": [
+          "identifier",
+          "inputs",
+          "responses"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "description": "The rapid's asset as a name, or one name per asset for a pair or other multi-asset rapid."
+          },
+          "privateMetadata": {
+            "allOf": [
+              {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "The datapoint's private metadata; null when it carries none."
+          },
+          "inputs": {
+            "type": "object",
+            "description": "An open rapid's inputs as the annotator saw them, keyed by input name; empty for other rapids."
+          },
+          "responses": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_Output_Response"
+                }
+              }
+            ],
+            "description": "Every response to the rapid."
+          }
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_Output_Response": {
+        "required": [
+          "userId",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "userScore": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "answer": {}
+        }
+      },
+      "GetFlowItemRawResultsEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetFlowItemRawResultsEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -52841,6 +54813,7 @@
           "createdAt",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -52967,6 +54940,14 @@
             "description": "The comparison instruction shown to annotators during ranking tasks (e.g. \"Which image is sharper?\").",
             "nullable": true
           },
+          "openRapid": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OpenRankingRapid"
+              }
+            ],
+            "description": "The open rapid shown instead of the compare rapid, or null for compare rapids."
+          },
           "startingElo": {
             "type": "integer",
             "description": "The initial Elo rating assigned to new items entering the ranking. Standard default is 1200.",
@@ -53040,12 +55021,16 @@
         "oneOf": [
           {
             "$ref": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint"
+          },
+          {
+            "$ref": "#/components/schemas/IFlowRapidBlueprintOpenBlueprint"
           }
         ],
         "discriminator": {
           "propertyName": "_t",
           "mapping": {
-            "ClassifyBlueprint": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint"
+            "ClassifyBlueprint": "#/components/schemas/IFlowRapidBlueprintClassifyBlueprint",
+            "OpenBlueprint": "#/components/schemas/IFlowRapidBlueprintOpenBlueprint"
           }
         }
       },
@@ -53055,6 +55040,7 @@
           "categories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -53069,6 +55055,31 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ClassifyBlueprint_Category"
+            }
+          }
+        }
+      },
+      "IFlowRapidBlueprintOpenBlueprint": {
+        "required": [
+          "bundleFileName",
+          "inputs",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "OpenBlueprint"
+            ],
+            "type": "string"
+          },
+          "bundleFileName": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IOpenInputBinding"
             }
           }
         }
@@ -53100,6 +55111,7 @@
           "createdAt",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -53235,6 +55247,161 @@
           }
         }
       },
+      "IOpenInputBinding": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingAssetBinding"
+          },
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingOptionsBinding"
+          },
+          {
+            "$ref": "#/components/schemas/IOpenInputBindingTextBinding"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "_t",
+          "mapping": {
+            "Asset": "#/components/schemas/IOpenInputBindingAssetBinding",
+            "Options": "#/components/schemas/IOpenInputBindingOptionsBinding",
+            "Text": "#/components/schemas/IOpenInputBindingTextBinding"
+          }
+        }
+      },
+      "IOpenInputBindingAssetBinding": {
+        "required": [
+          "segment",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Asset"
+            ],
+            "type": "string"
+          },
+          "segment": {
+            "type": "string"
+          }
+        }
+      },
+      "IOpenInputBindingOptionsBinding": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Options"
+            ],
+            "type": "string"
+          },
+          "literal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OptionsBinding_Option"
+            },
+            "nullable": true
+          },
+          "segment": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "IOpenInputBindingTextBinding": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Text"
+            ],
+            "type": "string"
+          },
+          "literal": {
+            "type": "string",
+            "nullable": true
+          },
+          "segment": {
+            "type": "string",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/SegmentTextLanguage"
+              }
+            ],
+            "nullable": true
+          }
+        }
+      },
+      "OpenOutcomeRule": {
+        "required": [
+          "path",
+          "a",
+          "b"
+        ],
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "a": {
+            "type": "string"
+          },
+          "b": {
+            "type": "string"
+          }
+        }
+      },
+      "OpenRankingRapid": {
+        "required": [
+          "bundleFileName",
+          "inputs",
+          "outcome"
+        ],
+        "type": "object",
+        "properties": {
+          "bundleFileName": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/IOpenInputBinding"
+            }
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/OpenOutcomeRule"
+          }
+        }
+      },
+      "OptionsBinding_Option": {
+        "required": [
+          "label",
+          "value"
+        ],
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      },
       "PidBatchMode": {
         "enum": [
           "Total",
@@ -53353,6 +55520,7 @@
           "id",
           "name",
           "type",
+          "activeFlowItemCount",
           "ownerId",
           "ownerMail",
           "organizationId",
@@ -53375,6 +55543,17 @@
               }
             ],
             "description": "The type of the flow."
+          },
+          "activeFlowItemCount": {
+            "type": "integer",
+            "description": "The number of flow items currently in a collecting state.",
+            "format": "int32"
+          },
+          "lastFlowItemCreatedAt": {
+            "type": "string",
+            "description": "The timestamp when the most recent flow item was created, or null if none exist.",
+            "format": "date-time",
+            "nullable": true
           },
           "ownerId": {
             "type": "string",
@@ -53429,6 +55608,13 @@
           }
         }
       },
+      "SegmentTextLanguage": {
+        "enum": [
+          "Original",
+          "English"
+        ],
+        "description": "Which language of a text segment to read."
+      },
       "UpdateConfigEndpoint_Input": {
         "type": "object",
         "properties": {
@@ -53438,6 +55624,7 @@
             "nullable": true
           },
           "criteria": {
+            "maxLength": 256,
             "type": "string",
             "description": "The ranking criteria used to compare items."
           },
@@ -53734,30 +55921,21 @@
           "redirect_uris": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
           "grant_types": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
           "response_types": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
@@ -53892,6 +56070,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable name of the organization."
           },
@@ -54333,6 +56512,51 @@
               "$ref": "#/components/schemas/JsonWebKey"
             },
             "nullable": true
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output": {
+        "required": [
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalGroupItem"
+                }
+              }
+            ],
+            "description": "Seeded external groups ordered by name."
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output_ExternalGroupItem": {
+        "required": [
+          "name",
+          "audiences",
+          "memberCustomerIds"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "memberCustomerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -55072,6 +57296,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new human-readable name, if changing it."
           },
@@ -55310,6 +57535,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The display name given to every created run."
           },
@@ -55395,6 +57621,7 @@
             "description": "The name of the benchmark."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; leave unset for\n none.",
             "nullable": true
@@ -55567,6 +57794,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The display name of the run."
           },
@@ -55628,6 +57856,7 @@
             "description": "The name of the leaderboard."
           },
           "instruction": {
+            "maxLength": 250,
             "type": "string",
             "description": "The instruction datapoints will be matched up against."
           },
@@ -55844,6 +58073,12 @@
             "type": "string",
             "description": "An identifier associated with the prompt."
           },
+          "sortIndex": {
+            "type": "integer",
+            "description": "An optional sort index controlling the prompt's display order.",
+            "format": "int64",
+            "nullable": true
+          },
           "prompt": {
             "type": "string",
             "description": "The prompt text.",
@@ -55967,6 +58202,11 @@
         "properties": {
           "identifier": {
             "type": "string"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "segments": {
             "type": "array",
@@ -56393,6 +58633,49 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GetBenchmarkDemographicsEndpoint_Output_Bucket"
+            }
+          }
+        }
+      },
+      "GetBenchmarkGenerationStatsEndpoint_Output": {
+        "required": [
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetBenchmarkGenerationStatsEndpoint_Output_Row"
+                }
+              }
+            ],
+            "description": "One row per submitted participant with samples, ordered by name."
+          }
+        },
+        "description": "The requested aggregates, one row per participant with samples."
+      },
+      "GetBenchmarkGenerationStatsEndpoint_Output_Row": {
+        "required": [
+          "participantId",
+          "participantName",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "participantName": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
             }
           }
         }
@@ -57298,6 +59581,131 @@
           }
         }
       },
+      "GetParticipantByIdEndpoint_IFaucetOutput": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput"
+          },
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput"
+          },
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "_t",
+          "mapping": {
+            "Replicate": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput",
+            "Managed": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput",
+            "ManagedForge": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput"
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput": {
+        "required": [
+          "promptSegmentKey",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Managed"
+            ],
+            "type": "string"
+          },
+          "promptSegmentKey": {
+            "type": "string"
+          },
+          "mediaSegmentKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "testTimeScaling": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput": {
+        "required": [
+          "procedureId",
+          "provider",
+          "model",
+          "inputs",
+          "outputs",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "ManagedForge"
+            ],
+            "type": "string"
+          },
+          "procedureId": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetInputBindingOutput"
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetOutputBinding"
+            }
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput": {
+        "required": [
+          "modelOwner",
+          "modelName",
+          "inputs",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Replicate"
+            ],
+            "type": "string"
+          },
+          "modelOwner": {
+            "type": "string"
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetInputBindingOutput"
+            }
+          }
+        }
+      },
       "GetParticipantByIdEndpoint_Output": {
         "required": [
           "id",
@@ -57415,7 +59823,7 @@
           "faucet": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/IFaucetOutput"
+                "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutput"
               }
             ],
             "description": "The faucet configured to auto-generate samples, or null if none is set."
@@ -57613,6 +60021,12 @@
           "identifier": {
             "type": "string",
             "description": "The identifier associated with the prompt."
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "An optional sort index controlling the prompt's display order.",
+            "format": "int64",
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -58511,6 +60925,7 @@
           "tags",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58567,6 +60982,7 @@
           "tags",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58798,6 +61214,7 @@
           "segment",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58817,6 +61234,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58841,6 +61259,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58893,6 +61312,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58940,6 +61360,7 @@
           "outcome",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -58988,6 +61409,7 @@
           "modelName",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -59025,124 +61447,6 @@
           }
         },
         "description": "Configures a faucet that generates samples via the Replicate API."
-      },
-      "IFaucetOutput": {
-        "required": [
-          "_t"
-        ],
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/IFaucetOutputManagedFaucetOutput"
-          },
-          {
-            "$ref": "#/components/schemas/IFaucetOutputManagedForgeFaucetOutput"
-          },
-          {
-            "$ref": "#/components/schemas/IFaucetOutputReplicateFaucetOutput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "_t",
-          "mapping": {
-            "Managed": "#/components/schemas/IFaucetOutputManagedFaucetOutput",
-            "ManagedForge": "#/components/schemas/IFaucetOutputManagedForgeFaucetOutput",
-            "Replicate": "#/components/schemas/IFaucetOutputReplicateFaucetOutput"
-          }
-        }
-      },
-      "IFaucetOutputManagedFaucetOutput": {
-        "required": [
-          "promptSegmentKey",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Managed"
-            ],
-            "type": "string"
-          },
-          "promptSegmentKey": {
-            "type": "string"
-          },
-          "mediaSegmentKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "testTimeScaling": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          }
-        }
-      },
-      "IFaucetOutputManagedForgeFaucetOutput": {
-        "required": [
-          "procedureId",
-          "model",
-          "inputs",
-          "outputs",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "ManagedForge"
-            ],
-            "type": "string"
-          },
-          "procedureId": {
-            "type": "string"
-          },
-          "model": {
-            "type": "string"
-          },
-          "inputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetInputBindingOutput"
-            }
-          },
-          "outputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetOutputBinding"
-            }
-          }
-        }
-      },
-      "IFaucetOutputReplicateFaucetOutput": {
-        "required": [
-          "modelOwner",
-          "modelName",
-          "inputs",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Replicate"
-            ],
-            "type": "string"
-          },
-          "modelOwner": {
-            "type": "string"
-          },
-          "modelName": {
-            "type": "string"
-          },
-          "modelVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "inputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetInputBindingOutput"
-            }
-          }
-        }
       },
       "MatchupConfig": {
         "required": [
@@ -59447,12 +61751,14 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 64,
             "type": "string"
           },
           "kind": {
             "$ref": "#/components/schemas/PromptSegmentKind"
           },
           "text": {
+            "maxLength": 400,
             "type": "string",
             "nullable": true
           },
@@ -61116,6 +63422,67 @@
           }
         }
       },
+      "QueryMatrixByPromptEndpoint_Output": {
+        "required": [
+          "promptIdentifier",
+          "votes",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "promptIdentifier": {
+            "type": "string",
+            "description": "The prompt identifier, one entry per requested identifier in request order."
+          },
+          "votes": {
+            "type": "integer",
+            "description": "The raw human votes on this prompt between the requested participants.",
+            "format": "int64"
+          },
+          "records": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryMatrixByPromptEndpoint_Output_Record"
+                }
+              }
+            ],
+            "description": "One per requested participant with votes on the requested prompts, in request order; a hidden or unknown id has none."
+          }
+        }
+      },
+      "QueryMatrixByPromptEndpoint_Output_Record": {
+        "required": [
+          "participantId",
+          "wins",
+          "losses",
+          "winVotes",
+          "lossVotes"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "wins": {
+            "type": "number",
+            "format": "double"
+          },
+          "losses": {
+            "type": "number",
+            "format": "double"
+          },
+          "winVotes": {
+            "type": "number",
+            "format": "double"
+          },
+          "lossVotes": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "QueryParticipantsByBenchmarkEndpoint_Output": {
         "required": [
           "id",
@@ -61128,6 +63495,7 @@
           "isCandidate",
           "coveredPromptCount",
           "isEvaluating",
+          "sampleCount",
           "createdAt"
         ],
         "type": "object",
@@ -61235,6 +63603,21 @@
           "isEvaluating": {
             "type": "boolean",
             "description": "True while the participant belongs to a run that is queued, running or paused."
+          },
+          "latestRunStatus": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              }
+            ],
+            "description": "The status of the most recent run evaluating the participant, or null if none has.",
+            "nullable": true
+          },
+          "sampleCount": {
+            "type": "integer",
+            "description": "How many samples the participant has.",
+            "format": "int32"
           },
           "createdAt": {
             "type": "string",
@@ -61734,6 +64117,176 @@
           }
         }
       },
+      "QuerySampleSeriesByBenchmarkEndpoint_Output": {
+        "required": [
+          "identifier",
+          "tags",
+          "cells"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier that correlates the participants' samples for this prompt."
+          },
+          "englishPrompt": {
+            "type": "string",
+            "description": "The prompt text translated to English.",
+            "nullable": true
+          },
+          "originalPrompt": {
+            "type": "string",
+            "description": "The prompt text as originally provided.",
+            "nullable": true
+          },
+          "promptAsset": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "description": "The prompt's asset, if any."
+          },
+          "tags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The prompt's tags."
+          },
+          "cells": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputCell"
+                }
+              }
+            ],
+            "description": "One cell per requested participant, in the requested order."
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputCell": {
+        "required": [
+          "participantId",
+          "samples"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputSample"
+            }
+          },
+          "latestFailure": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputFailure"
+              }
+            ],
+            "nullable": true
+          },
+          "isGenerating": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputFailure": {
+        "required": [
+          "category"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SampleGenerationItemFailureCategory"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputSample": {
+        "required": [
+          "id",
+          "segments"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleSegment"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "votesExcluded": {
+            "type": "boolean"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownerMail": {
+            "type": "string",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "QueryStandingsByBenchmarkEndpoint_Output": {
         "required": [
           "items",
@@ -62161,7 +64714,8 @@
           "Failed",
           "Paused",
           "Cancelled"
-        ]
+        ],
+        "description": "The lifecycle status of a leaderboard run."
       },
       "SampleGenerationItemFailureCategory": {
         "enum": [
@@ -62364,6 +64918,7 @@
         "type": "object",
         "properties": {
           "repoName": {
+            "maxLength": 256,
             "type": "string",
             "description": "Optional target repo name. Only honored while the benchmark has never completed a sync;\n defaults to a name derived from the benchmark name.",
             "nullable": true
@@ -62705,6 +65260,7 @@
             "description": "The new name of the benchmark."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; send null\n to clear it, omit to leave it unchanged."
           },
@@ -63153,6 +65709,7 @@
         "type": "object",
         "properties": {
           "definitionName": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the new job definition. Defaults to the source definition's name\n suffixed with \"Copy\".",
             "nullable": true
@@ -63303,6 +65860,7 @@
         "type": "object",
         "properties": {
           "definitionName": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the definition."
           },
@@ -63381,8 +65939,7 @@
       },
       "CreateJobDefinitionEndpoint_Output": {
         "required": [
-          "definitionId",
-          "pipelineId"
+          "definitionId"
         ],
         "type": "object",
         "properties": {
@@ -63392,7 +65949,8 @@
           },
           "pipelineId": {
             "type": "string",
-            "description": "The id of the created preview pipeline."
+            "description": "The id of the created preview pipeline; null when the definition is authored from an instruction.",
+            "nullable": true
           }
         },
         "description": "The result when a job definition has been created."
@@ -63441,6 +65999,7 @@
             "nullable": true
           },
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the job. If not specified, defaults to \"{definition name}:{revision number}\".",
             "nullable": true
@@ -63520,6 +66079,7 @@
             "description": "The workflow configuration. If not provided, inherits from the previous revision.\n Must be provided together with Referee if either is specified."
           },
           "instruction": {
+            "maxLength": 4000,
             "type": "string",
             "description": "A change for the authoring agent to make to the base revision's Open rapid, instead of\n a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest."
           },
@@ -63651,6 +66211,7 @@
         "type": "object",
         "properties": {
           "orderName": {
+            "maxLength": 2048,
             "type": "string",
             "description": "The name is used as an identifier for an order and can be freely chosen."
           },
@@ -63953,6 +66514,24 @@
           }
         }
       },
+      "GetJobByIdEndpoint_FlaggedInstruction": {
+        "required": [
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "GetJobByIdEndpoint_Output": {
         "required": [
           "jobId",
@@ -64075,6 +66654,14 @@
             "description": "Why the job was routed to manual review, when it is (or was) in\n ManualApproval. Null when no customer-facing reason\n applies.",
             "nullable": true
           },
+          "flaggedInstruction": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetJobByIdEndpoint_FlaggedInstruction"
+              }
+            ],
+            "description": "Why moderation flagged the job's instruction; set only for platform admins while the job\n awaits manual approval."
+          },
           "experimentId": {
             "type": "string",
             "description": "The id of the experiment attached to the job's campaign, or null when there is none.",
@@ -64133,6 +66720,36 @@
         },
         "description": "The estimated cost of a job."
       },
+      "GetJobDatapointsEndpoint_ContentFlag": {
+        "required": [
+          "kind",
+          "value",
+          "categories"
+        ],
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "transcript": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
       "GetJobDatapointsEndpoint_Datapoint": {
         "required": [
           "id",
@@ -64152,6 +66769,13 @@
             "items": {
               "$ref": "#/components/schemas/DatasetSegment"
             }
+          },
+          "contentFlags": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetJobDatapointsEndpoint_ContentFlag"
+            },
+            "nullable": true
           }
         }
       },
@@ -65307,6 +67931,7 @@
           "datasetName",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65356,6 +67981,7 @@
           "items",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65400,6 +68026,7 @@
           "items",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65445,6 +68072,7 @@
           "items",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65511,101 +68139,12 @@
           }
         }
       },
-      "IOpenInputBinding": {
-        "required": [
-          "_t"
-        ],
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/IOpenInputBindingAssetBinding"
-          },
-          {
-            "$ref": "#/components/schemas/IOpenInputBindingOptionsBinding"
-          },
-          {
-            "$ref": "#/components/schemas/IOpenInputBindingTextBinding"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "_t",
-          "mapping": {
-            "Asset": "#/components/schemas/IOpenInputBindingAssetBinding",
-            "Options": "#/components/schemas/IOpenInputBindingOptionsBinding",
-            "Text": "#/components/schemas/IOpenInputBindingTextBinding"
-          }
-        }
-      },
-      "IOpenInputBindingAssetBinding": {
-        "required": [
-          "segment",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Asset"
-            ],
-            "type": "string"
-          },
-          "segment": {
-            "type": "string"
-          }
-        }
-      },
-      "IOpenInputBindingOptionsBinding": {
-        "required": [
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Options"
-            ],
-            "type": "string"
-          },
-          "literal": {},
-          "segment": {
-            "type": "string",
-            "nullable": true
-          }
-        }
-      },
-      "IOpenInputBindingTextBinding": {
-        "required": [
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Text"
-            ],
-            "type": "string"
-          },
-          "literal": {
-            "type": "string",
-            "nullable": true
-          },
-          "segment": {
-            "type": "string",
-            "nullable": true
-          },
-          "language": {
-            "type": "string",
-            "oneOf": [
-              {
-                "$ref": "#/components/schemas/SegmentTextLanguage"
-              }
-            ],
-            "nullable": true
-          }
-        }
-      },
       "IOpenInputOpenAssetInput": {
         "required": [
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65623,6 +68162,7 @@
           "options",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65643,6 +68183,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65686,6 +68227,7 @@
           "shouldAcceptIncorrect",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65712,6 +68254,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65772,6 +68315,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65842,6 +68386,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65855,6 +68400,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65897,6 +68443,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65913,6 +68460,7 @@
           "currentComparisonBudget",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65974,6 +68522,7 @@
           "dataset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -65996,6 +68545,7 @@
           "namePrefix",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66057,6 +68607,7 @@
           "receiver",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66084,6 +68635,7 @@
           "resultsFileArtifactIdentifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66106,6 +68658,7 @@
           "fileArtifactId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66139,6 +68692,7 @@
           "workflowArtifactId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66177,6 +68731,7 @@
           "startingScore",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66197,6 +68752,7 @@
           "scalingFactor",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66277,6 +68833,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66307,6 +68864,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66324,6 +68882,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66348,6 +68907,7 @@
           "question",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66373,6 +68933,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66390,6 +68951,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66408,6 +68970,7 @@
           "classes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66431,6 +68994,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66448,6 +69012,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66465,6 +69030,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66539,6 +69105,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66557,6 +69124,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66580,6 +69148,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66597,6 +69166,7 @@
           "question",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66621,6 +69191,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66638,6 +69209,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66656,6 +69228,7 @@
           "classes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66680,6 +69253,7 @@
           "inputs",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66695,6 +69269,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
+          },
+          "allowPartialResponses": {
+            "type": "boolean"
           }
         }
       },
@@ -66703,6 +69280,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66720,6 +69298,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66738,6 +69317,7 @@
           "transcription",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66823,6 +69403,7 @@
           "category",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66844,6 +69425,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66867,6 +69449,7 @@
           "rapidId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66891,6 +69474,7 @@
           "answer",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66912,6 +69496,7 @@
           "lines",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66936,6 +69521,7 @@
           "coordinates",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66960,6 +69546,7 @@
           "classifications",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -66984,6 +69571,7 @@
           "answer",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67003,6 +69591,7 @@
           "shapes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67027,6 +69616,7 @@
           "timestamps",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67051,6 +69641,7 @@
           "rapidId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67069,6 +69660,7 @@
           "selectedWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67150,6 +69742,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67188,6 +69781,7 @@
           "categories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67228,6 +69822,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67272,6 +69867,7 @@
           "question",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67317,6 +69913,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67354,6 +69951,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67392,6 +69990,7 @@
           "classes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67431,10 +70030,10 @@
       },
       "IRapidSpecOpenRapidSpec": {
         "required": [
-          "bundleFileName",
           "inputs",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67443,7 +70042,12 @@
             "type": "string"
           },
           "bundleFileName": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
+          },
+          "instruction": {
+            "type": "string",
+            "nullable": true
           },
           "inputs": {
             "type": "object",
@@ -67459,6 +70063,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67496,6 +70101,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67534,6 +70140,7 @@
           "transcription",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67605,6 +70212,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67634,6 +70242,7 @@
           "totalBudget",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67653,6 +70262,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67675,6 +70285,7 @@
           "totalVotes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67694,6 +70305,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67737,6 +70349,7 @@
           "categoryTallies",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67757,6 +70370,7 @@
           "winnerTallies",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67827,6 +70441,7 @@
           "b",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67854,6 +70469,7 @@
           "maxRapids",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67879,6 +70495,7 @@
           "validationChances",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67908,6 +70525,7 @@
           "keys",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67932,6 +70550,7 @@
           "effortBudget",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67957,6 +70576,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -67971,7 +70591,13 @@
           },
           "effortBudget": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "retrievalMode": {
             "$ref": "#/components/schemas/RetrievalMode"
@@ -67991,6 +70617,7 @@
           "selections",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68011,6 +70638,7 @@
           "rapidIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68028,10 +70656,10 @@
       },
       "ISelectionValidationSelection": {
         "required": [
-          "amount",
           "validationSetId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68041,7 +70669,18 @@
           },
           "amount": {
             "type": "integer",
-            "format": "int32"
+            "format": "int32",
+            "nullable": true
+          },
+          "effortBudget": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          },
+          "effortWeight": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
           },
           "validationSetId": {
             "type": "string"
@@ -68118,6 +70757,7 @@
           "ageGroups",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68138,6 +70778,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68158,6 +70799,7 @@
           "campaignIds",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68178,6 +70820,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68199,6 +70842,7 @@
           "values",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68222,6 +70866,7 @@
           "deviceTypes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68242,6 +70887,7 @@
           "genders",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68262,6 +70908,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68281,6 +70928,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68295,6 +70943,7 @@
           "filter",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68312,6 +70961,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68334,6 +70984,7 @@
           "operator",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68357,6 +71008,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -68383,8 +71035,7 @@
           "Pending",
           "Completed",
           "Failed",
-          "Authoring",
-          "Review"
+          "Authoring"
         ]
       },
       "JobScope": {
@@ -68574,21 +71225,6 @@
           "segment": {
             "type": "string",
             "nullable": true
-          }
-        }
-      },
-      "OptionsBinding_Option": {
-        "required": [
-          "label",
-          "value"
-        ],
-        "type": "object",
-        "properties": {
-          "label": {
-            "type": "string"
-          },
-          "value": {
-            "type": "string"
           }
         }
       },
@@ -69001,7 +71637,6 @@
           "definitionId": {
             "type": "string",
             "description": "The id of the job definition.",
-            "nullable": true,
             "deprecated": true
           },
           "jobDefinitionId": {
@@ -69482,6 +72117,7 @@
             "description": "The type of task the job definition creates."
           },
           "instruction": {
+            "maxLength": 250,
             "type": "string",
             "description": "The question the annotators answer."
           },
@@ -69522,10 +72158,12 @@
             "nullable": true
           },
           "text": {
+            "maxLength": 4096,
             "type": "string",
             "nullable": true
           },
           "context": {
+            "maxLength": 400,
             "type": "string",
             "nullable": true
           }
@@ -69654,13 +72292,6 @@
             "description": "Present only when the job's estimated cost exceeds the owner's remaining balance."
           }
         }
-      },
-      "SegmentTextLanguage": {
-        "enum": [
-          "Original",
-          "English"
-        ],
-        "description": "Which language of a text segment to read."
       },
       "ShareJobWithOrganizationEndpoint_Input": {
         "required": [
@@ -69923,6 +72554,7 @@
             "nullable": true
           },
           "reason": {
+            "maxLength": 1024,
             "type": "string",
             "description": "Why the remaining amounts will never be invoiced."
           },
@@ -69963,6 +72595,7 @@
         "type": "object",
         "properties": {
           "reason": {
+            "maxLength": 1024,
             "type": "string",
             "description": "Why the remaining amount will never be invoiced."
           }
@@ -70298,6 +72931,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 512,
             "type": "string",
             "description": "The name of the manual charge."
           },
@@ -70316,6 +72950,7 @@
             "nullable": true
           },
           "customerMail": {
+            "maxLength": 256,
             "type": "string",
             "description": "The email address of the member named by CustomerId.",
             "nullable": true
@@ -70348,6 +72983,7 @@
             "description": "The reason for the manual charge."
           },
           "comment": {
+            "maxLength": 1024,
             "type": "string",
             "description": "An optional comment describing the charge.",
             "nullable": true
@@ -70685,6 +73321,18 @@
           "voucherCoverage": {
             "type": "number",
             "description": "How much of the period's billable usage vouchers absorbed at the last settlement.",
+            "format": "double",
+            "nullable": true
+          },
+          "projectedVoucherCoverage": {
+            "type": "number",
+            "description": "Projected voucher coverage for an open or reconciling period; null once settled.",
+            "format": "double",
+            "nullable": true
+          },
+          "projectedNetInvoiceableAmount": {
+            "type": "number",
+            "description": "Projected net invoiceable amount for an open or reconciling period; null once settled.",
             "format": "double",
             "nullable": true
           },
@@ -71035,7 +73683,6 @@
           "correlationId": {
             "type": "string",
             "description": "The correlation identifier for the bulk operation.",
-            "nullable": true,
             "deprecated": true
           },
           "dispatchState": {
@@ -71646,6 +74293,7 @@
           "audienceId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -71712,6 +74360,7 @@
           "audienceId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -71781,6 +74430,7 @@
           "benchmarkId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -71846,6 +74496,7 @@
           "orderId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -71911,6 +74562,7 @@
           "flowId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -71976,6 +74628,7 @@
           "validationSetId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72073,6 +74726,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72106,6 +74760,7 @@
           "unitPrice",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72144,6 +74799,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72176,6 +74832,7 @@
           "unitPrice",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72212,6 +74869,7 @@
           "amount",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72231,6 +74889,7 @@
           "effectiveDiscountRatio",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -72269,6 +74928,7 @@
         "type": "object",
         "properties": {
           "email": {
+            "maxLength": 512,
             "type": "string",
             "description": "The invoice recipient email."
           }
@@ -72347,6 +75007,11 @@
             "type": "string",
             "description": "The organization the billing period belongs to."
           },
+          "organizationName": {
+            "type": "string",
+            "description": "The organization's name; null without organization:read, on other organizations' rows without customer list access, or when unresolved.",
+            "nullable": true
+          },
           "startDate": {
             "type": "string",
             "description": "The start date of the billing period.",
@@ -72396,6 +75061,90 @@
             "type": "string",
             "description": "The date the billing period was created.",
             "format": "date-time"
+          },
+          "latestInvoice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueryBillingPeriodsEndpoint_Output_Invoice"
+              }
+            ],
+            "description": "The period's most recently created invoice; null when it has none, was not requested, or is another organization's without invoice list access."
+          },
+          "volumeDiscounts": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryBillingPeriodsEndpoint_Output_VolumeDiscount"
+                },
+                "nullable": true
+              }
+            ],
+            "description": "The period's volume discount brackets by minimum responses; null when not included."
+          }
+        }
+      },
+      "QueryBillingPeriodsEndpoint_Output_Invoice": {
+        "required": [
+          "id",
+          "status",
+          "amountDue"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "stripeInvoiceId": {
+            "type": "string",
+            "nullable": true
+          },
+          "status": {
+            "$ref": "#/components/schemas/InvoiceStatus"
+          },
+          "amountDue": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "currency": {
+            "type": "string",
+            "nullable": true
+          },
+          "finalizedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "voidedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        }
+      },
+      "QueryBillingPeriodsEndpoint_Output_VolumeDiscount": {
+        "required": [
+          "id",
+          "minResponses",
+          "discountRatio"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "minResponses": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "discountRatio": {
+            "type": "number",
+            "format": "double"
           }
         }
       },
@@ -72716,6 +75465,7 @@
           "id",
           "amount",
           "used",
+          "pending",
           "remaining",
           "issuedAt",
           "expiresAt",
@@ -72735,12 +75485,17 @@
           },
           "used": {
             "type": "number",
-            "description": "The amount already consumed across closed billing periods.",
+            "description": "The amount already consumed across settled billing periods.",
+            "format": "double"
+          },
+          "pending": {
+            "type": "number",
+            "description": "Projected consumption against currently open or reconciling billing periods.",
             "format": "double"
           },
           "remaining": {
             "type": "number",
-            "description": "The remaining free usage the voucher can still grant.",
+            "description": "The live remaining balance after settled and pending consumption.",
             "format": "double"
           },
           "issuedAt": {
@@ -73014,7 +75769,6 @@
           "correlationId": {
             "type": "string",
             "description": "The correlation identifier for all jobs created in this bulk operation.",
-            "nullable": true,
             "deprecated": true
           }
         }
@@ -73116,6 +75870,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73137,6 +75892,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73158,6 +75914,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73179,6 +75936,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73200,6 +75958,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73250,6 +76009,7 @@
           "metadata",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73274,6 +76034,7 @@
           "metadata",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73300,6 +76061,7 @@
           "metadata",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73321,6 +76083,7 @@
           "metadata",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73398,6 +76161,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73418,6 +76182,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73440,6 +76205,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73462,6 +76228,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73482,6 +76249,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73507,6 +76275,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73533,6 +76302,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73554,6 +76324,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73574,6 +76345,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73600,6 +76372,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73641,6 +76414,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73656,6 +76430,7 @@
           "totalComparisonBudget",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73699,6 +76474,7 @@
           "startingScore",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73719,6 +76495,7 @@
           "scalingFactor",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73784,6 +76561,7 @@
           "ambiguityThreshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73810,6 +76588,7 @@
           "totalBudget",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73832,6 +76611,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73854,6 +76634,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73869,6 +76650,7 @@
           "maxVotes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73892,6 +76674,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73945,6 +76728,7 @@
           "shouldAcceptIncorrect",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -73979,6 +76763,7 @@
           "pairMakerConfig",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -74054,6 +76839,7 @@
           "pairMakerConfig",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -74114,6 +76900,7 @@
           "referee",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -74296,6 +77083,7 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 100,
             "type": "string",
             "description": "The identifier of the demographic classification."
           },
@@ -74328,6 +77116,7 @@
             "description": "An optional asset to associate with the rapid."
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "An optional text context to show to the user.",
             "nullable": true
@@ -74362,10 +77151,12 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable key used to look up the text from translations."
           },
           "englishText": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The English source text that all translations derive from."
           }
@@ -74482,6 +77273,97 @@
           "gender": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "GetPartialResponsesForRapidEndpoint_Output": {
+        "required": [
+          "id",
+          "userId",
+          "result",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the partial response."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The pseudonymized id of the user that produced the partial response."
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "description": "The country of the user that produced the partial response.",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "description": "The language of the user that produced the partial response.",
+            "nullable": true
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IRapidResult"
+              }
+            ],
+            "description": "The latest validated partial answer submitted by the user."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the partial response was first recorded.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the partial response was last updated.",
+            "format": "date-time"
+          }
+        }
+      },
+      "GetPartialResponsesForRapidEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetPartialResponsesForRapidEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -74883,6 +77765,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -74931,6 +77814,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -74942,6 +77829,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -74984,6 +77872,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -74995,6 +77887,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75037,6 +77930,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75048,6 +77945,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75090,6 +77988,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75101,6 +78003,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75143,6 +78046,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75154,6 +78061,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75196,6 +78104,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75208,6 +78120,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75256,6 +78169,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75268,6 +78185,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75283,6 +78201,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/OpenRapid_IInput"
             }
+          },
+          "allowPartialResponses": {
+            "type": "boolean"
           },
           "asset": {
             "$ref": "#/components/schemas/IAsset"
@@ -75316,6 +78237,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75327,6 +78252,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75369,6 +78295,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75380,6 +78310,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75395,6 +78326,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           },
           "context": {
             "type": "object",
@@ -75434,6 +78369,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75482,6 +78418,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -75525,6 +78465,7 @@
           "ambiguityThreshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75550,6 +78491,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75588,6 +78530,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75603,6 +78546,7 @@
           "maxVotes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75626,6 +78570,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75713,6 +78658,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75736,6 +78682,7 @@
           "yMax",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75766,6 +78713,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75786,6 +78734,7 @@
           "winnerId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75802,6 +78751,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75815,6 +78765,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75829,6 +78780,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75857,6 +78809,7 @@
           "correctCombinations",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75880,6 +78833,7 @@
           "classifications",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75899,6 +78853,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75913,6 +78868,7 @@
           "validRanges",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75932,6 +78888,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -75946,6 +78903,7 @@
           "correctWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -76063,6 +79021,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -76080,6 +79039,7 @@
           "options",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -76100,6 +79060,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -76640,6 +79601,46 @@
           }
         }
       },
+      "SavePartialResponseEndpoint_Input": {
+        "required": [
+          "rapidId",
+          "sessionIndex",
+          "clientInstanceId",
+          "clientStartedAt",
+          "revision",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string",
+            "description": "The identifier of the open rapid being answered."
+          },
+          "sessionIndex": {
+            "type": "integer",
+            "description": "The session index of the rapid in the current session.",
+            "format": "int32"
+          },
+          "clientInstanceId": {
+            "type": "string",
+            "description": "Client-generated identifier for one render instance of the rapid.",
+            "format": "uuid"
+          },
+          "clientStartedAt": {
+            "type": "string",
+            "description": "When this client render instance started.",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "Monotonically increasing save revision within this client render instance.",
+            "format": "int64"
+          },
+          "answer": {
+            "description": "The current partial answer JSON object."
+          }
+        }
+      },
       "ScrubTruth_ScrubRange": {
         "required": [
           "start",
@@ -76754,10 +79755,12 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new key for the global text entry."
           },
           "englishText": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new English source text for the global text entry."
           }
@@ -76767,12 +79770,14 @@
         "type": "object",
         "properties": {
           "truth": {
-            "allOf": [
+            "type": "object",
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/IValidationTruth"
               }
             ],
-            "description": "The truth for the validation rapid."
+            "description": "The truth for the validation rapid; null clears it.",
+            "nullable": true
           },
           "explanation": {
             "type": "string",
@@ -76780,6 +79785,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "An optional text context to show the user.",
             "nullable": true
@@ -76817,10 +79823,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable name of the signal."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional description.",
             "nullable": true
@@ -77275,10 +80283,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new name of the signal."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new description; pass null to clear it.",
             "nullable": true
@@ -77297,6 +80307,7 @@
         "type": "object",
         "properties": {
           "text": {
+            "maxLength": 1024,
             "type": "string",
             "description": "The text to ensure is English."
           }
@@ -77424,6 +80435,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "An optional textual context that provides additional information to the user about the rapid.",
             "nullable": true
@@ -78140,6 +81152,7 @@
         "Capabilities",
         "Client",
         "Customer",
+        "ExternalGroups",
         "Iam",
         "Identity",
         "Newsletter",

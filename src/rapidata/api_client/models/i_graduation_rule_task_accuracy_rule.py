@@ -30,7 +30,8 @@ class IGraduationRuleTaskAccuracyRule(LazyValidatedModel):
     target_accuracy: Union[StrictFloat, StrictInt] = Field(alias="targetAccuracy")
     min_tasks: StrictInt = Field(alias="minTasks")
     max_tasks: Optional[StrictInt] = Field(default=None, alias="maxTasks")
-    __properties: ClassVar[List[str]] = ["_t", "targetAccuracy", "minTasks", "maxTasks"]
+    min_accuracy_graduated: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="minAccuracyGraduated")
+    __properties: ClassVar[List[str]] = ["_t", "targetAccuracy", "minTasks", "maxTasks", "minAccuracyGraduated"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -79,6 +80,11 @@ class IGraduationRuleTaskAccuracyRule(LazyValidatedModel):
         if self.max_tasks is None and "max_tasks" in self.model_fields_set:
             _dict['maxTasks'] = None
 
+        # set to None if min_accuracy_graduated (nullable) is None
+        # and model_fields_set contains the field
+        if self.min_accuracy_graduated is None and "min_accuracy_graduated" in self.model_fields_set:
+            _dict['minAccuracyGraduated'] = None
+
         return _dict
 
     @classmethod
@@ -94,7 +100,8 @@ class IGraduationRuleTaskAccuracyRule(LazyValidatedModel):
             "_t": obj.get("_t"),
             "targetAccuracy": obj.get("targetAccuracy"),
             "minTasks": obj.get("minTasks"),
-            "maxTasks": obj.get("maxTasks")
+            "maxTasks": obj.get("maxTasks"),
+            "minAccuracyGraduated": obj.get("minAccuracyGraduated")
         }
         try:
             _obj = cls.model_validate(_data)

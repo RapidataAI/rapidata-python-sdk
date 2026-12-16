@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.example_visibility import ExampleVisibility
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_asset_input import IAssetInput
@@ -36,7 +37,7 @@ class AddExampleToAudienceEndpointInput(LazyValidatedModel):
     truth: Optional[IExampleTruth] = Field(default=None, description="The ground truth for the example.")
     random_correct_probability: Union[StrictFloat, StrictInt] = Field(description="The probability for an answer to be correct when randomly guessing.", alias="randomCorrectProbability")
     explanation: Optional[StrictStr] = Field(default=None, description="An explanation for the users if they answer the example incorrectly.")
-    context: Optional[StrictStr] = Field(default=None, description="An optional textual context that provides additional information to the user.")
+    context: Optional[Annotated[str, Field(strict=True, max_length=400)]] = Field(default=None, description="An optional textual context that provides additional information to the user.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="An optional asset that provides additional context to the user.", alias="contextAsset")
     sort_index: Optional[StrictInt] = Field(default=None, description="The sort index that controls the serving order of this example within the audience.  When null, the next sort index is automatically calculated.", alias="sortIndex")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")

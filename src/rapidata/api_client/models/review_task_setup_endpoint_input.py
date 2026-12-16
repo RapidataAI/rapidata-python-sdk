@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.review_task_setup_endpoint_input_datapoint import ReviewTaskSetupEndpointInputDatapoint
 from rapidata.api_client.models.task_type import TaskType
 from pydantic import ValidationError
@@ -29,7 +30,7 @@ class ReviewTaskSetupEndpointInput(LazyValidatedModel):
     A task setup as it would be sent to create a job definition.
     """ # noqa: E501
     task_type: TaskType = Field(description="The type of task the job definition creates.", alias="taskType")
-    instruction: StrictStr = Field(description="The question the annotators answer.")
+    instruction: Annotated[str, Field(strict=True, max_length=250)] = Field(description="The question the annotators answer.")
     answer_options: Optional[List[StrictStr]] = Field(default=None, alias="answerOptions")
     datapoints: List[ReviewTaskSetupEndpointInputDatapoint]
     __properties: ClassVar[List[str]] = ["taskType", "instruction", "answerOptions", "datapoints"]

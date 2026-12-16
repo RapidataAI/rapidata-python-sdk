@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class CloneJobDefinitionEndpointInput(LazyValidatedModel):
     """
     The input for the clone job definition endpoint.
     """ # noqa: E501
-    definition_name: Optional[StrictStr] = Field(default=None, description="The name of the new job definition. Defaults to the source definition's name  suffixed with \"Copy\".", alias="definitionName")
+    definition_name: Optional[Annotated[str, Field(strict=True, max_length=256)]] = Field(default=None, description="The name of the new job definition. Defaults to the source definition's name  suffixed with \"Copy\".", alias="definitionName")
     __properties: ClassVar[List[str]] = ["definitionName"]
 
     # model_config is inherited from LazyValidatedModel

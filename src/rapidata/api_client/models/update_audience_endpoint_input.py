@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.existing_asset_input import ExistingAssetInput
 from rapidata.api_client.models.i_audience_filter import IAudienceFilter
 from rapidata.api_client.models.i_graduation_rule import IGraduationRule
@@ -31,7 +32,7 @@ class UpdateAudienceEndpointInput(LazyValidatedModel):
     UpdateAudienceEndpointInput
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="The new name to give to this audience.")
-    description: Optional[StrictStr] = Field(default=None, description="The new description for the audience. Supports markdown. Set to null to remove.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="The new description for the audience. Supports markdown. Set to null to remove.")
     filters: Optional[List[IAudienceFilter]] = None
     logo: Optional[ExistingAssetInput] = Field(default=None, description="The new logo image for the audience. Must be an existing image asset.  Set to null to remove the logo.")
     min_graduated_for_distilling_boost: Optional[StrictInt] = Field(default=None, description="Minimum graduated users before disabling distilling boost.  When graduated count is below this, external distilling audience ID is added to campaign boosting.", alias="minGraduatedForDistillingBoost")

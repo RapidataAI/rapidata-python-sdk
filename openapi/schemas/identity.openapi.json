@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Identity API",
     "description": "The API for the Rapidata Identity service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -1147,6 +1147,161 @@
         ]
       }
     },
+    "/identity/external-groups/{group}/members/{customerId}": {
+      "put": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Idempotently adds a customer to an external group.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "description": "The seeded external group name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "description": "The customer ID to add.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:write"
+            ]
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Idempotently removes a customer from an external group.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "description": "The seeded external group name.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "customerId",
+            "in": "path",
+            "description": "The customer ID to remove.",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:write"
+            ]
+          }
+        ]
+      }
+    },
+    "/identity/external-groups": {
+      "get": {
+        "tags": [
+          "ExternalGroups"
+        ],
+        "summary": "Returns every seeded external group with its audiences and member customer IDs.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "platform:read"
+            ]
+          }
+        ]
+      }
+    },
     "/iam/policies/{type}/{id}": {
       "get": {
         "tags": [
@@ -1431,30 +1586,6 @@
           },
           "403": {
             "description": "Forbidden"
-          }
-        }
-      }
-    },
-    "/identity/referrer": {
-      "post": {
-        "tags": [
-          "Identity"
-        ],
-        "summary": "Stores the referrer in a cookie for later use during sign-up.",
-        "parameters": [
-          {
-            "name": "referrer",
-            "in": "query",
-            "description": "The referrer value to store.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
           }
         }
       }
@@ -3209,30 +3340,21 @@
           "redirect_uris": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
           "grant_types": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
           "response_types": {
             "type": "array",
             "items": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+              "type": "string"
             },
             "nullable": true
           },
@@ -3367,6 +3489,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable name of the organization."
           },
@@ -3808,6 +3931,51 @@
               "$ref": "#/components/schemas/JsonWebKey"
             },
             "nullable": true
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output": {
+        "required": [
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "groups": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalGroupItem"
+                }
+              }
+            ],
+            "description": "Seeded external groups ordered by name."
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output_ExternalGroupItem": {
+        "required": [
+          "name",
+          "audiences",
+          "memberCustomerIds"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "audiences": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "memberCustomerIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -4547,6 +4715,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new human-readable name, if changing it."
           },

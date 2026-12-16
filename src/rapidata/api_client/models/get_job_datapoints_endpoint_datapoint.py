@@ -16,8 +16,9 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.dataset_segment import DatasetSegment
+from rapidata.api_client.models.get_job_datapoints_endpoint_content_flag import GetJobDatapointsEndpointContentFlag
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -30,7 +31,8 @@ class GetJobDatapointsEndpointDatapoint(LazyValidatedModel):
     id: StrictStr
     dataset_id: StrictStr = Field(alias="datasetId")
     segments: List[DatasetSegment]
-    __properties: ClassVar[List[str]] = ["id", "datasetId", "segments"]
+    content_flags: Optional[List[GetJobDatapointsEndpointContentFlag]] = Field(default=None, alias="contentFlags")
+    __properties: ClassVar[List[str]] = ["id", "datasetId", "segments", "contentFlags"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -74,6 +76,18 @@ class GetJobDatapointsEndpointDatapoint(LazyValidatedModel):
                 if _item_segments:
                     _items.append(_item_segments.to_dict())
             _dict['segments'] = _items
+        # override the default output from pydantic by calling `to_dict()` of each item in content_flags (list)
+        _items = []
+        if self.content_flags:
+            for _item_content_flags in self.content_flags:
+                if _item_content_flags:
+                    _items.append(_item_content_flags.to_dict())
+            _dict['contentFlags'] = _items
+        # set to None if content_flags (nullable) is None
+        # and model_fields_set contains the field
+        if self.content_flags is None and "content_flags" in self.model_fields_set:
+            _dict['contentFlags'] = None
+
         return _dict
 
     @classmethod
@@ -88,7 +102,8 @@ class GetJobDatapointsEndpointDatapoint(LazyValidatedModel):
         _data = {
             "id": obj.get("id"),
             "datasetId": obj.get("datasetId"),
-            "segments": [DatasetSegment.from_dict(_item) for _item in obj["segments"]] if obj.get("segments") is not None else None
+            "segments": [DatasetSegment.from_dict(_item) for _item in obj["segments"]] if obj.get("segments") is not None else None,
+            "contentFlags": [GetJobDatapointsEndpointContentFlag.from_dict(_item) for _item in obj["contentFlags"]] if obj.get("contentFlags") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)

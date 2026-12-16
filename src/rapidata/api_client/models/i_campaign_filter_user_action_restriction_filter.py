@@ -16,7 +16,8 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List
+from rapidata.api_client.models.user_action_restriction import UserActionRestriction
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,7 +28,7 @@ class ICampaignFilterUserActionRestrictionFilter(LazyValidatedModel):
     ICampaignFilterUserActionRestrictionFilter
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    required_actions: Optional[Any] = Field(alias="requiredActions")
+    required_actions: List[UserActionRestriction] = Field(alias="requiredActions")
     __properties: ClassVar[List[str]] = ["_t", "requiredActions"]
 
     @field_validator('t')
@@ -72,11 +73,6 @@ class ICampaignFilterUserActionRestrictionFilter(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # set to None if required_actions (nullable) is None
-        # and model_fields_set contains the field
-        if self.required_actions is None and "required_actions" in self.model_fields_set:
-            _dict['requiredActions'] = None
-
         return _dict
 
     @classmethod

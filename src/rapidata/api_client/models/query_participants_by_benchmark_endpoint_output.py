@@ -22,6 +22,7 @@ from rapidata.api_client.models.cost_unit import CostUnit
 from rapidata.api_client.models.model_license_type import ModelLicenseType
 from rapidata.api_client.models.participant_setting import ParticipantSetting
 from rapidata.api_client.models.participant_status import ParticipantStatus
+from rapidata.api_client.models.run_status import RunStatus
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -48,8 +49,10 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
     is_candidate: StrictBool = Field(description="Whether runs of other participants skip it until it is promoted.", alias="isCandidate")
     covered_prompt_count: StrictInt = Field(description="How many of the benchmark's prompts the participant has at least one sample for.", alias="coveredPromptCount")
     is_evaluating: StrictBool = Field(description="True while the participant belongs to a run that is queued, running or paused.", alias="isEvaluating")
+    latest_run_status: Optional[RunStatus] = Field(default=None, description="The status of the most recent run evaluating the participant, or null if none has.", alias="latestRunStatus")
+    sample_count: StrictInt = Field(description="How many samples the participant has.", alias="sampleCount")
     created_at: datetime = Field(description="When the participant was added to the benchmark.", alias="createdAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "benchmarkId", "family", "lab", "proprietaryName", "licenseType", "cost", "costUnit", "settings", "logo", "status", "isDeprecated", "isPublic", "isCandidate", "coveredPromptCount", "isEvaluating", "createdAt"]
+    __properties: ClassVar[List[str]] = ["id", "name", "benchmarkId", "family", "lab", "proprietaryName", "licenseType", "cost", "costUnit", "settings", "logo", "status", "isDeprecated", "isPublic", "isCandidate", "coveredPromptCount", "isEvaluating", "latestRunStatus", "sampleCount", "createdAt"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -133,6 +136,11 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
         if self.logo is None and "logo" in self.model_fields_set:
             _dict['logo'] = None
 
+        # set to None if latest_run_status (nullable) is None
+        # and model_fields_set contains the field
+        if self.latest_run_status is None and "latest_run_status" in self.model_fields_set:
+            _dict['latestRunStatus'] = None
+
         return _dict
 
     @classmethod
@@ -162,6 +170,8 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
             "isCandidate": obj.get("isCandidate"),
             "coveredPromptCount": obj.get("coveredPromptCount"),
             "isEvaluating": obj.get("isEvaluating"),
+            "latestRunStatus": obj.get("latestRunStatus"),
+            "sampleCount": obj.get("sampleCount"),
             "createdAt": obj.get("createdAt")
         }
         try:

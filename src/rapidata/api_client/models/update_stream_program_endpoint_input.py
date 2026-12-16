@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.i_program_node import IProgramNode
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -31,7 +31,8 @@ class UpdateStreamProgramEndpointInput(LazyValidatedModel):
     nodes: Dict[str, IProgramNode] = Field(description="The program's decision graph, keyed by node id.")
     max_rapids: StrictInt = Field(description="The session ends after this many counted responses.", alias="maxRapids")
     max_duration_seconds: StrictInt = Field(description="The session ends after this many seconds.", alias="maxDurationSeconds")
-    __properties: ClassVar[List[str]] = ["rootNodeId", "nodes", "maxRapids", "maxDurationSeconds"]
+    max_effort: Optional[StrictInt] = Field(default=None, description="Optional effort cap for the session; when unset, the session's effort budget applies.", alias="maxEffort")
+    __properties: ClassVar[List[str]] = ["rootNodeId", "nodes", "maxRapids", "maxDurationSeconds", "maxEffort"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -75,6 +76,11 @@ class UpdateStreamProgramEndpointInput(LazyValidatedModel):
                 if self.nodes[_key_nodes]:
                     _field_dict[_key_nodes] = self.nodes[_key_nodes].to_dict()
             _dict['nodes'] = _field_dict
+        # set to None if max_effort (nullable) is None
+        # and model_fields_set contains the field
+        if self.max_effort is None and "max_effort" in self.model_fields_set:
+            _dict['maxEffort'] = None
+
         return _dict
 
     @classmethod
@@ -95,7 +101,8 @@ class UpdateStreamProgramEndpointInput(LazyValidatedModel):
             if obj.get("nodes") is not None
             else None,
             "maxRapids": obj.get("maxRapids"),
-            "maxDurationSeconds": obj.get("maxDurationSeconds")
+            "maxDurationSeconds": obj.get("maxDurationSeconds"),
+            "maxEffort": obj.get("maxEffort")
         }
         try:
             _obj = cls.model_validate(_data)

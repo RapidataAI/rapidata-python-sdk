@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.prompt_segment_definition import PromptSegmentDefinition
 from rapidata.api_client.models.sample_segment_definition import SampleSegmentDefinition
 from pydantic import ValidationError
@@ -29,7 +30,7 @@ class CreateBenchmarkEndpointInput(LazyValidatedModel):
     CreateBenchmarkEndpointInput
     """ # noqa: E501
     name: StrictStr = Field(description="The name of the benchmark.")
-    description: Optional[StrictStr] = Field(default=None, description="Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; leave unset for  none.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; leave unset for  none.")
     initial_boost_level: Optional[StrictInt] = Field(default=None, description="Initial boost level applied to the campaign of every run created from this benchmark. Leave unset to fall back to DefaultInitialBoostLevel.", alias="initialBoostLevel")
     min_assets_per_prompt: Optional[StrictInt] = Field(default=None, description="Optional submission quality gate. When set (at least 2), submitting a participant warns for  any prompt it generated between 1 and N-1 samples for. Leave unset to disable.", alias="minAssetsPerPrompt")
     score_shift: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Additive offset applied to displayed scores on the benchmark's overall scoreboard; defaults to 0.", alias="scoreShift")

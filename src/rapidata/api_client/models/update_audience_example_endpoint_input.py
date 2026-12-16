@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.example_visibility import ExampleVisibility
 from rapidata.api_client.models.i_asset_input import IAssetInput
 from rapidata.api_client.models.i_example_truth import IExampleTruth
@@ -30,9 +31,9 @@ class UpdateAudienceExampleEndpointInput(LazyValidatedModel):
     Input model for updating an audience example.
     """ # noqa: E501
     truth: Optional[IExampleTruth] = Field(default=None, description="The truth for the example.")
-    instruction_text: Optional[StrictStr] = Field(default=None, description="The instruction shown to the user — the criteria for a compare example, the target  for a locate, line or scrub example, or the title for a classify or transcription  example. The example's answer options are left unchanged.", alias="instructionText")
+    instruction_text: Optional[Annotated[str, Field(strict=True, max_length=250)]] = Field(default=None, description="The instruction shown to the user — the criteria for a compare example, the target  for a locate, line or scrub example, or the title for a classify or transcription  example. The example's answer options are left unchanged.", alias="instructionText")
     explanation: Optional[StrictStr] = Field(default=None, description="The optional explanation that will be shown to the user when answering wrong.")
-    context: Optional[StrictStr] = Field(default=None, description="An optional text context that will be shown to the user.")
+    context: Optional[Annotated[str, Field(strict=True, max_length=400)]] = Field(default=None, description="An optional text context that will be shown to the user.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="An optional asset that will be used as context to show to the user.", alias="contextAsset")
     random_correct_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability that if the user answers at random that they'll be correct.", alias="randomCorrectProbability")
     is_common_sense: Optional[StrictBool] = Field(default=None, description="Whether answers to this example count towards the annotator's global userscore; platform admins only.", alias="isCommonSense")

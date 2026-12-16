@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Audience API",
     "description": "The API for the Rapidata Audience service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -2531,7 +2531,11 @@
               "items": {
                 "enum": [
                   "sort_index",
-                  "-sort_index"
+                  "-sort_index",
+                  "pass_rate",
+                  "-pass_rate",
+                  "answer_count",
+                  "-answer_count"
                 ],
                 "type": "string"
               }
@@ -3173,6 +3177,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 400,
             "type": "string",
             "description": "An optional textual context that provides additional information to the user.",
             "nullable": true
@@ -3318,6 +3323,261 @@
           "Global"
         ]
       },
+      "Country": {
+        "enum": [
+          "AF",
+          "AX",
+          "AL",
+          "DZ",
+          "AS",
+          "AD",
+          "AO",
+          "AI",
+          "AQ",
+          "AG",
+          "AR",
+          "AM",
+          "AW",
+          "AU",
+          "AT",
+          "AZ",
+          "BS",
+          "BH",
+          "BD",
+          "BB",
+          "BY",
+          "BE",
+          "BZ",
+          "BJ",
+          "BM",
+          "BT",
+          "BO",
+          "BQ",
+          "BA",
+          "BW",
+          "BV",
+          "BR",
+          "IO",
+          "VG",
+          "BN",
+          "BG",
+          "BF",
+          "BI",
+          "CV",
+          "KH",
+          "CM",
+          "CA",
+          "KY",
+          "CF",
+          "TD",
+          "CL",
+          "CN",
+          "CX",
+          "CC",
+          "CO",
+          "KM",
+          "CG",
+          "CK",
+          "CR",
+          "CI",
+          "HR",
+          "CU",
+          "CW",
+          "CY",
+          "CZ",
+          "CD",
+          "DK",
+          "DJ",
+          "DM",
+          "DO",
+          "EC",
+          "EG",
+          "SV",
+          "GQ",
+          "ER",
+          "EE",
+          "SZ",
+          "ET",
+          "FK",
+          "FO",
+          "FM",
+          "FJ",
+          "FI",
+          "FR",
+          "GF",
+          "PF",
+          "TF",
+          "GA",
+          "GM",
+          "GE",
+          "DE",
+          "GH",
+          "GI",
+          "GR",
+          "GL",
+          "GD",
+          "GP",
+          "GU",
+          "GT",
+          "GG",
+          "GN",
+          "GW",
+          "GY",
+          "HT",
+          "HM",
+          "VA",
+          "HN",
+          "HK",
+          "HU",
+          "IS",
+          "IN",
+          "ID",
+          "IR",
+          "IQ",
+          "IE",
+          "IM",
+          "IL",
+          "IT",
+          "JM",
+          "JP",
+          "JE",
+          "JO",
+          "KZ",
+          "KE",
+          "KI",
+          "XK",
+          "KW",
+          "KG",
+          "LA",
+          "LV",
+          "LB",
+          "LS",
+          "LR",
+          "LY",
+          "LI",
+          "LT",
+          "LU",
+          "MO",
+          "MG",
+          "MW",
+          "MY",
+          "MV",
+          "ML",
+          "MT",
+          "MH",
+          "MQ",
+          "MR",
+          "MU",
+          "YT",
+          "MX",
+          "MD",
+          "MC",
+          "MN",
+          "ME",
+          "MS",
+          "MA",
+          "MZ",
+          "MM",
+          "NA",
+          "NR",
+          "NP",
+          "NL",
+          "NC",
+          "NZ",
+          "NI",
+          "NE",
+          "NG",
+          "NU",
+          "NF",
+          "MP",
+          "KP",
+          "MK",
+          "NO",
+          "OM",
+          "PK",
+          "PW",
+          "PA",
+          "PG",
+          "PY",
+          "PE",
+          "PH",
+          "PN",
+          "PL",
+          "PT",
+          "PR",
+          "QA",
+          "RE",
+          "RO",
+          "RU",
+          "RW",
+          "BL",
+          "SH",
+          "KN",
+          "LC",
+          "MF",
+          "PM",
+          "VC",
+          "WS",
+          "SM",
+          "ST",
+          "SA",
+          "SN",
+          "RS",
+          "SC",
+          "SL",
+          "SG",
+          "SX",
+          "SK",
+          "SI",
+          "SB",
+          "SO",
+          "ZA",
+          "GS",
+          "KR",
+          "SS",
+          "ES",
+          "LK",
+          "PS",
+          "SD",
+          "SR",
+          "SJ",
+          "SE",
+          "CH",
+          "SY",
+          "TW",
+          "TJ",
+          "TZ",
+          "TH",
+          "TL",
+          "TG",
+          "TK",
+          "TO",
+          "TT",
+          "TN",
+          "TR",
+          "TM",
+          "TC",
+          "TV",
+          "UG",
+          "UA",
+          "AE",
+          "GB",
+          "US",
+          "UM",
+          "UY",
+          "VI",
+          "UZ",
+          "VU",
+          "VE",
+          "VN",
+          "WF",
+          "EH",
+          "YE",
+          "ZM",
+          "ZW"
+        ],
+        "description": "Serialized as the ISO 3166-1 alpha-2 code."
+      },
       "CreateAudienceEndpoint_Input": {
         "required": [
           "name"
@@ -3329,6 +3589,7 @@
             "description": "The name to give the newly created audience."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "An optional markdown-supported description of the audience's purpose.",
             "nullable": true
@@ -3493,6 +3754,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The name of the audience."
           }
@@ -3625,8 +3887,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -4365,6 +4626,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4413,6 +4675,7 @@
           "name",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4433,8 +4696,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -4443,6 +4705,7 @@
           "assets",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4466,8 +4729,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -4476,6 +4738,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4496,8 +4759,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -4508,6 +4770,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4535,6 +4798,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4557,6 +4821,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4630,6 +4895,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4650,6 +4916,7 @@
           "countries",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4660,7 +4927,7 @@
           "countries": {
             "type": "array",
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Country"
             }
           }
         }
@@ -4671,6 +4938,7 @@
           "values",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4694,6 +4962,7 @@
           "deviceTypes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4714,6 +4983,7 @@
           "languages",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4734,6 +5004,7 @@
           "filter",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4751,6 +5022,7 @@
           "filters",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4813,6 +5085,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4836,6 +5109,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4853,6 +5127,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4870,6 +5145,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4887,6 +5163,7 @@
           "bundleFileName",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4910,6 +5187,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4928,6 +5206,7 @@
           "transcription",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4992,6 +5271,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5012,6 +5292,7 @@
           "winnerId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5028,6 +5309,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5059,6 +5341,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5089,6 +5372,7 @@
           "schema",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5106,6 +5390,7 @@
           "validRanges",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5126,6 +5411,7 @@
           "correctWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5190,6 +5476,7 @@
           "minAcceptedRatio",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5217,6 +5504,7 @@
           "graduationScore",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5246,6 +5534,7 @@
           "minTasks",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5264,6 +5553,11 @@
           "maxTasks": {
             "type": "integer",
             "format": "int32",
+            "nullable": true
+          },
+          "minAccuracyGraduated": {
+            "type": "number",
+            "format": "double",
             "nullable": true
           }
         }
@@ -5326,6 +5620,7 @@
           "classification",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5343,6 +5638,7 @@
           "count",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5361,6 +5657,7 @@
           "fileType",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5377,6 +5674,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5417,6 +5715,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5439,6 +5738,7 @@
           "y",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5461,6 +5761,7 @@
           "originalFilename",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5478,6 +5779,7 @@
           "url",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5497,6 +5799,7 @@
           "hasSubtitles",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5520,6 +5823,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5538,6 +5842,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5581,6 +5886,7 @@
           "file",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5598,6 +5904,7 @@
           "files",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5618,6 +5925,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6421,6 +6729,7 @@
             "description": "The new name to give to this audience."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new description for the audience. Supports markdown. Set to null to remove.",
             "nullable": true
@@ -6558,6 +6867,7 @@
             "nullable": true
           },
           "instructionText": {
+            "maxLength": 250,
             "type": "string",
             "description": "The instruction shown to the user — the criteria for a compare example, the target\n for a locate, line or scrub example, or the title for a classify or transcription\n example. The example's answer options are left unchanged."
           },
@@ -6567,6 +6877,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 400,
             "type": "string",
             "description": "An optional text context that will be shown to the user.",
             "nullable": true

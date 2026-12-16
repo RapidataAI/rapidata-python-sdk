@@ -18,7 +18,7 @@ import json
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.cost_unit import CostUnit
-from rapidata.api_client.models.i_faucet_output import IFaucetOutput
+from rapidata.api_client.models.get_participant_by_id_endpoint_i_faucet_output import GetParticipantByIdEndpointIFaucetOutput
 from rapidata.api_client.models.model_license_type import ModelLicenseType
 from rapidata.api_client.models.participant_setting import ParticipantSetting
 from rapidata.api_client.models.participant_status import ParticipantStatus
@@ -47,7 +47,7 @@ class GetParticipantByIdEndpointOutput(LazyValidatedModel):
     calculated_cost: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Average measured cost of one sample in USD, or null if no sample has a cost. Standings show  it in place of cost while cost is null.", alias="calculatedCost")
     settings: Optional[List[ParticipantSetting]] = None
     logo: Optional[StrictStr] = Field(default=None, description="The logo of the model, or null if unset.")
-    faucet: Optional[IFaucetOutput] = Field(default=None, description="The faucet configured to auto-generate samples, or null if none is set.")
+    faucet: Optional[GetParticipantByIdEndpointIFaucetOutput] = Field(default=None, description="The faucet configured to auto-generate samples, or null if none is set.")
     __properties: ClassVar[List[str]] = ["id", "name", "benchmarkId", "status", "isDeprecated", "isPublic", "isCandidate", "family", "lab", "proprietaryName", "licenseType", "cost", "costUnit", "calculatedCost", "settings", "logo", "faucet"]
 
     # model_config is inherited from LazyValidatedModel
@@ -168,7 +168,7 @@ class GetParticipantByIdEndpointOutput(LazyValidatedModel):
             "calculatedCost": obj.get("calculatedCost"),
             "settings": [ParticipantSetting.from_dict(_item) for _item in obj["settings"]] if obj.get("settings") is not None else None,
             "logo": obj.get("logo"),
-            "faucet": IFaucetOutput.from_dict(obj["faucet"]) if obj.get("faucet") is not None else None
+            "faucet": GetParticipantByIdEndpointIFaucetOutput.from_dict(obj["faucet"]) if obj.get("faucet") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)

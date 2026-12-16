@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.i_asset_input import IAssetInput
 from rapidata.api_client.models.prompt_segment_kind import PromptSegmentKind
 from pydantic import ValidationError
@@ -28,9 +29,9 @@ class PromptSegmentInput(LazyValidatedModel):
     """
     PromptSegmentInput
     """ # noqa: E501
-    key: StrictStr
+    key: Annotated[str, Field(strict=True, max_length=64)]
     kind: PromptSegmentKind
-    text: Optional[StrictStr] = None
+    text: Optional[Annotated[str, Field(strict=True, max_length=400)]] = None
     asset: Optional[IAssetInput] = None
     __properties: ClassVar[List[str]] = ["key", "kind", "text", "asset"]
 

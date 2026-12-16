@@ -15,7 +15,7 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, field_validator
 from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_asset import IAsset
@@ -33,13 +33,15 @@ class IRapidOpenRapid(LazyValidatedModel):
     t: StrictStr = Field(alias="_t")
     bundle_file_name: StrictStr = Field(alias="bundleFileName")
     inputs: Dict[str, OpenRapidIInput]
+    allow_partial_responses: Optional[StrictBool] = Field(default=None, alias="allowPartialResponses")
     asset: IAsset
     context: Optional[TranslatedString] = None
     context_asset: Optional[IAsset] = Field(default=None, alias="contextAsset")
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
     id: StrictStr
     report_viewed: Optional[StrictBool] = Field(default=None, alias="reportViewed")
-    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs", "asset", "context", "contextAsset", "featureFlags", "id", "reportViewed"]
+    effort: Optional[StrictInt] = None
+    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs", "allowPartialResponses", "asset", "context", "contextAsset", "featureFlags", "id", "reportViewed", "effort"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -136,12 +138,14 @@ class IRapidOpenRapid(LazyValidatedModel):
             )
             if obj.get("inputs") is not None
             else None,
+            "allowPartialResponses": obj.get("allowPartialResponses"),
             "asset": IAsset.from_dict(obj["asset"]) if obj.get("asset") is not None else None,
             "context": TranslatedString.from_dict(obj["context"]) if obj.get("context") is not None else None,
             "contextAsset": IAsset.from_dict(obj["contextAsset"]) if obj.get("contextAsset") is not None else None,
             "featureFlags": [FeatureFlag.from_dict(_item) for _item in obj["featureFlags"]] if obj.get("featureFlags") is not None else None,
             "id": obj.get("id"),
-            "reportViewed": obj.get("reportViewed")
+            "reportViewed": obj.get("reportViewed"),
+            "effort": obj.get("effort")
         }
         try:
             _obj = cls.model_validate(_data)

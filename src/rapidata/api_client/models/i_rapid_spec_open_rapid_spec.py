@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.i_open_input_binding import IOpenInputBinding
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -28,9 +28,10 @@ class IRapidSpecOpenRapidSpec(LazyValidatedModel):
     IRapidSpecOpenRapidSpec
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    bundle_file_name: StrictStr = Field(alias="bundleFileName")
+    bundle_file_name: Optional[StrictStr] = Field(default=None, alias="bundleFileName")
+    instruction: Optional[StrictStr] = None
     inputs: Dict[str, IOpenInputBinding]
-    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs"]
+    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "instruction", "inputs"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -81,6 +82,16 @@ class IRapidSpecOpenRapidSpec(LazyValidatedModel):
                 if self.inputs[_key_inputs]:
                     _field_dict[_key_inputs] = self.inputs[_key_inputs].to_dict()
             _dict['inputs'] = _field_dict
+        # set to None if bundle_file_name (nullable) is None
+        # and model_fields_set contains the field
+        if self.bundle_file_name is None and "bundle_file_name" in self.model_fields_set:
+            _dict['bundleFileName'] = None
+
+        # set to None if instruction (nullable) is None
+        # and model_fields_set contains the field
+        if self.instruction is None and "instruction" in self.model_fields_set:
+            _dict['instruction'] = None
+
         return _dict
 
     @classmethod
@@ -95,6 +106,7 @@ class IRapidSpecOpenRapidSpec(LazyValidatedModel):
         _data = {
             "_t": obj.get("_t"),
             "bundleFileName": obj.get("bundleFileName"),
+            "instruction": obj.get("instruction"),
             "inputs": dict(
                 (_k, IOpenInputBinding.from_dict(_v))
                 for _k, _v in obj["inputs"].items()
