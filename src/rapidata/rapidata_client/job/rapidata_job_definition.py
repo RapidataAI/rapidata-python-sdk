@@ -50,7 +50,7 @@ if TYPE_CHECKING:
     )
     from rapidata.rapidata_client.settings import RapidataSetting
 
-RevisionState = Literal["Authoring", "Pending", "Review", "Completed", "Failed"]
+RevisionState = Literal["Authoring", "Pending", "Completed", "Failed"]
 
 
 @dataclass(frozen=True)
@@ -489,9 +489,9 @@ class RapidataJobDefinition:
     def revise(self, instruction: str) -> RapidataJobRevision:
         """Ask the authoring agent to change this Open job definition's rapid.
 
-        The agent edits the newest revision that has a rapid, verifies the result and
-        leaves it in ``Review``; ``wait()`` on the returned revision, check it, then
-        ``accept()`` it. Authoring is billed once the revision reaches ``Review``.
+        The agent edits the newest revision that has a rapid and verifies the result; once
+        it is ``Completed`` it is the latest revision and new jobs run it. ``wait()`` on the
+        returned revision. Authoring is billed once the revision is ``Completed``.
 
         Args:
             instruction (str): The change to make, in plain words (at most 4000 characters).

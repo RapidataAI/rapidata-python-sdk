@@ -100,19 +100,19 @@ def test_revise_maps_server_refusals(status, details, expected):
 @pytest.mark.parametrize(
     "states, raises",
     [
-        (["Authoring", "Pending", "Review"], None),
+        (["Authoring", "Pending", "Completed"], None),
         (["Authoring", "Failed"], RuntimeError),
     ],
 )
-def test_wait_polls_until_review_or_failed(states, raises):
+def test_wait_polls_until_completed_or_failed(states, raises):
     snapshots = [
         _authored(
             5,
             s,
-            summary="Buttons are larger" if s == "Review" else None,
+            summary="Buttons are larger" if s == "Completed" else None,
             failureCategory="VerifyFailed" if s == "Failed" else None,
             failureMessage="did not render" if s == "Failed" else None,
-            campaignId="cmp-1" if s == "Review" else None,
+            campaignId="cmp-1" if s == "Completed" else None,
         )
         for s in states
     ]

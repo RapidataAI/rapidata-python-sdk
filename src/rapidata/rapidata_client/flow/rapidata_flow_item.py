@@ -111,6 +111,9 @@ class RapidataFlowItem:
         )
 
     def _get_classify_results(self) -> ClassifyFlowItemResult:
+        from rapidata.api_client.models.i_flow_rapid_blueprint_classify_blueprint import (
+            IFlowRapidBlueprintClassifyBlueprint,
+        )
         from rapidata.api_client.models.i_flow_simple_flow import IFlowSimpleFlow
 
         results = self._openapi_service.flow.simple_flow_item_api.flow_simple_item_flow_item_id_results_get(
@@ -122,9 +125,14 @@ class RapidataFlowItem:
         flow_response = self._openapi_service.flow.flow_api.flow_flow_id_get(
             flow_id=self.flow_id,
         )
-        category_values = (
-            [category.value for category in flow_response.blueprint.categories]
+        blueprint = (
+            flow_response.blueprint.actual_instance
             if isinstance(flow_response, IFlowSimpleFlow)
+            else None
+        )
+        category_values = (
+            [category.value for category in blueprint.categories]
+            if isinstance(blueprint, IFlowRapidBlueprintClassifyBlueprint)
             else []
         )
 

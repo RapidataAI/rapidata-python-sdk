@@ -48,6 +48,7 @@ class CountryFilter(RapidataFilter, BaseModel):
         )
 
     def _to_audience_model(self):
+        from rapidata.api_client.models.country import Country
         from rapidata.api_client.models.i_audience_filter import IAudienceFilter
         from rapidata.api_client.models.i_audience_filter_country_audience_filter import (
             IAudienceFilterCountryAudienceFilter,
@@ -55,6 +56,7 @@ class CountryFilter(RapidataFilter, BaseModel):
 
         return IAudienceFilter(
             actual_instance=IAudienceFilterCountryAudienceFilter(
-                _t="CountryFilter", countries=self.country_codes
+                _t="CountryFilter",
+                countries=[Country(code) for code in self.country_codes],
             )
         )
