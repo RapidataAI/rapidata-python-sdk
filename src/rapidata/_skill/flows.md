@@ -16,6 +16,15 @@ Each flow and `RapidataFlowItem` carries a `flow_type` (`"ranking"` or `"simple"
 
 Using flows as the preference signal for DPO / RLHF or best-of-N: `python -m rapidata skill flows-for-preference-data`.
 
+## A flow runs continuously; its first minutes are slow
+
+Create one flow and keep feeding it items for as long as data arrives (a training run, an inbound stream). Never create a flow per batch, and never judge a flow by one item.
+
+- **Slow start.** When a flow starts, or resumes after sitting idle, Rapidata ramps labeler supply up to its load, so items of the first minutes often end `Incomplete` or with fewer responses. Once supply has caught up, items complete as configured.
+- **Piloting:** submit items at the rate you plan to run for at least 5 to 10 minutes, then judge turnaround and completion on the items after that, not on the first ones.
+- **Tell the user before they test:** a single test item, or a burst of a few, shows the slow start, not how the flow will run. Suggest a pilot that keeps items flowing for 5 to 10 minutes or longer.
+- `client.flow.preheat()` (where the organization has it) shortens the ramp before a planned burst.
+
 ## Settings to consider here
 
 Check these while writing the job definition; add one only when the case fits. Every setting with its arguments: `python -m rapidata skill settings`.

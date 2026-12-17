@@ -10,6 +10,12 @@ Flows collect human responses on small batches of data. Create a flow once with 
 
 Each batch has a time limit (`time_to_live`), up to 1 hour, with a default of 4 minutes. With the default flow settings the minimum is 60 seconds. When time runs out, you can retrieve the responses collected so far. Whether the batch is marked `Completed` or `Incomplete` depends on the response thresholds for its flow type.
 
+## Run a Flow Continuously
+
+A flow is built for a steady stream of batches, such as a training run or data arriving throughout the day. Create it once and keep submitting batches to it, rather than creating a new flow for each batch.
+
+When a flow starts, or resumes after being idle, Rapidata ramps up annotator supply to match its load. Batches submitted in the first minutes may therefore end `Incomplete` or with fewer responses; once supply has caught up, batches complete as configured. To evaluate a flow, keep submitting batches at your planned rate for at least 5 to 10 minutes and judge the batches after that, not a single test batch.
+
 ## Choose a Flow Type
 
 | Flow | Use it to | Context | Results |

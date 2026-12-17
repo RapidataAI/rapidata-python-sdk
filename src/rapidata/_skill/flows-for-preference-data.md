@@ -32,7 +32,7 @@ A flow item ends when one of these happens:
 ## DPO / RLHF collection
 
 - **Match turnaround to generation time.** With several generator workers in parallel, one flow item's turnaround should roughly equal the time to generate one group, so generators never wait on ratings. Tune `time_to_live` to that.
-- **Keep many items in flight.** Submit each group as soon as it is generated rather than batching groups up.
+- **Keep many items in flight, continuously.** Submit each group as soon as it is generated rather than batching groups up, all into the same flow. Expect the first minutes of a run, or of a resume after a pause, to complete less reliably while supply ramps up.
 - **Turn results into pairs.** A ranking item's `get_results()` returns an Elo score per candidate (`FlowItemResult.datapoints`). Take the top and bottom as chosen/rejected, or use `get_win_loss_matrix()` for per-pair preference counts, which lets you drop pairs with a narrow margin.
 - **Validation tasks** mixed into the flow (`validation_set_id=` on `create_ranking_flow`, built with `client.validation`) strengthen the signal. For help tuning them, contact Rapidata.
 
@@ -75,4 +75,4 @@ These tips apply to any Rapidata task. They matter most when the signal trains a
 - **Plain, short instructions.** No jargon; design for an answer in about 10 seconds (15 at most), mostly on phones.
 - **Match annotators to the content.** When rating text in a script, target people who read that script. Flows take no audience or filters in the SDK: ask Rapidata to restrict a flow's annotators, or use a ranking job definition on an audience filtered with `LanguageFilter`.
 - **Check the layout with a preview** before scaling. Some content renders better with a setting (`python -m rapidata skill settings`).
-- **Pilot small.** Try a few setups (instruction wording, context, thresholds) at small scale, compare agreement, then roll out the best one.
+- **Pilot small, but long enough.** Try a few setups (instruction wording, context, thresholds) at small scale, compare agreement, then roll out the best one. Keep each pilot's items flowing for at least 5 to 10 minutes and judge the items after that: a flow's first items run during its slow start (`python -m rapidata skill flows`).
