@@ -250,7 +250,7 @@ mcp = false
 # --- Shared-block guide groups ---
 
 [group.creates-job-definition]
-guides = ["classification", "comparison", "ranking", "annotation", "benchmarks"]
+guides = ["classification", "comparison", "ranking", "locate", "draw", "select_words", "free_text", "benchmarks"]
 
 # --- Job types each MCP guide covers; its settings table lists exactly their settings ---
 
@@ -263,5 +263,14 @@ tasks = ["comparison"]
 [guide.ranking]
 tasks = ["ranking"]
 
-[guide.annotation]
-tasks = ["locate", "draw", "select_words", "free_text"]
+[guide.locate]
+tasks = ["locate"]
+
+[guide.draw]
+tasks = ["draw"]
+
+[guide.select_words]
+tasks = ["select_words"]
+
+[guide.free_text]
+tasks = ["free_text"]

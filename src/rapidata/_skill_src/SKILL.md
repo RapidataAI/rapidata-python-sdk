@@ -19,7 +19,7 @@ Follow these for every job definition, audience example and leaderboard. The SDK
 5. **Design each task to be answered in about 10 seconds, 15 at most, including playback.** Audio clips add up, videos don't. Longer tasks: see `capabilities`.
 6. **Keep `min_responses_per_matchup` at 5 or more on every leaderboard.** 5 is the default; never pass less.
 
-**Next, print your task's guide, one guide per command** (`python -m rapidata skill <guide>`; several in one command get cut to a preview), e.g. `comparison` (A vs B), `classification`, `ranking`, `annotation`, `benchmarks`, `audiences`, `flows`. Full index below.
+**Next, print your task's guide, one guide per command** (`python -m rapidata skill <guide>`; several in one command get cut to a preview), e.g. `comparison` (A vs B), `classification`, `ranking`, `free_text`, `benchmarks`, `audiences`, `flows`. Full index below.
 
 ## Which guide to read
 
@@ -30,7 +30,7 @@ Each guide describes the installed SDK version.
 | Compare two image or video models (prompt alignment, preference, AI artifacts) with a one-call template, or any A-vs-B comparison job | `comparison` |
 | Put items into categories, yes/no questions, rating scales (Likert), quorum stopping | `classification` |
 | Rank 3 or more items within a group | `ranking` |
-| Tap points (locate), color in regions (draw), select words in a sentence, free-text answers | `annotation` |
+| Tap points, color in regions, select words in a sentence, free-text answers | `locate`, `draw`, `select_words`, `free_text` |
 | Rank AI models on a leaderboard (benchmark / MRI): create, leaderboards, evaluate models, test variants against one baseline | `benchmarks` |
 | Benchmark participants: uploads and recovery, pricing, prompt tags and assets | `benchmark-participants` |
 | Benchmark standings, win/loss matrices, voter demographics | `benchmark-results` |
