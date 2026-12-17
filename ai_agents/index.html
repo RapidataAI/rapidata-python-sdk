@@ -1605,10 +1605,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-import-time-hint" class="md-nav__link">
+  <a href="#before-the-first-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The import-time hint
+        Before the first write
       
     </span>
   </a>
@@ -1716,10 +1716,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-import-time-hint" class="md-nav__link">
+  <a href="#before-the-first-write" class="md-nav__link">
     <span class="md-ellipsis">
       
-        The import-time hint
+        Before the first write
       
     </span>
   </a>
@@ -1785,9 +1785,9 @@
 </span></code></pre></div>
 <h2 id="editing-the-skill">Editing the skill<a class="headerlink" href="#editing-the-skill" title="Permanent link">#</a></h2>
 <p>The guide lives in the SDK repository at <a href="https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill_src"><code>src/rapidata/_skill_src/</code></a> (built into <a href="https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill"><code>src/rapidata/_skill/</code></a> and <code>src/rapidata/_skill_mcp/</code>) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the <code>Agent Skill</code> check asks the reviewer to confirm when it does not.</p>
-<h2 id="the-import-time-hint">The import-time hint<a class="headerlink" href="#the-import-time-hint" title="Permanent link">#</a></h2>
-<p>When the SDK is imported by a coding agent (Claude Code, Codex, Cursor, Gemini CLI) that has not read the guide yet, it prints a short pointer to <code>python -m rapidata skill</code> on stderr. It shows once per agent session and stops as soon as that session reads the guide. Humans running the SDK directly never see it.</p>
-<p>Processes an agent started, such as a dev server or a script, inherit its environment and show the hint too, until the session reads the guide.</p>
+<h2 id="before-the-first-write">Before the first write<a class="headerlink" href="#before-the-first-write" title="Permanent link">#</a></h2>
+<p>When the SDK detects a coding agent, it prints a hint on import. Run <code>python -m rapidata skill</code> as a separate command in the same agent session before writing. Review the guide and adjust your script before retrying. Printing only a task guide such as <code>skill flows</code> leaves writes blocked.</p>
+<p>Until then the SDK raises <code>RapidataAgentGuideRequired</code> before sending a write request. Reads and authentication remain available. Scripts and servers that inherit the agent environment share the same check. Without a session ID, the SDK shares the existing anonymous read marker for 12 hours.</p>
         <div id="llms-copy-button" style="position: fixed; z-index: 1100; top: 80px; right: 20px;">
             <button onclick="copyMarkdownToClipboard()" style="cursor: pointer; background: #007acc; color: white; border: none; padding: 8px 16px; border-radius: 4px; font-size: 14px; box-shadow: 0 2px 4px rgba(0,0,0,0.2);">Copy for AI</button>
         </div>

@@ -68,8 +68,8 @@ pip install -U rapidata   # or: uv lock --upgrade-package rapidata
 
 The guide lives in the SDK repository at [`src/rapidata/_skill_src/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill_src) (built into [`src/rapidata/_skill/`](https://github.com/RapidataAI/rapidata-python-sdk/tree/main/src/rapidata/_skill) and `src/rapidata/_skill_mcp/`) and is edited only there. A pull request that changes SDK behaviour updates it in the same change; the `Agent Skill` check asks the reviewer to confirm when it does not.
 
-## The import-time hint
+## Before the first write
 
-When the SDK is imported by a coding agent (Claude Code, Codex, Cursor, Gemini CLI) that has not read the guide yet, it prints a short pointer to `python -m rapidata skill` on stderr. It shows once per agent session and stops as soon as that session reads the guide. Humans running the SDK directly never see it.
+When the SDK detects a coding agent, it prints a hint on import. Run `python -m rapidata skill` as a separate command in the same agent session before writing. Review the guide and adjust your script before retrying. Printing only a task guide such as `skill flows` leaves writes blocked.
 
-Processes an agent started, such as a dev server or a script, inherit its environment and show the hint too, until the session reads the guide.
+Until then the SDK raises `RapidataAgentGuideRequired` before sending a write request. Reads and authentication remain available. Scripts and servers that inherit the agent environment share the same check. Without a session ID, the SDK shares the existing anonymous read marker for 12 hours.

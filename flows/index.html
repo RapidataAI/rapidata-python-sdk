@@ -1317,6 +1317,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-a-flow-continuously" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run a Flow Continuously
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#choose-a-flow-type" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1674,6 +1685,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#run-a-flow-continuously" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run a Flow Continuously
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#choose-a-flow-type" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1774,6 +1796,9 @@
 <li><strong>Retrieve results</strong> with <code>flow_item.get_results()</code>. This waits for the batch to finish; <code>flow_item.get_status()</code> checks its status without blocking.</li>
 </ol>
 <p>Each batch has a time limit (<code>time_to_live</code>), up to 1 hour, with a default of 4 minutes. With the default flow settings the minimum is 60 seconds. When time runs out, you can retrieve the responses collected so far. Whether the batch is marked <code>Completed</code> or <code>Incomplete</code> depends on the response thresholds for its flow type.</p>
+<h2 id="run-a-flow-continuously">Run a Flow Continuously<a class="headerlink" href="#run-a-flow-continuously" title="Permanent link">#</a></h2>
+<p>A flow is built for a steady stream of batches, such as a training run or data arriving throughout the day. Create it once and keep submitting batches to it, rather than creating a new flow for each batch.</p>
+<p>When a flow starts, or resumes after being idle, Rapidata ramps up annotator supply to match its load. Batches submitted in the first minutes may therefore end <code>Incomplete</code> or with fewer responses; once supply has caught up, batches complete as configured. To evaluate a flow, keep submitting batches at your planned rate for at least 5 to 10 minutes and judge the batches after that, not a single test batch.</p>
 <h2 id="choose-a-flow-type">Choose a Flow Type<a class="headerlink" href="#choose-a-flow-type" title="Permanent link">#</a></h2>
 <table>
 <thead>
