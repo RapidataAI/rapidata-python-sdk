@@ -18,12 +18,11 @@ Using flows as the preference signal for DPO / RLHF or best-of-N: `python -m rap
 
 ## A flow runs continuously; its first minutes are slow
 
-Create one flow and keep feeding it items for as long as data arrives (a training run, an inbound stream). Never create a flow per batch, and never judge a flow by one item.
+Create one flow and keep feeding it items while data arrives. Never create a flow per batch or judge a flow by one item.
 
-- **Slow start.** When a flow starts, or resumes after sitting idle, Rapidata ramps labeler supply up to its load, so items of the first minutes often end `Incomplete` or with fewer responses. Once supply has caught up, items complete as configured.
-- **Piloting:** submit items at the rate you plan to run for at least 5 to 10 minutes, then judge turnaround and completion on the items after that, not on the first ones.
-- **Tell the user before they test:** a single test item, or a burst of a few, shows the slow start, not how the flow will run. Suggest a pilot that keeps items flowing for 5 to 10 minutes or longer.
-- `client.flow.preheat()` (where the organization has it) shortens the ramp before a planned burst.
+- **Slow start:** when a flow starts or resumes after idling, labeler supply ramps up, so early items often end `Incomplete`.
+- **Pilot** at the planned rate for at least 5 to 10 minutes and judge only the items after that. Tell the user this before they test.
+- `client.flow.preheat()` (if enabled) shortens the ramp.
 
 ## Settings to consider here
 
