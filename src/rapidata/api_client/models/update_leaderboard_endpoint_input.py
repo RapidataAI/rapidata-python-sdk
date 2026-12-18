@@ -33,18 +33,19 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
     display_instruction: Optional[StrictStr] = Field(default=None, description="Text to display instead of the leaderboard's instruction. Presentation-only; it never changes what annotators are  asked or how results are scored. Pass null to clear the override so instruction is displayed again.", alias="displayInstruction")
     response_budget: Optional[StrictInt] = Field(default=None, description="The response budget collected when onboarding a new participant.", alias="responseBudget")
     min_responses: Optional[StrictInt] = Field(default=None, description="The minimum responses collected per matchup.", alias="minResponses")
+    responses_per_match: Optional[StrictInt] = Field(default=None, description="Responses one ExpectedMajority match counts; set to 5 when switching to that aggregation without one.", alias="responsesPerMatch")
     priority: Optional[StrictInt] = Field(default=None, description="Priority override applied to every run's job. Pass null to clear the override and fall back to the default  priority.")
     weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Multiplier applied to this leaderboard's match results when they contribute to the parent  benchmark's overall / combined scoreboards; unbounded.")
     score_shift: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Additive offset applied to displayed scores on this leaderboard's scoreboard.", alias="scoreShift")
     score_scale: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry  center; must be strictly positive.", alias="scoreScale")
     is_hidden: Optional[StrictBool] = Field(default=None, description="Whether the leaderboard is hidden from standard listings.", alias="isHidden")
     is_excluded_from_overall: Optional[StrictBool] = Field(default=None, description="Whether this leaderboard is excluded from its benchmark's overall / combined scoreboard, making it a private experiment  of the owning organization.", alias="isExcludedFromOverall")
-    vote_aggregation: Optional[VoteAggregation] = Field(default=None, description="How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,  MajorityVote collapses each to a single majority win (ties split 0.5/0.5). Only affects future runs.", alias="voteAggregation")
+    vote_aggregation: Optional[VoteAggregation] = Field(default=None, description="How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,  MajorityVote collapses each to a single majority win (ties split 0.5/0.5), ExpectedMajority pools votes into  matches of responsesPerMatch. Only affects future runs.", alias="voteAggregation")
     included_tags: Optional[List[StrictStr]] = Field(default=None, alias="includedTags")
     excluded_tags: Optional[List[StrictStr]] = Field(default=None, alias="excludedTags")
     rapid_spec: Optional[IBoardRapidSpec] = Field(default=None, description="The rapid future runs use; it replaces the stored one whole.", alias="rapidSpec")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")
-    __properties: ClassVar[List[str]] = ["name", "displayInstruction", "responseBudget", "minResponses", "priority", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "rapidSpec", "featureFlags"]
+    __properties: ClassVar[List[str]] = ["name", "displayInstruction", "responseBudget", "minResponses", "responsesPerMatch", "priority", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "rapidSpec", "featureFlags"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -117,6 +118,7 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
             "displayInstruction": obj.get("displayInstruction"),
             "responseBudget": obj.get("responseBudget"),
             "minResponses": obj.get("minResponses"),
+            "responsesPerMatch": obj.get("responsesPerMatch"),
             "priority": obj.get("priority"),
             "weight": obj.get("weight"),
             "scoreShift": obj.get("scoreShift"),

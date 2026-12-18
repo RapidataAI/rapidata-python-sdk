@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
-from typing import Any, ClassVar, Dict, List
+from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.i_board_rapid_spec import IBoardRapidSpec
 from rapidata.api_client.models.vote_aggregation import VoteAggregation
 from pydantic import ValidationError
@@ -33,9 +33,10 @@ class CreateLeaderboardEndpointOutput(LazyValidatedModel):
     rapid_spec: IBoardRapidSpec = Field(description="The rapid the leaderboard runs its matchups on.", alias="rapidSpec")
     response_budget: StrictInt = Field(description="Responses collected per onboarded participant, not per run: a run onboarding N participants collects N times this (N − 1 on the first run).", alias="responseBudget")
     min_responses: StrictInt = Field(description="The minimum responses per comparison.", alias="minResponses")
+    responses_per_match: Optional[StrictInt] = Field(description="Responses one ExpectedMajority match counts; null under any other vote aggregation.", alias="responsesPerMatch")
     is_inversed: StrictBool = Field(description="Whether the leaderboard results are inversed.", alias="isInversed")
     vote_aggregation: VoteAggregation = Field(description="How individual votes on a matchup are aggregated into the stored result.", alias="voteAggregation")
-    __properties: ClassVar[List[str]] = ["id", "benchmarkId", "rapidSpec", "responseBudget", "minResponses", "isInversed", "voteAggregation"]
+    __properties: ClassVar[List[str]] = ["id", "benchmarkId", "rapidSpec", "responseBudget", "minResponses", "responsesPerMatch", "isInversed", "voteAggregation"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -75,6 +76,11 @@ class CreateLeaderboardEndpointOutput(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of rapid_spec
         if self.rapid_spec:
             _dict['rapidSpec'] = self.rapid_spec.to_dict()
+        # set to None if responses_per_match (nullable) is None
+        # and model_fields_set contains the field
+        if self.responses_per_match is None and "responses_per_match" in self.model_fields_set:
+            _dict['responsesPerMatch'] = None
+
         return _dict
 
     @classmethod
@@ -92,6 +98,7 @@ class CreateLeaderboardEndpointOutput(LazyValidatedModel):
             "rapidSpec": IBoardRapidSpec.from_dict(obj["rapidSpec"]) if obj.get("rapidSpec") is not None else None,
             "responseBudget": obj.get("responseBudget"),
             "minResponses": obj.get("minResponses"),
+            "responsesPerMatch": obj.get("responsesPerMatch"),
             "isInversed": obj.get("isInversed"),
             "voteAggregation": obj.get("voteAggregation")
         }

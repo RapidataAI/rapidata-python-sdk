@@ -18,7 +18,7 @@ from typing_extensions import Self
 
 class Capability(str, Enum):
     """
-    The named platform-wide capability entitlements a customer can be granted. Each maps to a `capability` object in the authorization graph; convert to its object id with string CapabilityExtensions.ToObjectId(Capability capability). Kept as a typed enum so capability grants read explicitly at call sites (and, later, on endpoint contracts) instead of passing raw id strings around.
+    The named organization capability entitlements.
     """
 
     """

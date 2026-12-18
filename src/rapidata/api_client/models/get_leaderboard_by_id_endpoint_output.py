@@ -38,6 +38,7 @@ class GetLeaderboardByIdEndpointOutput(LazyValidatedModel):
     is_inversed: StrictBool = Field(description="Whether the leaderboard results are inversed.", alias="isInversed")
     response_budget: StrictInt = Field(description="Responses collected per onboarded participant, not per run: a run onboarding N participants collects N times this (N − 1 on the first run).", alias="responseBudget")
     min_responses: StrictInt = Field(description="The minimum responses collected per comparison.", alias="minResponses")
+    responses_per_match: Optional[StrictInt] = Field(description="Responses one ExpectedMajority match counts; null under any other vote aggregation.", alias="responsesPerMatch")
     audience_id: StrictStr = Field(description="The id of the audience that evaluates the leaderboard.", alias="audienceId")
     job_definition_id: Optional[StrictStr] = Field(default=None, description="The id of the associated job definition, if any.", alias="jobDefinitionId")
     priority: Optional[StrictInt] = Field(default=None, description="Priority override applied to every run's job; null falls back to the default priority.")
@@ -51,7 +52,7 @@ class GetLeaderboardByIdEndpointOutput(LazyValidatedModel):
     included_tags: List[StrictStr] = Field(alias="includedTags")
     excluded_tags: List[StrictStr] = Field(alias="excludedTags")
     last_updated_at: Optional[datetime] = Field(description="When votes were last recorded for the leaderboard; null when none ever were.", alias="lastUpdatedAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "instruction", "displayInstruction", "rapidSpec", "isInversed", "responseBudget", "minResponses", "audienceId", "jobDefinitionId", "priority", "featureFlags", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "lastUpdatedAt"]
+    __properties: ClassVar[List[str]] = ["id", "name", "instruction", "displayInstruction", "rapidSpec", "isInversed", "responseBudget", "minResponses", "responsesPerMatch", "audienceId", "jobDefinitionId", "priority", "featureFlags", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "lastUpdatedAt"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -103,6 +104,11 @@ class GetLeaderboardByIdEndpointOutput(LazyValidatedModel):
         if self.display_instruction is None and "display_instruction" in self.model_fields_set:
             _dict['displayInstruction'] = None
 
+        # set to None if responses_per_match (nullable) is None
+        # and model_fields_set contains the field
+        if self.responses_per_match is None and "responses_per_match" in self.model_fields_set:
+            _dict['responsesPerMatch'] = None
+
         # set to None if job_definition_id (nullable) is None
         # and model_fields_set contains the field
         if self.job_definition_id is None and "job_definition_id" in self.model_fields_set:
@@ -138,6 +144,7 @@ class GetLeaderboardByIdEndpointOutput(LazyValidatedModel):
             "isInversed": obj.get("isInversed"),
             "responseBudget": obj.get("responseBudget"),
             "minResponses": obj.get("minResponses"),
+            "responsesPerMatch": obj.get("responsesPerMatch"),
             "audienceId": obj.get("audienceId"),
             "jobDefinitionId": obj.get("jobDefinitionId"),
             "priority": obj.get("priority"),

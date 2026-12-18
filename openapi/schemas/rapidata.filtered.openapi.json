@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -11862,7 +11862,7 @@
           "Permissions"
         ],
         "summary": "Returns, per resource and in request order, the requested permissions the caller holds.",
-        "description": "Only can_* permissions may be tested: at most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.",
+        "description": "At most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.",
         "requestBody": {
           "description": "The resources and the permissions to test on each.",
           "content": {
@@ -27747,6 +27747,69 @@
                 }
               }
             }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "benchmark:write"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/participant-sample/{sampleId}/segments": {
+      "patch": {
+        "tags": [
+          "Participant"
+        ],
+        "summary": "Adds or replaces the submitted parts of a sample, keeping its id, its votes and its other parts.",
+        "parameters": [
+          {
+            "name": "sampleId",
+            "in": "path",
+            "description": "The id of the sample to update.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "description": "The parts to add or replace.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateSampleSegmentsEndpoint_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
           },
           "400": {
             "description": "Bad Request",
@@ -44787,7 +44850,8 @@
           "Unknown",
           "Image",
           "Video",
-          "Audio"
+          "Audio",
+          "Model3D"
         ]
       },
       "GetAudienceByIdEndpoint_Output": {
@@ -53439,7 +53503,7 @@
           "OpenRapids",
           "OpenRapidAuthoring"
         ],
-        "description": "The named platform-wide capability entitlements a customer can be granted. Each maps to a\n`capability` object in the authorization graph; convert to its object id with\nstring CapabilityExtensions.ToObjectId(Capability capability). Kept as a typed enum so\ncapability grants read explicitly at call sites (and, later, on endpoint contracts) instead of\npassing raw id strings around."
+        "description": "The named organization capability entitlements."
       },
       "Client": {
         "required": [
@@ -55446,6 +55510,12 @@
             "format": "int32",
             "nullable": true
           },
+          "responsesPerMatch": {
+            "type": "integer",
+            "description": "Responses one ExpectedMajority match counts, independent of minResponses; defaults to 5 under that aggregation.",
+            "format": "int32",
+            "nullable": true
+          },
           "isInversed": {
             "type": "boolean",
             "description": "Whether the results should be inversed, selecting the worse model."
@@ -55489,7 +55559,7 @@
                 "$ref": "#/components/schemas/VoteAggregation"
               }
             ],
-            "description": "How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,\n MajorityVote collapses each to a single majority win (ties split 0.5/0.5). Defaults to AllVotes."
+            "description": "How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,\n MajorityVote collapses each to a single majority win (ties split 0.5/0.5), ExpectedMajority pools votes into\n matches of responsesPerMatch. Defaults to AllVotes."
           },
           "includedTags": {
             "allOf": [
@@ -55538,6 +55608,7 @@
           "rapidSpec",
           "responseBudget",
           "minResponses",
+          "responsesPerMatch",
           "isInversed",
           "voteAggregation"
         ],
@@ -55568,6 +55639,12 @@
             "type": "integer",
             "description": "The minimum responses per comparison.",
             "format": "int32"
+          },
+          "responsesPerMatch": {
+            "type": "integer",
+            "description": "Responses one ExpectedMajority match counts; null under any other vote aggregation.",
+            "format": "int32",
+            "nullable": true
           },
           "isInversed": {
             "type": "boolean",
@@ -56915,6 +56992,7 @@
           "isInversed",
           "responseBudget",
           "minResponses",
+          "responsesPerMatch",
           "audienceId",
           "featureFlags",
           "weight",
@@ -56967,6 +57045,12 @@
             "type": "integer",
             "description": "The minimum responses collected per comparison.",
             "format": "int32"
+          },
+          "responsesPerMatch": {
+            "type": "integer",
+            "description": "Responses one ExpectedMajority match counts; null under any other vote aggregation.",
+            "format": "int32",
+            "nullable": true
           },
           "audienceId": {
             "type": "string",
@@ -60189,6 +60273,7 @@
           "isInversed",
           "responseBudget",
           "minResponses",
+          "responsesPerMatch",
           "audienceId",
           "featureFlags",
           "weight",
@@ -60241,6 +60326,12 @@
             "type": "integer",
             "description": "The minimum responses collected per comparison.",
             "format": "int32"
+          },
+          "responsesPerMatch": {
+            "type": "integer",
+            "description": "Responses one ExpectedMajority match counts; null under any other vote aggregation.",
+            "format": "int32",
+            "nullable": true
           },
           "audienceId": {
             "type": "string",
@@ -62659,6 +62750,11 @@
             "description": "The minimum responses collected per matchup.",
             "format": "int32"
           },
+          "responsesPerMatch": {
+            "type": "integer",
+            "description": "Responses one ExpectedMajority match counts; set to 5 when switching to that aggregation without one.",
+            "format": "int32"
+          },
           "priority": {
             "type": "integer",
             "description": "Priority override applied to every run's job. Pass null to clear the override and fall back to the default\n priority.",
@@ -62694,7 +62790,7 @@
                 "$ref": "#/components/schemas/VoteAggregation"
               }
             ],
-            "description": "How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,\n MajorityVote collapses each to a single majority win (ties split 0.5/0.5). Only affects future runs."
+            "description": "How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,\n MajorityVote collapses each to a single majority win (ties split 0.5/0.5), ExpectedMajority pools votes into\n matches of responsesPerMatch. Only affects future runs."
           },
           "includedTags": {
             "allOf": [
@@ -62844,6 +62940,25 @@
               }
             ],
             "description": "Where the prompt came from. Omit to leave the existing origin unchanged."
+          }
+        }
+      },
+      "UpdateSampleSegmentsEndpoint_Input": {
+        "required": [
+          "segments"
+        ],
+        "type": "object",
+        "properties": {
+          "segments": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/SampleSegmentInput"
+                }
+              }
+            ],
+            "description": "The parts to add or replace, keyed by the benchmark's sample structure."
           }
         }
       },
@@ -66509,9 +66624,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
-          },
-          "allowPartialResponses": {
-            "type": "boolean"
           }
         }
       },
@@ -75344,9 +75456,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/OpenRapid_IInput"
             }
-          },
-          "allowPartialResponses": {
-            "type": "boolean"
           },
           "asset": {
             "$ref": "#/components/schemas/IAsset"

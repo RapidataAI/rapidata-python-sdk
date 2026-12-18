@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Order API",
     "description": "The API for the Rapidata Order service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -7650,7 +7650,8 @@
           "Unknown",
           "Image",
           "Video",
-          "Audio"
+          "Audio",
+          "Model3D"
         ]
       },
       "GenderUserFilter_Gender": {
@@ -11104,9 +11105,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
-          },
-          "allowPartialResponses": {
-            "type": "boolean"
           }
         }
       },

@@ -28,6 +28,7 @@ class FileType(str, Enum):
     IMAGE = 'Image'
     VIDEO = 'Video'
     AUDIO = 'Audio'
+    MODEL3D = 'Model3D'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
