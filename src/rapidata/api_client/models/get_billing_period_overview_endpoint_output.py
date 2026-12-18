@@ -42,6 +42,8 @@ class GetBillingPeriodOverviewEndpointOutput(LazyValidatedModel):
     total_non_billable_response_count: Optional[StrictInt] = Field(default=None, description="The total number of non-billable responses, if it was requested.", alias="totalNonBillableResponseCount")
     net_invoiceable_amount: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="What an invoice for this period would charge, as of the last settlement: usage net of  discounts plus charges, minus the voucher coverage already booked. Null until the period has  been settled.", alias="netInvoiceableAmount")
     voucher_coverage: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="How much of the period's billable usage vouchers absorbed at the last settlement.", alias="voucherCoverage")
+    projected_voucher_coverage: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Projected voucher coverage for an open or reconciling period; null once settled.", alias="projectedVoucherCoverage")
+    projected_net_invoiceable_amount: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Projected net invoiceable amount for an open or reconciling period; null once settled.", alias="projectedNetInvoiceableAmount")
     settlement_currency: Optional[StrictStr] = Field(default=None, description="The currency the settlement amounts are denominated in.", alias="settlementCurrency")
     settled_at: Optional[datetime] = Field(default=None, description="When the period was last settled.", alias="settledAt")
     settlement_stale: StrictBool = Field(description="Whether a billing input changed after the settlement amounts were computed, so they are  awaiting a recompute.", alias="settlementStale")
@@ -49,7 +51,7 @@ class GetBillingPeriodOverviewEndpointOutput(LazyValidatedModel):
     close_reason: Optional[StrictStr] = Field(default=None, description="Why the period was closed without being invoiced.", alias="closeReason")
     closed_at: Optional[datetime] = Field(default=None, description="When the period was closed without being invoiced.", alias="closedAt")
     line_items: List[ILineItem] = Field(alias="lineItems")
-    __properties: ClassVar[List[str]] = ["id", "organizationId", "startDate", "endDate", "status", "totalGrossCost", "totalDiscount", "totalNetCost", "totalResponseCount", "totalNonBillableCost", "totalNonBillableResponseCount", "netInvoiceableAmount", "voucherCoverage", "settlementCurrency", "settledAt", "settlementStale", "closedBy", "closeReason", "closedAt", "lineItems"]
+    __properties: ClassVar[List[str]] = ["id", "organizationId", "startDate", "endDate", "status", "totalGrossCost", "totalDiscount", "totalNetCost", "totalResponseCount", "totalNonBillableCost", "totalNonBillableResponseCount", "netInvoiceableAmount", "voucherCoverage", "projectedVoucherCoverage", "projectedNetInvoiceableAmount", "settlementCurrency", "settledAt", "settlementStale", "closedBy", "closeReason", "closedAt", "lineItems"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -113,6 +115,16 @@ class GetBillingPeriodOverviewEndpointOutput(LazyValidatedModel):
         if self.voucher_coverage is None and "voucher_coverage" in self.model_fields_set:
             _dict['voucherCoverage'] = None
 
+        # set to None if projected_voucher_coverage (nullable) is None
+        # and model_fields_set contains the field
+        if self.projected_voucher_coverage is None and "projected_voucher_coverage" in self.model_fields_set:
+            _dict['projectedVoucherCoverage'] = None
+
+        # set to None if projected_net_invoiceable_amount (nullable) is None
+        # and model_fields_set contains the field
+        if self.projected_net_invoiceable_amount is None and "projected_net_invoiceable_amount" in self.model_fields_set:
+            _dict['projectedNetInvoiceableAmount'] = None
+
         # set to None if settlement_currency (nullable) is None
         # and model_fields_set contains the field
         if self.settlement_currency is None and "settlement_currency" in self.model_fields_set:
@@ -163,6 +175,8 @@ class GetBillingPeriodOverviewEndpointOutput(LazyValidatedModel):
             "totalNonBillableResponseCount": obj.get("totalNonBillableResponseCount"),
             "netInvoiceableAmount": obj.get("netInvoiceableAmount"),
             "voucherCoverage": obj.get("voucherCoverage"),
+            "projectedVoucherCoverage": obj.get("projectedVoucherCoverage"),
+            "projectedNetInvoiceableAmount": obj.get("projectedNetInvoiceableAmount"),
             "settlementCurrency": obj.get("settlementCurrency"),
             "settledAt": obj.get("settledAt"),
             "settlementStale": obj.get("settlementStale"),

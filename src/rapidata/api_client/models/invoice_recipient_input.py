@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class InvoiceRecipientInput(LazyValidatedModel):
     """
     The new address an organization's invoices are emailed to.
     """ # noqa: E501
-    email: StrictStr = Field(description="The invoice recipient email.")
+    email: Annotated[str, Field(strict=True, max_length=512)] = Field(description="The invoice recipient email.")
     __properties: ClassVar[List[str]] = ["email"]
 
     # model_config is inherited from LazyValidatedModel

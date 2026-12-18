@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class UpdateOrganizationEndpointInput(LazyValidatedModel):
     """
     UpdateOrganizationEndpointInput
     """ # noqa: E501
-    name: Optional[StrictStr] = Field(default=None, description="The new human-readable name, if changing it.")
+    name: Optional[Annotated[str, Field(strict=True, max_length=200)]] = Field(default=None, description="The new human-readable name, if changing it.")
     auto_join_domain: Optional[StrictStr] = Field(default=None, description="The email domain to claim for auto-join, or null to release the claim. New customers who  sign up with a confirmed email on this domain join this organization instead of getting a  personal one, once auto-join is enabled. Existing customers are never moved.", alias="autoJoinDomain")
     auto_join_enabled: Optional[StrictBool] = Field(default=None, description="Whether to auto-join new customers signing up on the claimed domain.", alias="autoJoinEnabled")
     __properties: ClassVar[List[str]] = ["name", "autoJoinDomain", "autoJoinEnabled"]

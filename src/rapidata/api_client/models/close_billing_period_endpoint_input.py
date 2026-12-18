@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class CloseBillingPeriodEndpointInput(LazyValidatedModel):
     """
     CloseBillingPeriodEndpointInput
     """ # noqa: E501
-    reason: StrictStr = Field(description="Why the remaining amount will never be invoiced.")
+    reason: Annotated[str, Field(strict=True, max_length=1024)] = Field(description="Why the remaining amount will never be invoiced.")
     __properties: ClassVar[List[str]] = ["reason"]
 
     # model_config is inherited from LazyValidatedModel

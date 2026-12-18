@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Signal API",
     "description": "The API for the Rapidata Signal service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -1375,10 +1375,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable name of the signal."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional description.",
             "nullable": true
@@ -1833,10 +1835,12 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new name of the signal."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new description; pass null to clear it.",
             "nullable": true

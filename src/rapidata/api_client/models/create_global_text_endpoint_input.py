@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,8 +27,8 @@ class CreateGlobalTextEndpointInput(LazyValidatedModel):
     """
     CreateGlobalTextEndpointInput
     """ # noqa: E501
-    key: StrictStr = Field(description="The human-readable key used to look up the text from translations.")
-    english_text: StrictStr = Field(description="The English source text that all translations derive from.", alias="englishText")
+    key: Annotated[str, Field(strict=True, max_length=200)] = Field(description="The human-readable key used to look up the text from translations.")
+    english_text: Annotated[str, Field(strict=True, max_length=2000)] = Field(description="The English source text that all translations derive from.", alias="englishText")
     __properties: ClassVar[List[str]] = ["key", "englishText"]
 
     # model_config is inherited from LazyValidatedModel

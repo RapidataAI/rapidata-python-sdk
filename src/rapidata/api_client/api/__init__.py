@@ -22,6 +22,7 @@ from rapidata.api_client.api.dataset_group_api import DatasetGroupApi
 from rapidata.api_client.api.examples_api import ExamplesApi
 from rapidata.api_client.api.experiment_api import ExperimentApi
 from rapidata.api_client.api.external_audience_api import ExternalAudienceApi
+from rapidata.api_client.api.external_groups_api import ExternalGroupsApi
 from rapidata.api_client.api.external_service_prices_api import ExternalServicePricesApi
 from rapidata.api_client.api.faucet_api import FaucetApi
 from rapidata.api_client.api.feedback_api import FeedbackApi

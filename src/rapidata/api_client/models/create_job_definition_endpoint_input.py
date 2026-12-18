@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.aggregator_type import AggregatorType
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_order_workflow_input import IOrderWorkflowInput
@@ -30,7 +31,7 @@ class CreateJobDefinitionEndpointInput(LazyValidatedModel):
     """
     The input for the create job definition endpoint.
     """ # noqa: E501
-    definition_name: StrictStr = Field(description="The name of the definition.", alias="definitionName")
+    definition_name: Annotated[str, Field(strict=True, max_length=256)] = Field(description="The name of the definition.", alias="definitionName")
     workflow: IOrderWorkflowInput = Field(description="The workflow configuration.")
     referee: IReferee = Field(description="The referee configuration.")
     dataset_id: StrictStr = Field(description="The dataset id.", alias="datasetId")

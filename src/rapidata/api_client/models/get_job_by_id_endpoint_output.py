@@ -21,6 +21,7 @@ from typing import Any, ClassVar, Dict, List, Optional
 from uuid import UUID
 from rapidata.api_client.models.audience_job_action import AudienceJobAction
 from rapidata.api_client.models.audience_job_state import AudienceJobState
+from rapidata.api_client.models.get_job_by_id_endpoint_flagged_instruction import GetJobByIdEndpointFlaggedInstruction
 from rapidata.api_client.models.review_reason import ReviewReason
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -48,12 +49,13 @@ class GetJobByIdEndpointOutput(LazyValidatedModel):
     failed_at: Optional[datetime] = Field(default=None, description="The timestamp when the job failed.", alias="failedAt")
     failure_message: Optional[StrictStr] = Field(default=None, description="The failure message.", alias="failureMessage")
     review_reason: Optional[ReviewReason] = Field(default=None, description="Why the job was routed to manual review, when it is (or was) in  ManualApproval. Null when no customer-facing reason  applies.", alias="reviewReason")
+    flagged_instruction: Optional[GetJobByIdEndpointFlaggedInstruction] = Field(default=None, description="Why moderation flagged the job's instruction; set only for platform admins while the job  awaits manual approval.", alias="flaggedInstruction")
     experiment_id: Optional[StrictStr] = Field(default=None, description="The id of the experiment attached to the job's campaign, or null when there is none.", alias="experimentId")
     created_at: datetime = Field(description="The creation timestamp.", alias="createdAt")
     owner_id: UUID = Field(description="The owner id.", alias="ownerId")
     owner_mail: StrictStr = Field(description="The owner email.", alias="ownerMail")
     organization_id: StrictStr = Field(description="The id of the organization that owns the entity.", alias="organizationId")
-    __properties: ClassVar[List[str]] = ["jobId", "name", "definitionId", "audienceId", "revisionNumber", "pipelineId", "campaignId", "audienceName", "state", "allowedActions", "isPublic", "audienceDeleted", "completedAt", "resultFileName", "failedAt", "failureMessage", "reviewReason", "experimentId", "createdAt", "ownerId", "ownerMail", "organizationId"]
+    __properties: ClassVar[List[str]] = ["jobId", "name", "definitionId", "audienceId", "revisionNumber", "pipelineId", "campaignId", "audienceName", "state", "allowedActions", "isPublic", "audienceDeleted", "completedAt", "resultFileName", "failedAt", "failureMessage", "reviewReason", "flaggedInstruction", "experimentId", "createdAt", "ownerId", "ownerMail", "organizationId"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -90,6 +92,9 @@ class GetJobByIdEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of flagged_instruction
+        if self.flagged_instruction:
+            _dict['flaggedInstruction'] = self.flagged_instruction.to_dict()
         # set to None if campaign_id (nullable) is None
         # and model_fields_set contains the field
         if self.campaign_id is None and "campaign_id" in self.model_fields_set:
@@ -159,6 +164,7 @@ class GetJobByIdEndpointOutput(LazyValidatedModel):
             "failedAt": obj.get("failedAt"),
             "failureMessage": obj.get("failureMessage"),
             "reviewReason": obj.get("reviewReason"),
+            "flaggedInstruction": GetJobByIdEndpointFlaggedInstruction.from_dict(obj["flaggedInstruction"]) if obj.get("flaggedInstruction") is not None else None,
             "experimentId": obj.get("experimentId"),
             "createdAt": obj.get("createdAt"),
             "ownerId": obj.get("ownerId"),

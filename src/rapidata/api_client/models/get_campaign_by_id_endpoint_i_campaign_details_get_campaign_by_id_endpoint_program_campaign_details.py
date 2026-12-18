@@ -56,7 +56,8 @@ class GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampa
     nodes: Dict[str, IProgramNode] = Field(description="The program's decision graph, keyed by node id.")
     max_rapids: StrictInt = Field(description="The session ends after this many counted responses.", alias="maxRapids")
     max_duration_seconds: StrictInt = Field(description="The session ends after this many seconds.", alias="maxDurationSeconds")
-    __properties: ClassVar[List[str]] = ["_t", "id", "name", "status", "priority", "boostingProfile", "boostingControlMode", "hasBooster", "boostLevel", "stickyConfig", "filters", "featureFlags", "experimentId", "isLanguageExperimentEnabled", "ownerMail", "organizationId", "createdAt", "version", "rootNodeId", "nodes", "maxRapids", "maxDurationSeconds"]
+    max_effort: Optional[StrictInt] = Field(default=None, description="Optional effort cap for the session; when unset, the session's effort budget applies.", alias="maxEffort")
+    __properties: ClassVar[List[str]] = ["_t", "id", "name", "status", "priority", "boostingProfile", "boostingControlMode", "hasBooster", "boostLevel", "stickyConfig", "filters", "featureFlags", "experimentId", "isLanguageExperimentEnabled", "ownerMail", "organizationId", "createdAt", "version", "rootNodeId", "nodes", "maxRapids", "maxDurationSeconds", "maxEffort"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -132,6 +133,11 @@ class GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampa
         if self.experiment_id is None and "experiment_id" in self.model_fields_set:
             _dict['experimentId'] = None
 
+        # set to None if max_effort (nullable) is None
+        # and model_fields_set contains the field
+        if self.max_effort is None and "max_effort" in self.model_fields_set:
+            _dict['maxEffort'] = None
+
         return _dict
 
     @classmethod
@@ -170,7 +176,8 @@ class GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampa
             if obj.get("nodes") is not None
             else None,
             "maxRapids": obj.get("maxRapids"),
-            "maxDurationSeconds": obj.get("maxDurationSeconds")
+            "maxDurationSeconds": obj.get("maxDurationSeconds"),
+            "maxEffort": obj.get("maxEffort")
         }
         try:
             _obj = cls.model_validate(_data)

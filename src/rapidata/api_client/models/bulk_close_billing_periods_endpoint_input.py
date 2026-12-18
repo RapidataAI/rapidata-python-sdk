@@ -16,8 +16,9 @@ import re  # noqa: F401
 import json
 
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -29,7 +30,7 @@ class BulkCloseBillingPeriodsEndpointInput(LazyValidatedModel):
     """ # noqa: E501
     ended_before: datetime = Field(description="Only periods that ended before this date are closed.", alias="endedBefore")
     max_net_invoiceable_amount: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="When set, only periods with at most this much left to invoice are closed, and a period whose  amount has grown past it since it was last settled is refused.", alias="maxNetInvoiceableAmount")
-    reason: StrictStr = Field(description="Why the remaining amounts will never be invoiced.")
+    reason: Annotated[str, Field(strict=True, max_length=1024)] = Field(description="Why the remaining amounts will never be invoiced.")
     dry_run: Optional[StrictBool] = Field(default=None, description="Report what the sweep would write off without closing anything or minting any vouchers.", alias="dryRun")
     __properties: ClassVar[List[str]] = ["endedBefore", "maxNetInvoiceableAmount", "reason", "dryRun"]
 

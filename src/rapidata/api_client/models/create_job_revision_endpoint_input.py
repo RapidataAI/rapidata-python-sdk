@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.aggregator_type import AggregatorType
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_order_workflow_input import IOrderWorkflowInput
@@ -31,7 +32,7 @@ class CreateJobRevisionEndpointInput(LazyValidatedModel):
     The input for the create job revision endpoint.
     """ # noqa: E501
     workflow: Optional[IOrderWorkflowInput] = Field(default=None, description="The workflow configuration. If not provided, inherits from the previous revision.  Must be provided together with Referee if either is specified.")
-    instruction: Optional[StrictStr] = Field(default=None, description="A change for the authoring agent to make to the base revision's Open rapid, instead of  a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest.")
+    instruction: Optional[Annotated[str, Field(strict=True, max_length=4000)]] = Field(default=None, description="A change for the authoring agent to make to the base revision's Open rapid, instead of  a workflow. The base is baseRevisionNumber, else the latest revision, and must stay latest.")
     referee: Optional[IReferee] = Field(default=None, description="The referee configuration. If not provided, inherits from the previous revision.  Must be provided together with Workflow if either is specified.")
     dataset_id: Optional[StrictStr] = Field(default=None, description="The dataset id. If not provided, inherits from the previous revision.", alias="datasetId")
     rapid_feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="rapidFeatureFlags")

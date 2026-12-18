@@ -15,8 +15,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional
 from rapidata.api_client.models.i_open_input import IOpenInput
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -30,7 +30,8 @@ class IRapidPayloadOpenPayload(LazyValidatedModel):
     t: StrictStr = Field(alias="_t")
     bundle_file_name: StrictStr = Field(alias="bundleFileName")
     inputs: Dict[str, IOpenInput]
-    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs"]
+    allow_partial_responses: Optional[StrictBool] = Field(default=None, alias="allowPartialResponses")
+    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs", "allowPartialResponses"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -100,7 +101,8 @@ class IRapidPayloadOpenPayload(LazyValidatedModel):
                 for _k, _v in obj["inputs"].items()
             )
             if obj.get("inputs") is not None
-            else None
+            else None,
+            "allowPartialResponses": obj.get("allowPartialResponses")
         }
         try:
             _obj = cls.model_validate(_data)

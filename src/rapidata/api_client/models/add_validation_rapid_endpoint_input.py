@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_asset_input import IAssetInput
 from rapidata.api_client.models.i_rapid_payload import IRapidPayload
@@ -35,7 +36,7 @@ class AddValidationRapidEndpointInput(LazyValidatedModel):
     truth: Optional[IValidationTruth] = Field(default=None, description="The ground truth for the rapid.")
     random_correct_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability for an answer to be correct when randomly guessing.", alias="randomCorrectProbability")
     explanation: Optional[StrictStr] = Field(default=None, description="An explanation shown to the users if they answer the rapid incorrectly.")
-    context: Optional[StrictStr] = Field(default=None, description="An optional textual context that provides additional information to the user about the rapid.")
+    context: Optional[Annotated[str, Field(strict=True, max_length=500)]] = Field(default=None, description="An optional textual context that provides additional information to the user about the rapid.")
     context_asset: Optional[IAssetInput] = Field(default=None, description="An optional asset that provides additional context to the user about the rapid.", alias="contextAsset")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")
     __properties: ClassVar[List[str]] = ["asset", "payload", "truth", "randomCorrectProbability", "explanation", "context", "contextAsset", "featureFlags"]

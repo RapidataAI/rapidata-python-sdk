@@ -36,12 +36,12 @@ class GetPromptsByBenchmarkEndpointOutput(LazyValidatedModel):
     original_prompt: Optional[StrictStr] = Field(default=None, description="The prompt text as originally provided.", alias="originalPrompt")
     segments: List[PromptSegment]
     identifier: StrictStr = Field(description="The identifier associated with the prompt.")
+    sort_index: Optional[StrictInt] = Field(default=None, description="An optional sort index controlling the prompt's display order.", alias="sortIndex")
     created_at: datetime = Field(description="The timestamp when the prompt was created.", alias="createdAt")
     tags: List[Tag]
     origin: Optional[Origin] = Field(default=None, description="Where the prompt came from, if known.")
     processing_status: PromptProcessingStatus = Field(description="Whether the prompt's English text is filled in; only Ready prompts reach generation and runs.", alias="processingStatus")
-    sort_index: Optional[StrictInt] = Field(default=None, alias="sortIndex")
-    __properties: ClassVar[List[str]] = ["id", "englishPrompt", "originalPrompt", "segments", "identifier", "createdAt", "tags", "origin", "processingStatus", "sortIndex"]
+    __properties: ClassVar[List[str]] = ["id", "englishPrompt", "originalPrompt", "segments", "identifier", "sortIndex", "createdAt", "tags", "origin", "processingStatus"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -127,11 +127,11 @@ class GetPromptsByBenchmarkEndpointOutput(LazyValidatedModel):
             "originalPrompt": obj.get("originalPrompt"),
             "segments": [PromptSegment.from_dict(_item) for _item in obj["segments"]] if obj.get("segments") is not None else None,
             "identifier": obj.get("identifier"),
+            "sortIndex": obj.get("sortIndex"),
             "createdAt": obj.get("createdAt"),
             "tags": [Tag.from_dict(_item) for _item in obj["tags"]] if obj.get("tags") is not None else None,
             "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None,
-            "processingStatus": obj.get("processingStatus"),
-            "sortIndex": obj.get("sortIndex")
+            "processingStatus": obj.get("processingStatus")
         }
         try:
             _obj = cls.model_validate(_data)

@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class EnsureEnglishEndpointInput(LazyValidatedModel):
     """
     EnsureEnglishEndpointInput
     """ # noqa: E501
-    text: StrictStr = Field(description="The text to ensure is English.")
+    text: Annotated[str, Field(strict=True, max_length=1024)] = Field(description="The text to ensure is English.")
     __properties: ClassVar[List[str]] = ["text"]
 
     # model_config is inherited from LazyValidatedModel

@@ -18,6 +18,7 @@ import json
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -28,7 +29,7 @@ class UpdateBenchmarkEndpointInput(LazyValidatedModel):
     UpdateBenchmarkEndpointInput
     """ # noqa: E501
     name: Optional[StrictStr] = Field(default=None, description="The new name of the benchmark.")
-    description: Optional[StrictStr] = Field(default=None, description="Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; send null  to clear it, omit to leave it unchanged.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; send null  to clear it, omit to leave it unchanged.")
     is_public: Optional[StrictBool] = Field(default=None, description="True makes public now; false makes private. Do not combine with publicationDate.", alias="isPublic")
     is_published: Optional[StrictBool] = Field(default=None, description="Whether the benchmark should be surfaced in the public benchmark repository.", alias="isPublished")
     publication_date: Optional[datetime] = Field(default=None, description="Public access starts at this instant; null makes private, omission leaves it unchanged. Do not combine with isPublic.", alias="publicationDate")

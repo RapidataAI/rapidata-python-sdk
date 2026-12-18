@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Leaderboard API",
     "description": "The API for the Rapidata Leaderboard service",
-    "version": "2026.12.07.1432-157e8a2"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -1627,6 +1627,135 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetBenchmarkDemographicsEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/benchmark/{benchmarkId}/generation-stats": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Aggregates the requested sample metrics over each participant's samples.",
+        "description": "Rows for submitted participants, deprecated ones only with include_deprecated_participants[eq]=true.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "aggregations",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "excludedTags",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "include_deprecated_participants",
+            "in": "query",
+            "description": "Filter by include_deprecated_participants.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBenchmarkGenerationStatsEndpoint_Output"
                 }
               }
             }
@@ -7619,6 +7748,665 @@
         }
       }
     },
+    "/benchmark/{benchmarkId}/matrix/by-prompt": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Returns each prompt's win and loss totals for up to 20 prompt_identifier[in] and 20 participant_id[in] values.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "useWeightedScoring",
+            "in": "query",
+            "description": "Whether to apply weighted scoring based on user scores.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "country",
+            "in": "query",
+            "description": "Filter by country.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "description": "Filter by language.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "gender",
+            "in": "query",
+            "description": "Filter by gender.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "age_bucket",
+            "in": "query",
+            "description": "Filter by age_bucket.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "occupation",
+            "in": "query",
+            "description": "Filter by occupation.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Filter by tags.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "participant_id",
+            "in": "query",
+            "description": "Filter by participant_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "leaderboard_id",
+            "in": "query",
+            "description": "Filter by leaderboard_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "run_id",
+            "in": "query",
+            "description": "Filter by run_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "prompt_identifier",
+            "in": "query",
+            "description": "Filter by prompt_identifier.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "voted_at",
+            "in": "query",
+            "description": "Filter by voted_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "include_deprecated_participants",
+            "in": "query",
+            "description": "Filter by include_deprecated_participants.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryMatrixByPromptEndpoint_Output"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
     "/benchmark/{benchmarkId}/prompt-ratings/query": {
       "get": {
         "tags": [
@@ -8685,6 +9473,347 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryPublishedBenchmarksEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/benchmark/{benchmarkId}/sample-series": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Pages the benchmark's prompts with each requested participant's samples, or why it has none.",
+        "description": "Send the participants as participant_id[in]; only prompts every one of them has a sample for come back unless include_failures[eq]=true.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The benchmark whose prompts to page.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort fields. Prefix with - for descending order (e.g. -created_at).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "identifier",
+                  "-identifier",
+                  "created_at",
+                  "-created_at"
+                ],
+                "type": "string"
+              }
+            },
+            "x-parameter-group": "sort"
+          },
+          {
+            "name": "identifier",
+            "in": "query",
+            "description": "Filter by identifier.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Filter by tags.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "description": "Filter by created_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "participant_id",
+            "in": "query",
+            "description": "Filter by participant_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "include_failures",
+            "in": "query",
+            "description": "Filter by include_failures.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_PagedResultOfOutput"
                 }
               }
             }
@@ -16413,6 +17542,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The display name given to every created run."
           },
@@ -16498,6 +17628,7 @@
             "description": "The name of the benchmark."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; leave unset for\n none.",
             "nullable": true
@@ -16670,6 +17801,7 @@
         "type": "object",
         "properties": {
           "name": {
+            "maxLength": 256,
             "type": "string",
             "description": "The display name of the run."
           },
@@ -16731,6 +17863,7 @@
             "description": "The name of the leaderboard."
           },
           "instruction": {
+            "maxLength": 250,
             "type": "string",
             "description": "The instruction datapoints will be matched up against."
           },
@@ -16947,6 +18080,12 @@
             "type": "string",
             "description": "An identifier associated with the prompt."
           },
+          "sortIndex": {
+            "type": "integer",
+            "description": "An optional sort index controlling the prompt's display order.",
+            "format": "int64",
+            "nullable": true
+          },
           "prompt": {
             "type": "string",
             "description": "The prompt text.",
@@ -17070,6 +18209,11 @@
         "properties": {
           "identifier": {
             "type": "string"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
           },
           "segments": {
             "type": "array",
@@ -17270,8 +18414,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -17546,6 +18689,49 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/GetBenchmarkDemographicsEndpoint_Output_Bucket"
+            }
+          }
+        }
+      },
+      "GetBenchmarkGenerationStatsEndpoint_Output": {
+        "required": [
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "rows": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetBenchmarkGenerationStatsEndpoint_Output_Row"
+                }
+              }
+            ],
+            "description": "One row per submitted participant with samples, ordered by name."
+          }
+        },
+        "description": "The requested aggregates, one row per participant with samples."
+      },
+      "GetBenchmarkGenerationStatsEndpoint_Output_Row": {
+        "required": [
+          "participantId",
+          "participantName",
+          "values"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "participantName": {
+            "type": "string"
+          },
+          "values": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number",
+              "format": "double"
             }
           }
         }
@@ -18451,6 +19637,131 @@
           }
         }
       },
+      "GetParticipantByIdEndpoint_IFaucetOutput": {
+        "required": [
+          "_t"
+        ],
+        "type": "object",
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput"
+          },
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput"
+          },
+          {
+            "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput"
+          }
+        ],
+        "discriminator": {
+          "propertyName": "_t",
+          "mapping": {
+            "Replicate": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput",
+            "Managed": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput",
+            "ManagedForge": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput"
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedFaucetOutput": {
+        "required": [
+          "promptSegmentKey",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Managed"
+            ],
+            "type": "string"
+          },
+          "promptSegmentKey": {
+            "type": "string"
+          },
+          "mediaSegmentKey": {
+            "type": "string",
+            "nullable": true
+          },
+          "testTimeScaling": {
+            "type": "integer",
+            "format": "int32",
+            "nullable": true
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ManagedForgeFaucetOutput": {
+        "required": [
+          "procedureId",
+          "provider",
+          "model",
+          "inputs",
+          "outputs",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "ManagedForge"
+            ],
+            "type": "string"
+          },
+          "procedureId": {
+            "type": "string"
+          },
+          "provider": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetInputBindingOutput"
+            }
+          },
+          "outputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetOutputBinding"
+            }
+          }
+        }
+      },
+      "GetParticipantByIdEndpoint_IFaucetOutputGetParticipantByIdEndpoint_ReplicateFaucetOutput": {
+        "required": [
+          "modelOwner",
+          "modelName",
+          "inputs",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "Replicate"
+            ],
+            "type": "string"
+          },
+          "modelOwner": {
+            "type": "string"
+          },
+          "modelName": {
+            "type": "string"
+          },
+          "modelVersion": {
+            "type": "string",
+            "nullable": true
+          },
+          "inputs": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/FaucetInputBindingOutput"
+            }
+          }
+        }
+      },
       "GetParticipantByIdEndpoint_Output": {
         "required": [
           "id",
@@ -18568,7 +19879,7 @@
           "faucet": {
             "allOf": [
               {
-                "$ref": "#/components/schemas/IFaucetOutput"
+                "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutput"
               }
             ],
             "description": "The faucet configured to auto-generate samples, or null if none is set."
@@ -18766,6 +20077,12 @@
           "identifier": {
             "type": "string",
             "description": "The identifier associated with the prompt."
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "An optional sort index controlling the prompt's display order.",
+            "format": "int64",
+            "nullable": true
           },
           "createdAt": {
             "type": "string",
@@ -19664,6 +20981,7 @@
           "tags",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -19720,6 +21038,7 @@
           "tags",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -19956,6 +21275,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20004,6 +21324,7 @@
           "name",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20024,8 +21345,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -20034,6 +21354,7 @@
           "assets",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20057,8 +21378,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -20067,6 +21387,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20087,8 +21408,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -20099,6 +21419,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20126,6 +21447,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20148,6 +21470,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20206,6 +21529,7 @@
           "segment",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20225,6 +21549,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20249,6 +21574,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20301,6 +21627,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20348,6 +21675,7 @@
           "outcome",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20396,6 +21724,7 @@
           "modelName",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20433,124 +21762,6 @@
           }
         },
         "description": "Configures a faucet that generates samples via the Replicate API."
-      },
-      "IFaucetOutput": {
-        "required": [
-          "_t"
-        ],
-        "type": "object",
-        "oneOf": [
-          {
-            "$ref": "#/components/schemas/IFaucetOutputManagedFaucetOutput"
-          },
-          {
-            "$ref": "#/components/schemas/IFaucetOutputManagedForgeFaucetOutput"
-          },
-          {
-            "$ref": "#/components/schemas/IFaucetOutputReplicateFaucetOutput"
-          }
-        ],
-        "discriminator": {
-          "propertyName": "_t",
-          "mapping": {
-            "Managed": "#/components/schemas/IFaucetOutputManagedFaucetOutput",
-            "ManagedForge": "#/components/schemas/IFaucetOutputManagedForgeFaucetOutput",
-            "Replicate": "#/components/schemas/IFaucetOutputReplicateFaucetOutput"
-          }
-        }
-      },
-      "IFaucetOutputManagedFaucetOutput": {
-        "required": [
-          "promptSegmentKey",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Managed"
-            ],
-            "type": "string"
-          },
-          "promptSegmentKey": {
-            "type": "string"
-          },
-          "mediaSegmentKey": {
-            "type": "string",
-            "nullable": true
-          },
-          "testTimeScaling": {
-            "type": "integer",
-            "format": "int32",
-            "nullable": true
-          }
-        }
-      },
-      "IFaucetOutputManagedForgeFaucetOutput": {
-        "required": [
-          "procedureId",
-          "model",
-          "inputs",
-          "outputs",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "ManagedForge"
-            ],
-            "type": "string"
-          },
-          "procedureId": {
-            "type": "string"
-          },
-          "model": {
-            "type": "string"
-          },
-          "inputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetInputBindingOutput"
-            }
-          },
-          "outputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetOutputBinding"
-            }
-          }
-        }
-      },
-      "IFaucetOutputReplicateFaucetOutput": {
-        "required": [
-          "modelOwner",
-          "modelName",
-          "inputs",
-          "_t"
-        ],
-        "properties": {
-          "_t": {
-            "enum": [
-              "Replicate"
-            ],
-            "type": "string"
-          },
-          "modelOwner": {
-            "type": "string"
-          },
-          "modelName": {
-            "type": "string"
-          },
-          "modelVersion": {
-            "type": "string",
-            "nullable": true
-          },
-          "inputs": {
-            "type": "object",
-            "additionalProperties": {
-              "$ref": "#/components/schemas/FaucetInputBindingOutput"
-            }
-          }
-        }
       },
       "IMetadata": {
         "required": [
@@ -20610,6 +21821,7 @@
           "classification",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20627,6 +21839,7 @@
           "count",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20645,6 +21858,7 @@
           "fileType",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20661,6 +21875,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20701,6 +21916,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20723,6 +21939,7 @@
           "y",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20745,6 +21962,7 @@
           "originalFilename",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20762,6 +21980,7 @@
           "url",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20781,6 +22000,7 @@
           "hasSubtitles",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20804,6 +22024,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -20822,6 +22043,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -21164,12 +22386,14 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 64,
             "type": "string"
           },
           "kind": {
             "$ref": "#/components/schemas/PromptSegmentKind"
           },
           "text": {
+            "maxLength": 400,
             "type": "string",
             "nullable": true
           },
@@ -22833,6 +24057,67 @@
           }
         }
       },
+      "QueryMatrixByPromptEndpoint_Output": {
+        "required": [
+          "promptIdentifier",
+          "votes",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "promptIdentifier": {
+            "type": "string",
+            "description": "The prompt identifier, one entry per requested identifier in request order."
+          },
+          "votes": {
+            "type": "integer",
+            "description": "The raw human votes on this prompt between the requested participants.",
+            "format": "int64"
+          },
+          "records": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryMatrixByPromptEndpoint_Output_Record"
+                }
+              }
+            ],
+            "description": "One per requested participant with votes on the requested prompts, in request order; a hidden or unknown id has none."
+          }
+        }
+      },
+      "QueryMatrixByPromptEndpoint_Output_Record": {
+        "required": [
+          "participantId",
+          "wins",
+          "losses",
+          "winVotes",
+          "lossVotes"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "wins": {
+            "type": "number",
+            "format": "double"
+          },
+          "losses": {
+            "type": "number",
+            "format": "double"
+          },
+          "winVotes": {
+            "type": "number",
+            "format": "double"
+          },
+          "lossVotes": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "QueryParticipantsByBenchmarkEndpoint_Output": {
         "required": [
           "id",
@@ -22845,6 +24130,7 @@
           "isCandidate",
           "coveredPromptCount",
           "isEvaluating",
+          "sampleCount",
           "createdAt"
         ],
         "type": "object",
@@ -22952,6 +24238,21 @@
           "isEvaluating": {
             "type": "boolean",
             "description": "True while the participant belongs to a run that is queued, running or paused."
+          },
+          "latestRunStatus": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              }
+            ],
+            "description": "The status of the most recent run evaluating the participant, or null if none has.",
+            "nullable": true
+          },
+          "sampleCount": {
+            "type": "integer",
+            "description": "How many samples the participant has.",
+            "format": "int32"
           },
           "createdAt": {
             "type": "string",
@@ -23451,6 +24752,176 @@
           }
         }
       },
+      "QuerySampleSeriesByBenchmarkEndpoint_Output": {
+        "required": [
+          "identifier",
+          "tags",
+          "cells"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier that correlates the participants' samples for this prompt."
+          },
+          "englishPrompt": {
+            "type": "string",
+            "description": "The prompt text translated to English.",
+            "nullable": true
+          },
+          "originalPrompt": {
+            "type": "string",
+            "description": "The prompt text as originally provided.",
+            "nullable": true
+          },
+          "promptAsset": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "description": "The prompt's asset, if any."
+          },
+          "tags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The prompt's tags."
+          },
+          "cells": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputCell"
+                }
+              }
+            ],
+            "description": "One cell per requested participant, in the requested order."
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputCell": {
+        "required": [
+          "participantId",
+          "samples"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputSample"
+            }
+          },
+          "latestFailure": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_OutputFailure"
+              }
+            ],
+            "nullable": true
+          },
+          "isGenerating": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputFailure": {
+        "required": [
+          "category"
+        ],
+        "type": "object",
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/SampleGenerationItemFailureCategory"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_OutputSample": {
+        "required": [
+          "id",
+          "segments"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "segments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SampleSegment"
+            }
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "votesExcluded": {
+            "type": "boolean"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "ownerMail": {
+            "type": "string",
+            "nullable": true
+          },
+          "organizationId": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "QuerySampleSeriesByBenchmarkEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuerySampleSeriesByBenchmarkEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "QueryStandingsByBenchmarkEndpoint_Output": {
         "required": [
           "items",
@@ -23878,7 +25349,8 @@
           "Failed",
           "Paused",
           "Cancelled"
-        ]
+        ],
+        "description": "The lifecycle status of a leaderboard run."
       },
       "SampleGenerationItemFailureCategory": {
         "enum": [
@@ -24081,6 +25553,7 @@
         "type": "object",
         "properties": {
           "repoName": {
+            "maxLength": 256,
             "type": "string",
             "description": "Optional target repo name. Only honored while the benchmark has never completed a sync;\n defaults to a name derived from the benchmark name.",
             "nullable": true
@@ -24449,6 +25922,7 @@
             "description": "The new name of the benchmark."
           },
           "description": {
+            "maxLength": 2000,
             "type": "string",
             "description": "Optional plain-text credit for the people or sources behind the benchmark. Limited to 2000 characters; send null\n to clear it, omit to leave it unchanged."
           },

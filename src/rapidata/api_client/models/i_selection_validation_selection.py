@@ -15,8 +15,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,9 +27,11 @@ class ISelectionValidationSelection(LazyValidatedModel):
     ISelectionValidationSelection
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    amount: StrictInt
+    amount: Optional[StrictInt] = None
+    effort_budget: Optional[StrictInt] = Field(default=None, alias="effortBudget")
+    effort_weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="effortWeight")
     validation_set_id: StrictStr = Field(alias="validationSetId")
-    __properties: ClassVar[List[str]] = ["_t", "amount", "validationSetId"]
+    __properties: ClassVar[List[str]] = ["_t", "amount", "effortBudget", "effortWeight", "validationSetId"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -73,6 +75,21 @@ class ISelectionValidationSelection(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # set to None if amount (nullable) is None
+        # and model_fields_set contains the field
+        if self.amount is None and "amount" in self.model_fields_set:
+            _dict['amount'] = None
+
+        # set to None if effort_budget (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_budget is None and "effort_budget" in self.model_fields_set:
+            _dict['effortBudget'] = None
+
+        # set to None if effort_weight (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_weight is None and "effort_weight" in self.model_fields_set:
+            _dict['effortWeight'] = None
+
         return _dict
 
     @classmethod
@@ -87,6 +104,8 @@ class ISelectionValidationSelection(LazyValidatedModel):
         _data = {
             "_t": obj.get("_t"),
             "amount": obj.get("amount"),
+            "effortBudget": obj.get("effortBudget"),
+            "effortWeight": obj.get("effortWeight"),
             "validationSetId": obj.get("validationSetId")
         }
         try:

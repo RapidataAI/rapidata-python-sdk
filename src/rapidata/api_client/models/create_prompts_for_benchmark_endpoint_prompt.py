@@ -30,11 +30,11 @@ class CreatePromptsForBenchmarkEndpointPrompt(LazyValidatedModel):
     CreatePromptsForBenchmarkEndpointPrompt
     """ # noqa: E501
     identifier: StrictStr
+    sort_index: Optional[StrictInt] = Field(default=None, alias="sortIndex")
     segments: List[PromptSegmentInput]
     tags: Optional[List[Tag]] = None
     origin: Optional[Origin] = None
-    sort_index: Optional[StrictInt] = Field(default=None, alias="sortIndex")
-    __properties: ClassVar[List[str]] = ["identifier", "segments", "tags", "origin", "sortIndex"]
+    __properties: ClassVar[List[str]] = ["identifier", "sortIndex", "segments", "tags", "origin"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -88,6 +88,11 @@ class CreatePromptsForBenchmarkEndpointPrompt(LazyValidatedModel):
         # override the default output from pydantic by calling `to_dict()` of origin
         if self.origin:
             _dict['origin'] = self.origin.to_dict()
+        # set to None if sort_index (nullable) is None
+        # and model_fields_set contains the field
+        if self.sort_index is None and "sort_index" in self.model_fields_set:
+            _dict['sortIndex'] = None
+
         # set to None if tags (nullable) is None
         # and model_fields_set contains the field
         if self.tags is None and "tags" in self.model_fields_set:
@@ -97,11 +102,6 @@ class CreatePromptsForBenchmarkEndpointPrompt(LazyValidatedModel):
         # and model_fields_set contains the field
         if self.origin is None and "origin" in self.model_fields_set:
             _dict['origin'] = None
-
-        # set to None if sort_index (nullable) is None
-        # and model_fields_set contains the field
-        if self.sort_index is None and "sort_index" in self.model_fields_set:
-            _dict['sortIndex'] = None
 
         return _dict
 
@@ -116,10 +116,10 @@ class CreatePromptsForBenchmarkEndpointPrompt(LazyValidatedModel):
 
         _data = {
             "identifier": obj.get("identifier"),
+            "sortIndex": obj.get("sortIndex"),
             "segments": [PromptSegmentInput.from_dict(_item) for _item in obj["segments"]] if obj.get("segments") is not None else None,
             "tags": [Tag.from_dict(_item) for _item in obj["tags"]] if obj.get("tags") is not None else None,
-            "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None,
-            "sortIndex": obj.get("sortIndex")
+            "origin": Origin.from_dict(obj["origin"]) if obj.get("origin") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)

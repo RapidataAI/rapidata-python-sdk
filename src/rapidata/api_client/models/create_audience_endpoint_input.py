@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.existing_asset_input import ExistingAssetInput
 from rapidata.api_client.models.i_audience_filter import IAudienceFilter
 from rapidata.api_client.models.i_graduation_rule import IGraduationRule
@@ -31,7 +32,7 @@ class CreateAudienceEndpointInput(LazyValidatedModel):
     CreateAudienceEndpointInput
     """ # noqa: E501
     name: StrictStr = Field(description="The name to give the newly created audience.")
-    description: Optional[StrictStr] = Field(default=None, description="An optional markdown-supported description of the audience's purpose.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="An optional markdown-supported description of the audience's purpose.")
     filters: Optional[List[IAudienceFilter]] = None
     graduation_rule: Optional[IGraduationRule] = Field(default=None, description="How users graduate into this audience — either a score-threshold rule or a  task-accuracy rule (\"solve N tasks at X accuracy\"). When omitted, new audiences  default to a task-accuracy rule (0.75 accuracy over 10 tasks).", alias="graduationRule")
     accelerate_graduation: Optional[StrictBool] = Field(default=None, description="Whether to invite annotators who already qualified on the same examples or the same kind  of task into a shorter admission trial when recruiting starts. Defaults to false.", alias="accelerateGraduation")

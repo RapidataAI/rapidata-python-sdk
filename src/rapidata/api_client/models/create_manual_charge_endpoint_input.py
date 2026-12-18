@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from uuid import UUID
 from rapidata.api_client.models.manual_charge_reason import ManualChargeReason
 from pydantic import ValidationError
@@ -28,15 +29,15 @@ class CreateManualChargeEndpointInput(LazyValidatedModel):
     """
     CreateManualChargeEndpointInput
     """ # noqa: E501
-    name: StrictStr = Field(description="The name of the manual charge.")
+    name: Annotated[str, Field(strict=True, max_length=512)] = Field(description="The name of the manual charge.")
     billing_period_id: StrictStr = Field(description="The billing period to add the charge to.", alias="billingPeriodId")
     organization_id: StrictStr = Field(description="The organization the charge is billed to.", alias="organizationId")
     customer_id: Optional[UUID] = Field(default=None, description="The member the charge is recorded against, for auditability. Optional — omit it for a  charge that belongs to the organization as a whole rather than to one of its members.", alias="customerId")
-    customer_mail: Optional[StrictStr] = Field(default=None, description="The email address of the member named by CustomerId.", alias="customerMail")
+    customer_mail: Optional[Annotated[str, Field(strict=True, max_length=256)]] = Field(default=None, description="The email address of the member named by CustomerId.", alias="customerMail")
     quantity: Optional[StrictInt] = Field(default=None, description="The number of units billed. The charge total is Quantity × UnitPrice, and the  invoice line shows the unit breakdown.")
     unit_price: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The price per unit. Positive for fees, negative for refunds.", alias="unitPrice")
     reason: ManualChargeReason = Field(description="The reason for the manual charge.")
-    comment: Optional[StrictStr] = Field(default=None, description="An optional comment describing the charge.")
+    comment: Optional[Annotated[str, Field(strict=True, max_length=1024)]] = Field(default=None, description="An optional comment describing the charge.")
     __properties: ClassVar[List[str]] = ["name", "billingPeriodId", "organizationId", "customerId", "customerMail", "quantity", "unitPrice", "reason", "comment"]
 
     # model_config is inherited from LazyValidatedModel

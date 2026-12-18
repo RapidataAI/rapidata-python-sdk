@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.hugging_face_sample_media_mode import HuggingFaceSampleMediaMode
 from rapidata.api_client.models.hugging_face_segment_export import HuggingFaceSegmentExport
 from pydantic import ValidationError
@@ -28,7 +29,7 @@ class StartBenchmarkHuggingFaceSyncEndpointInput(LazyValidatedModel):
     """
     StartBenchmarkHuggingFaceSyncEndpointInput
     """ # noqa: E501
-    repo_name: Optional[StrictStr] = Field(default=None, description="Optional target repo name. Only honored while the benchmark has never completed a sync;  defaults to a name derived from the benchmark name.", alias="repoName")
+    repo_name: Optional[Annotated[str, Field(strict=True, max_length=256)]] = Field(default=None, description="Optional target repo name. Only honored while the benchmark has never completed a sync;  defaults to a name derived from the benchmark name.", alias="repoName")
     sample_media_mode: Optional[HuggingFaceSampleMediaMode] = Field(default=None, description="How the two compared sample columns are represented. Null keeps the stored value;  defaults to Auto on the first sync.", alias="sampleMediaMode")
     segment_exports: Optional[List[HuggingFaceSegmentExport]] = Field(default=None, alias="segmentExports")
     sample_segment_exports: Optional[List[HuggingFaceSegmentExport]] = Field(default=None, alias="sampleSegmentExports")

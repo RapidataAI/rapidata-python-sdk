@@ -15,8 +15,8 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr, field_validator
+from typing import Any, ClassVar, Dict, List, Optional, Union
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -30,7 +30,8 @@ class ICampaignSelectionValidationSelection(LazyValidatedModel):
     validation_set_id: StrictStr = Field(alias="validationSetId")
     amount: Optional[StrictInt] = None
     effort_budget: Optional[StrictInt] = Field(default=None, alias="effortBudget")
-    __properties: ClassVar[List[str]] = ["_t", "validationSetId", "amount", "effortBudget"]
+    effort_weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, alias="effortWeight")
+    __properties: ClassVar[List[str]] = ["_t", "validationSetId", "amount", "effortBudget", "effortWeight"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -84,6 +85,11 @@ class ICampaignSelectionValidationSelection(LazyValidatedModel):
         if self.effort_budget is None and "effort_budget" in self.model_fields_set:
             _dict['effortBudget'] = None
 
+        # set to None if effort_weight (nullable) is None
+        # and model_fields_set contains the field
+        if self.effort_weight is None and "effort_weight" in self.model_fields_set:
+            _dict['effortWeight'] = None
+
         return _dict
 
     @classmethod
@@ -99,7 +105,8 @@ class ICampaignSelectionValidationSelection(LazyValidatedModel):
             "_t": obj.get("_t"),
             "validationSetId": obj.get("validationSetId"),
             "amount": obj.get("amount"),
-            "effortBudget": obj.get("effortBudget")
+            "effortBudget": obj.get("effortBudget"),
+            "effortWeight": obj.get("effortWeight")
         }
         try:
             _obj = cls.model_validate(_data)

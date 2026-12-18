@@ -15,6 +15,7 @@ import json
 import pprint
 from pydantic import BaseModel, ConfigDict, Field, StrictStr, ValidationError, field_validator
 from typing import Any, List, Optional
+from rapidata.api_client.models.get_campaign_by_id_endpoint_i_campaign_details_get_campaign_by_id_endpoint_composition_campaign_details import GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails
 from rapidata.api_client.models.get_campaign_by_id_endpoint_i_campaign_details_get_campaign_by_id_endpoint_program_campaign_details import GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails
 from rapidata.api_client.models.get_campaign_by_id_endpoint_i_campaign_details_get_campaign_by_id_endpoint_routed_campaign_details import GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails
 from pydantic import StrictStr, Field
@@ -22,7 +23,7 @@ from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-GETCAMPAIGNBYIDENDPOINTICAMPAIGNDETAILS_ONE_OF_SCHEMAS = ["GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails"]
+GETCAMPAIGNBYIDENDPOINTICAMPAIGNDETAILS_ONE_OF_SCHEMAS = ["GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails"]
 
 class GetCampaignByIdEndpointICampaignDetails(LazyValidatedModel):
     """
@@ -32,8 +33,10 @@ class GetCampaignByIdEndpointICampaignDetails(LazyValidatedModel):
     oneof_schema_1_validator: Optional[GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails] = None
     # data type: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails
     oneof_schema_2_validator: Optional[GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails] = None
-    actual_instance: Optional[Union[GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails]] = None
-    one_of_schemas: Set[str] = { "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails" }
+    # data type: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails
+    oneof_schema_3_validator: Optional[GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails] = None
+    actual_instance: Optional[Union[GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails]] = None
+    one_of_schemas: Set[str] = { "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails", "GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails" }
 
     # model_config is inherited from LazyValidatedModel
 
@@ -66,12 +69,17 @@ class GetCampaignByIdEndpointICampaignDetails(LazyValidatedModel):
             error_messages.append(f"Error! Input type `{type(v)}` is not `GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails`")
         else:
             match += 1
+        # validate data type: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails
+        if not isinstance(v, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails`")
+        else:
+            match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -98,13 +106,19 @@ class GetCampaignByIdEndpointICampaignDetails(LazyValidatedModel):
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
+        # deserialize data into GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails
+        try:
+            instance.actual_instance = GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into GetCampaignByIdEndpointICampaignDetails with oneOf schemas: GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -118,7 +132,7 @@ class GetCampaignByIdEndpointICampaignDetails(LazyValidatedModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointCompositionCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointProgramCampaignDetails, GetCampaignByIdEndpointICampaignDetailsGetCampaignByIdEndpointRoutedCampaignDetails]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

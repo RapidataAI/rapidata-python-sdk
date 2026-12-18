@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Rapid API",
     "description": "The API for the Rapidata Rapid service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -59,7 +59,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -151,6 +151,84 @@
             "description": "Forbidden"
           }
         }
+      }
+    },
+    "/rapid/{rapidId}/partial-responses": {
+      "get": {
+        "tags": [
+          "CustomerRapid"
+        ],
+        "summary": "Gets live partial responses for a rapid.",
+        "description": "Returns responses last updated at least 180 seconds ago.",
+        "parameters": [
+          {
+            "name": "rapidId",
+            "in": "path",
+            "description": "The rapid to get partial responses for.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetPartialResponsesForRapidEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "job:read"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
       }
     },
     "/rapid/{rapidId}/responses": {
@@ -982,7 +1060,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -1023,7 +1101,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -1070,7 +1148,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -1126,7 +1204,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -1283,7 +1361,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -1373,7 +1451,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:admin"
+              "platform:write"
             ]
           }
         ]
@@ -1474,7 +1552,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -1863,7 +1941,7 @@
         "security": [
           {
             "OpenIdConnect": [
-              "platform:viewer"
+              "platform:read"
             ]
           }
         ]
@@ -1892,6 +1970,46 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/ReportRapidEndpoint_Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        }
+      }
+    },
+    "/rapid/response/partial": {
+      "post": {
+        "tags": [
+          "UserRapid"
+        ],
+        "summary": "Saves an in-progress partial answer for an open rapid.",
+        "requestBody": {
+          "description": "The partial answer and client ordering metadata.",
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SavePartialResponseEndpoint_Input"
               }
             }
           },
@@ -2693,6 +2811,7 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 100,
             "type": "string",
             "description": "The identifier of the demographic classification."
           },
@@ -2725,6 +2844,7 @@
             "description": "An optional asset to associate with the rapid."
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "An optional text context to show to the user.",
             "nullable": true
@@ -2759,10 +2879,12 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 200,
             "type": "string",
             "description": "The human-readable key used to look up the text from translations."
           },
           "englishText": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The English source text that all translations derive from."
           }
@@ -2905,6 +3027,97 @@
           "gender": {
             "type": "string",
             "nullable": true
+          }
+        }
+      },
+      "GetPartialResponsesForRapidEndpoint_Output": {
+        "required": [
+          "id",
+          "userId",
+          "result",
+          "createdAt",
+          "updatedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The id of the partial response."
+          },
+          "userId": {
+            "type": "string",
+            "description": "The pseudonymized id of the user that produced the partial response."
+          },
+          "country": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Country"
+              }
+            ],
+            "description": "The country of the user that produced the partial response.",
+            "nullable": true
+          },
+          "language": {
+            "type": "string",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Language"
+              }
+            ],
+            "description": "The language of the user that produced the partial response.",
+            "nullable": true
+          },
+          "result": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/IRapidResult"
+              }
+            ],
+            "description": "The latest validated partial answer submitted by the user."
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "When the partial response was first recorded.",
+            "format": "date-time"
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "When the partial response was last updated.",
+            "format": "date-time"
+          }
+        }
+      },
+      "GetPartialResponsesForRapidEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetPartialResponsesForRapidEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -3266,6 +3479,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3314,6 +3528,7 @@
           "name",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3334,8 +3549,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -3344,6 +3558,7 @@
           "assets",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3367,8 +3582,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -3377,6 +3591,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3397,8 +3612,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -3409,6 +3623,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3436,6 +3651,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3458,6 +3674,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3543,6 +3760,7 @@
           "classification",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3560,6 +3778,7 @@
           "count",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3578,6 +3797,7 @@
           "fileType",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3594,6 +3814,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3634,6 +3855,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3656,6 +3878,7 @@
           "y",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3678,6 +3901,7 @@
           "originalFilename",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3695,6 +3919,7 @@
           "url",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3714,6 +3939,7 @@
           "hasSubtitles",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3737,6 +3963,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3755,6 +3982,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3808,6 +4036,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3825,6 +4054,7 @@
           "options",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3845,6 +4075,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3923,6 +4154,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -3971,6 +4203,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -3982,6 +4218,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4024,6 +4261,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4035,6 +4276,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4077,6 +4319,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4088,6 +4334,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4130,6 +4377,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4141,6 +4392,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4183,6 +4435,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4194,6 +4450,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4236,6 +4493,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4248,6 +4509,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4296,6 +4558,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4308,6 +4574,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4323,6 +4590,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/OpenRapid_IInput"
             }
+          },
+          "allowPartialResponses": {
+            "type": "boolean"
           },
           "asset": {
             "$ref": "#/components/schemas/IAsset"
@@ -4356,6 +4626,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4421,6 +4695,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4439,6 +4714,7 @@
           "title",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4462,6 +4738,7 @@
           "criteria",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4479,6 +4756,7 @@
           "question",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4503,6 +4781,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4520,6 +4799,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4538,6 +4818,7 @@
           "classes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4562,6 +4843,7 @@
           "inputs",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4577,6 +4859,9 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
+          },
+          "allowPartialResponses": {
+            "type": "boolean"
           }
         }
       },
@@ -4585,6 +4870,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4602,6 +4888,7 @@
           "target",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4620,6 +4907,7 @@
           "transcription",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4646,6 +4934,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4688,6 +4977,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4758,6 +5051,7 @@
           "category",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4779,6 +5073,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4802,6 +5097,7 @@
           "rapidId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4826,6 +5122,7 @@
           "answer",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4847,6 +5144,7 @@
           "lines",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4871,6 +5169,7 @@
           "coordinates",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4895,6 +5194,7 @@
           "classifications",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4919,6 +5219,7 @@
           "answer",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4938,6 +5239,7 @@
           "shapes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4962,6 +5264,7 @@
           "timestamps",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -4986,6 +5289,7 @@
           "rapidId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5004,6 +5308,7 @@
           "selectedWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5030,6 +5335,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5045,6 +5351,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           },
           "context": {
             "type": "object",
@@ -5084,6 +5394,7 @@
           "id",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5132,6 +5443,10 @@
           },
           "reportViewed": {
             "type": "boolean"
+          },
+          "effort": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -5175,6 +5490,7 @@
           "ambiguityThreshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5200,6 +5516,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5238,6 +5555,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5253,6 +5571,7 @@
           "maxVotes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5276,6 +5595,7 @@
           "threshold",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5319,6 +5639,7 @@
           "categoryTallies",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5339,6 +5660,7 @@
           "winnerTallies",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5424,6 +5746,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5447,6 +5770,7 @@
           "yMax",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5477,6 +5801,7 @@
           "correctCategories",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5497,6 +5822,7 @@
           "winnerId",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5513,6 +5839,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5526,6 +5853,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5540,6 +5868,7 @@
           "boundingBoxes",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5568,6 +5897,7 @@
           "correctCombinations",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5591,6 +5921,7 @@
           "classifications",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5610,6 +5941,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5624,6 +5956,7 @@
           "validRanges",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5643,6 +5976,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -5657,6 +5991,7 @@
           "correctWords",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6087,6 +6422,7 @@
           "asset",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6104,6 +6440,7 @@
           "options",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6124,6 +6461,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -6725,6 +7063,46 @@
           }
         }
       },
+      "SavePartialResponseEndpoint_Input": {
+        "required": [
+          "rapidId",
+          "sessionIndex",
+          "clientInstanceId",
+          "clientStartedAt",
+          "revision",
+          "answer"
+        ],
+        "type": "object",
+        "properties": {
+          "rapidId": {
+            "type": "string",
+            "description": "The identifier of the open rapid being answered."
+          },
+          "sessionIndex": {
+            "type": "integer",
+            "description": "The session index of the rapid in the current session.",
+            "format": "int32"
+          },
+          "clientInstanceId": {
+            "type": "string",
+            "description": "Client-generated identifier for one render instance of the rapid.",
+            "format": "uuid"
+          },
+          "clientStartedAt": {
+            "type": "string",
+            "description": "When this client render instance started.",
+            "format": "date-time"
+          },
+          "revision": {
+            "type": "integer",
+            "description": "Monotonically increasing save revision within this client render instance.",
+            "format": "int64"
+          },
+          "answer": {
+            "description": "The current partial answer JSON object."
+          }
+        }
+      },
       "ScrubTruth_ScrubRange": {
         "required": [
           "start",
@@ -6898,10 +7276,12 @@
         "type": "object",
         "properties": {
           "key": {
+            "maxLength": 200,
             "type": "string",
             "description": "The new key for the global text entry."
           },
           "englishText": {
+            "maxLength": 2000,
             "type": "string",
             "description": "The new English source text for the global text entry."
           }
@@ -6911,12 +7291,14 @@
         "type": "object",
         "properties": {
           "truth": {
-            "allOf": [
+            "type": "object",
+            "oneOf": [
               {
                 "$ref": "#/components/schemas/IValidationTruth"
               }
             ],
-            "description": "The truth for the validation rapid."
+            "description": "The truth for the validation rapid; null clears it.",
+            "nullable": true
           },
           "explanation": {
             "type": "string",
@@ -6924,6 +7306,7 @@
             "nullable": true
           },
           "context": {
+            "maxLength": 500,
             "type": "string",
             "description": "An optional text context to show the user.",
             "nullable": true

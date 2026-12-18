@@ -18,7 +18,7 @@ from typing_extensions import Self
 
 class RunStatus(str, Enum):
     """
-    RunStatus
+    The lifecycle status of a leaderboard run.
     """
 
     """

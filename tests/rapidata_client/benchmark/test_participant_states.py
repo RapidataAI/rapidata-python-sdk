@@ -49,7 +49,7 @@ _RECORDED_PARTICIPANTS = """
    "cost": null, "costUnit": null,
    "logo": "https://assets.rapidata.ai/2e748b54-6f54-41d2-9c7b-07ed2d6f85d1.png",
    "status": "Deprecated", "isDeprecated": true, "votesExcluded": true, "isPublic": true,
-   "isCandidate": false, "coveredPromptCount": 600, "isEvaluating": false,
+   "isCandidate": false, "coveredPromptCount": 600, "isEvaluating": false, "sampleCount": 600,
    "createdAt": "2026-09-03T11:59:01.102261+00:00"}
 ]}
 """

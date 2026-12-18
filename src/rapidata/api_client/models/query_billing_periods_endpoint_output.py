@@ -19,6 +19,8 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.billing_period_status import BillingPeriodStatus
+from rapidata.api_client.models.query_billing_periods_endpoint_output_invoice import QueryBillingPeriodsEndpointOutputInvoice
+from rapidata.api_client.models.query_billing_periods_endpoint_output_volume_discount import QueryBillingPeriodsEndpointOutputVolumeDiscount
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -30,6 +32,7 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
     """ # noqa: E501
     id: StrictStr = Field(description="The billing period ID.")
     organization_id: StrictStr = Field(description="The organization the billing period belongs to.", alias="organizationId")
+    organization_name: Optional[StrictStr] = Field(default=None, description="The organization's name; null without organization:read, on other organizations' rows without customer list access, or when unresolved.", alias="organizationName")
     start_date: datetime = Field(description="The start date of the billing period.", alias="startDate")
     end_date: datetime = Field(description="The end date of the billing period.", alias="endDate")
     status: BillingPeriodStatus = Field(description="The status of the billing period.")
@@ -39,7 +42,9 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
     settled_at: Optional[datetime] = Field(default=None, description="When the period was last settled.", alias="settledAt")
     settlement_stale: StrictBool = Field(description="Whether a billing input changed after the settlement amounts were computed.", alias="settlementStale")
     created_at: datetime = Field(description="The date the billing period was created.", alias="createdAt")
-    __properties: ClassVar[List[str]] = ["id", "organizationId", "startDate", "endDate", "status", "netInvoiceableAmount", "voucherCoverage", "settlementCurrency", "settledAt", "settlementStale", "createdAt"]
+    latest_invoice: Optional[QueryBillingPeriodsEndpointOutputInvoice] = Field(default=None, description="The period's most recently created invoice; null when it has none, was not requested, or is another organization's without invoice list access.", alias="latestInvoice")
+    volume_discounts: Optional[List[QueryBillingPeriodsEndpointOutputVolumeDiscount]] = Field(default=None, alias="volumeDiscounts")
+    __properties: ClassVar[List[str]] = ["id", "organizationId", "organizationName", "startDate", "endDate", "status", "netInvoiceableAmount", "voucherCoverage", "settlementCurrency", "settledAt", "settlementStale", "createdAt", "latestInvoice", "volumeDiscounts"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -76,6 +81,21 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
+        # override the default output from pydantic by calling `to_dict()` of latest_invoice
+        if self.latest_invoice:
+            _dict['latestInvoice'] = self.latest_invoice.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of each item in volume_discounts (list)
+        _items = []
+        if self.volume_discounts:
+            for _item_volume_discounts in self.volume_discounts:
+                if _item_volume_discounts:
+                    _items.append(_item_volume_discounts.to_dict())
+            _dict['volumeDiscounts'] = _items
+        # set to None if organization_name (nullable) is None
+        # and model_fields_set contains the field
+        if self.organization_name is None and "organization_name" in self.model_fields_set:
+            _dict['organizationName'] = None
+
         # set to None if net_invoiceable_amount (nullable) is None
         # and model_fields_set contains the field
         if self.net_invoiceable_amount is None and "net_invoiceable_amount" in self.model_fields_set:
@@ -96,6 +116,11 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
         if self.settled_at is None and "settled_at" in self.model_fields_set:
             _dict['settledAt'] = None
 
+        # set to None if volume_discounts (nullable) is None
+        # and model_fields_set contains the field
+        if self.volume_discounts is None and "volume_discounts" in self.model_fields_set:
+            _dict['volumeDiscounts'] = None
+
         return _dict
 
     @classmethod
@@ -110,6 +135,7 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
         _data = {
             "id": obj.get("id"),
             "organizationId": obj.get("organizationId"),
+            "organizationName": obj.get("organizationName"),
             "startDate": obj.get("startDate"),
             "endDate": obj.get("endDate"),
             "status": obj.get("status"),
@@ -118,7 +144,9 @@ class QueryBillingPeriodsEndpointOutput(LazyValidatedModel):
             "settlementCurrency": obj.get("settlementCurrency"),
             "settledAt": obj.get("settledAt"),
             "settlementStale": obj.get("settlementStale"),
-            "createdAt": obj.get("createdAt")
+            "createdAt": obj.get("createdAt"),
+            "latestInvoice": QueryBillingPeriodsEndpointOutputInvoice.from_dict(obj["latestInvoice"]) if obj.get("latestInvoice") is not None else None,
+            "volumeDiscounts": [QueryBillingPeriodsEndpointOutputVolumeDiscount.from_dict(_item) for _item in obj["volumeDiscounts"]] if obj.get("volumeDiscounts") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)

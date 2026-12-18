@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictStr
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.create_experiment_endpoint_split import CreateExperimentEndpointSplit
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from pydantic import ValidationError
@@ -28,8 +29,8 @@ class CreateExperimentEndpointInput(LazyValidatedModel):
     """
     CreateExperimentEndpointInput
     """ # noqa: E501
-    name: StrictStr = Field(description="Human-readable name.")
-    description: StrictStr = Field(description="Human-readable description of the hypothesis.")
+    name: Annotated[str, Field(strict=True, max_length=100)] = Field(description="Human-readable name.")
+    description: Annotated[str, Field(strict=True, max_length=1000)] = Field(description="Human-readable description of the hypothesis.")
     treatment_flags: List[FeatureFlag] = Field(alias="treatmentFlags")
     control_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="controlFlags")
     split: CreateExperimentEndpointSplit = Field(description="The traffic split; the salt is generated server-side.")

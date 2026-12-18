@@ -3,11 +3,11 @@
   "info": {
     "title": "Rapidata Dataset API",
     "description": "The API for the Rapidata Dataset service",
-    "version": "2026.12.03.1005-c97e91a"
+    "version": "2026.12.16.1632-b0dc912"
   },
   "servers": [
     {
-      "url": "https://api.rabbitdata.ch/"
+      "url": "https://api.rabbitdata.ch"
     }
   ],
   "paths": {
@@ -886,6 +886,7 @@
         "type": "object",
         "properties": {
           "question": {
+            "maxLength": 1000,
             "type": "string"
           }
         }
@@ -1292,6 +1293,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1340,6 +1342,7 @@
           "name",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1360,8 +1363,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -1370,6 +1372,7 @@
           "assets",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1393,8 +1396,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -1403,6 +1405,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1423,8 +1426,7 @@
             "nullable": true
           },
           "identifier": {
-            "type": "string",
-            "nullable": true
+            "type": "string"
           }
         }
       },
@@ -1435,6 +1437,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1462,6 +1465,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1484,6 +1488,7 @@
           "identifier",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1569,6 +1574,7 @@
           "classification",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1586,6 +1592,7 @@
           "count",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1604,6 +1611,7 @@
           "fileType",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1620,6 +1628,7 @@
         "required": [
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1660,6 +1669,7 @@
           "visibilities",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1682,6 +1692,7 @@
           "y",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1704,6 +1715,7 @@
           "originalFilename",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1721,6 +1733,7 @@
           "url",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1740,6 +1753,7 @@
           "hasSubtitles",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1763,6 +1777,7 @@
           "text",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [
@@ -1781,6 +1796,7 @@
           "duration",
           "_t"
         ],
+        "type": "object",
         "properties": {
           "_t": {
             "enum": [

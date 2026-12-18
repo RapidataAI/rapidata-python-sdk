@@ -15,8 +15,9 @@ import pprint
 import re  # noqa: F401
 import json
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,8 +27,8 @@ class UpdateSignalEndpointInput(LazyValidatedModel):
     """
     UpdateSignalEndpointInput
     """ # noqa: E501
-    name: Optional[StrictStr] = Field(default=None, description="The new name of the signal.")
-    description: Optional[StrictStr] = Field(default=None, description="The new description; pass null to clear it.")
+    name: Optional[Annotated[str, Field(strict=True, max_length=200)]] = Field(default=None, description="The new name of the signal.")
+    description: Optional[Annotated[str, Field(strict=True, max_length=2000)]] = Field(default=None, description="The new description; pass null to clear it.")
     interval_seconds: Optional[StrictInt] = Field(default=None, description="The new cadence in seconds. Minimum 60.", alias="intervalSeconds")
     __properties: ClassVar[List[str]] = ["name", "description", "intervalSeconds"]
 

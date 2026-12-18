@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from typing_extensions import Annotated
 from rapidata.api_client.models.aggregator_type import AggregatorType
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.i_order_workflow_input import IOrderWorkflowInput
@@ -34,7 +35,7 @@ class CreateOrder(LazyValidatedModel):
     """
     This model is used to create a simple order
     """ # noqa: E501
-    order_name: StrictStr = Field(description="The name is used as an identifier for an order and can be freely chosen.", alias="orderName")
+    order_name: Annotated[str, Field(strict=True, max_length=2048)] = Field(description="The name is used as an identifier for an order and can be freely chosen.", alias="orderName")
     workflow: IOrderWorkflowInput = Field(description="The workflow helps to determine the tasks that need to be completed by the users.")
     referee: IReferee = Field(description="The referee is used to determine how many votes will be collected.")
     aggregator: Optional[AggregatorType] = Field(default=None, description="The aggregator is used to determine how the data will be aggregated. The default behavior is enough for most cases")

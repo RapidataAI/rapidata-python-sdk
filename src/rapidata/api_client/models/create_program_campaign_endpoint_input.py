@@ -33,9 +33,10 @@ class CreateProgramCampaignEndpointInput(LazyValidatedModel):
     nodes: Dict[str, IProgramNode] = Field(description="The program's decision graph, keyed by node id.")
     max_rapids: StrictInt = Field(description="The session ends after this many counted responses.", alias="maxRapids")
     max_duration_seconds: StrictInt = Field(description="The session ends after this many seconds.", alias="maxDurationSeconds")
+    max_effort: Optional[StrictInt] = Field(default=None, description="Optional effort cap for the session; when unset, the session's effort budget applies.", alias="maxEffort")
     routing_id: Optional[StrictStr] = Field(default=None, description="The routing that owns the work; its completion moves the campaign to analysis.", alias="routingId")
     experiment_id: Optional[StrictStr] = Field(default=None, description="The A/B experiment that splits the campaign's sessions into control and treatment.", alias="experimentId")
-    __properties: ClassVar[List[str]] = ["name", "priority", "rootNodeId", "nodes", "maxRapids", "maxDurationSeconds", "routingId", "experimentId"]
+    __properties: ClassVar[List[str]] = ["name", "priority", "rootNodeId", "nodes", "maxRapids", "maxDurationSeconds", "maxEffort", "routingId", "experimentId"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -79,6 +80,11 @@ class CreateProgramCampaignEndpointInput(LazyValidatedModel):
                 if self.nodes[_key_nodes]:
                     _field_dict[_key_nodes] = self.nodes[_key_nodes].to_dict()
             _dict['nodes'] = _field_dict
+        # set to None if max_effort (nullable) is None
+        # and model_fields_set contains the field
+        if self.max_effort is None and "max_effort" in self.model_fields_set:
+            _dict['maxEffort'] = None
+
         # set to None if routing_id (nullable) is None
         # and model_fields_set contains the field
         if self.routing_id is None and "routing_id" in self.model_fields_set:
@@ -112,6 +118,7 @@ class CreateProgramCampaignEndpointInput(LazyValidatedModel):
             else None,
             "maxRapids": obj.get("maxRapids"),
             "maxDurationSeconds": obj.get("maxDurationSeconds"),
+            "maxEffort": obj.get("maxEffort"),
             "routingId": obj.get("routingId"),
             "experimentId": obj.get("experimentId")
         }

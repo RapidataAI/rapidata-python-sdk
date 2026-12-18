@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
+from typing_extensions import Annotated
 from rapidata.api_client.models.feature_flag import FeatureFlag
 from rapidata.api_client.models.pid_batch_mode import PidBatchMode
 from pydantic import ValidationError
@@ -29,7 +30,7 @@ class UpdateConfigEndpointInput(LazyValidatedModel):
     UpdateConfigEndpointInput
     """ # noqa: E501
     audience_id: Optional[StrictStr] = Field(default=None, description="Optional audience ID. When provided, the flow will only serve items to users in this audience. Set to null to remove the audience restriction.", alias="audienceId")
-    criteria: Optional[StrictStr] = Field(default=None, description="The ranking criteria used to compare items.")
+    criteria: Optional[Annotated[str, Field(strict=True, max_length=256)]] = Field(default=None, description="The ranking criteria used to compare items.")
     starting_elo: Optional[StrictInt] = Field(default=None, description="Initial Elo rating for new items.", alias="startingElo")
     min_responses: Optional[StrictInt] = Field(default=None, description="Minimum number of responses per comparison.", alias="minResponses")
     max_responses: Optional[StrictInt] = Field(default=None, description="Maximum number of responses per comparison.", alias="maxResponses")

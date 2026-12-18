@@ -48,6 +48,7 @@ _API_IMPORTS = {
     "ExamplesApi": "rapidata.api_client.api.examples_api",
     "ExperimentApi": "rapidata.api_client.api.experiment_api",
     "ExternalAudienceApi": "rapidata.api_client.api.external_audience_api",
+    "ExternalGroupsApi": "rapidata.api_client.api.external_groups_api",
     "ExternalServicePricesApi": "rapidata.api_client.api.external_service_prices_api",
     "FaucetApi": "rapidata.api_client.api.faucet_api",
     "FeedbackApi": "rapidata.api_client.api.feedback_api",
