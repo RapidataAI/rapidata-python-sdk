@@ -28,6 +28,8 @@ import warnings
 if TYPE_CHECKING:
     from rapidata.rapidata_client.job.rapidata_job import RapidataJob
     from rapidata.rapidata_client.referee import Referee
+    from rapidata.rapidata_client.job.open_inputs import OpenInput
+    from rapidata.rapidata_client.job.rapidata_job_revision import RapidataJobRevision
 
 _DEFAULT_COMPARE_STOPPING = AdaptiveStopping()
 _COMPARE_THRESHOLD_CAP = 15
@@ -592,6 +594,104 @@ class RapidataJobManager:
                 settings=settings,
                 failure_tolerance=failure_tolerance,
             )
+
+    def create_open_job_definition(
+        self,
+        name: str,
+        instruction: str,
+        inputs: dict[str, OpenInput],
+        datapoints: (
+            list[str]
+            | list[UploadedAsset]
+            | list[str | UploadedAsset]
+            | list[list[str]]
+            | list[list[UploadedAsset]]
+            | list[list[str | UploadedAsset]]
+        ),
+        data_type: Literal["media", "text"] = "media",
+        responses_per_datapoint: int = 10,
+        contexts: list[str] | None = None,
+        media_contexts: (
+            list[list[str]]
+            | list[list[UploadedAsset]]
+            | list[list[str | UploadedAsset]]
+            | None
+        ) = None,
+        answer_options: list[list[str]] | None = None,
+        settings: Sequence[RapidataSetting] | None = None,
+        failure_tolerance: float | None = None,
+        private_metadata: list[dict[str, str]] | None = None,
+    ) -> RapidataJobRevision:
+        """Create an Open job definition whose rapid an authoring agent writes from ``instruction``.
+
+        The agent builds a custom labeling UI that shows the ``inputs`` and does what the
+        instruction asks. It keeps your segment inputs as they are and may add, change or
+        remove literal ones. Revision 1 starts in ``Authoring``: ``wait()`` on the returned
+        revision until it is ``Completed`` (about 5 to 15 minutes), then assign the
+        definition like any other. Authoring is billed once the revision completes.
+
+        Args:
+            name (str): The name of the job definition.
+            instruction (str): What the rapid should show and ask, in plain words (at most 4000 characters).
+            inputs (dict[str, AssetInput | TextInput | OptionsInput]): What the rapid reads, by input name:
+                ``AssetInput()`` for each datapoint, ``AssetInput("context_asset")`` for its media context,
+                ``TextInput(segment="context")`` for its context, ``TextInput(literal=...)`` for fixed text,
+                ``OptionsInput(literal=[...])`` for fixed options or ``OptionsInput(segment="answer_options")``
+                for ``answer_options``.
+            datapoints (list[str | UploadedAsset] | list[list[str | UploadedAsset]]): The datapoints to label;
+                an inner list shows several media per datapoint.
+            data_type (str, optional): "media" (default) or "text".
+            responses_per_datapoint (int, optional): Responses collected per datapoint. Defaults to 10.
+            contexts (list[str], optional): One text context per datapoint.
+            media_contexts (list[list[str | UploadedAsset]], optional): Media shown alongside each datapoint.
+            answer_options (list[list[str]], optional): Options per datapoint, read by ``OptionsInput(segment="answer_options")``.
+            settings (Sequence[RapidataSetting], optional): Settings for the rapids and the campaign.
+            failure_tolerance (float, optional): Fraction of datapoints allowed to fail uploading (0.0-1.0).
+                Defaults to rapidata_config.upload.failureTolerance.
+            private_metadata (list[dict[str, str]], optional): Metadata per datapoint, not shown to labelers.
+
+        Returns:
+            RapidataJobRevision: Revision 1, being authored.
+
+        Raises:
+            SpendLimitError: The organization's spend limit does not cover an authoring run.
+            PermissionError: Authoring is not enabled for your organization.
+        """
+        with tracer.start_as_current_span("JobManager.create_open_job_definition"):
+            from rapidata.rapidata_client.exceptions.authoring_errors import (
+                authoring_refusal,
+            )
+            from rapidata.rapidata_client.exceptions.rapidata_error import (
+                RapidataError,
+            )
+            from rapidata.rapidata_client.job.rapidata_job_revision import (
+                RapidataJobRevision,
+            )
+            from rapidata.rapidata_client.workflow import OpenWorkflow
+
+            workflow = OpenWorkflow(instruction=instruction, inputs=inputs)
+            datapoints_instances = DatapointsValidator.map_datapoints(
+                datapoints=datapoints,
+                contexts=contexts,
+                media_contexts=media_contexts,
+                private_metadata=private_metadata,
+                data_type=data_type,
+                answer_options=answer_options,
+            )
+            try:
+                definition = self._create_general_job_definition(
+                    name=name,
+                    workflow=workflow,
+                    datapoints=datapoints_instances,
+                    responses_per_datapoint=responses_per_datapoint,
+                    settings=settings,
+                    failure_tolerance=failure_tolerance,
+                )
+            except RapidataError as e:
+                if refusal := authoring_refusal(e, None):
+                    raise refusal from None
+                raise
+            return RapidataJobRevision(definition.id, 1, self._openapi_service)
 
     def create_select_words_job_definition(
         self,
