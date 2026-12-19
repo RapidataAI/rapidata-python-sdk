@@ -67,6 +67,7 @@ class RapidataDataset:
         self.asset_orchestrator = AssetUploadOrchestrator(openapi_service)
         # Keyed by id(); the datapoint is kept so that its id is not reused while it is listed here.
         self._sort_indices: dict[int, tuple[Datapoint, int]] = {}
+        self._created_groups: set[str] = set()
 
     def _sort_index_of(self, datapoint: Datapoint) -> int:
         """The datapoint's place in the dataset, fixed the first time it is handed to add_datapoints."""
@@ -545,7 +546,12 @@ class RapidataDataset:
         # Collect unique groups (first occurrence per group wins for context)
         groups: dict[str, tuple[str | None, list[str | UploadedAsset] | None]] = {}
         for dp in datapoints:
-            if dp.group is not None and dp.group not in groups:
+            # A retry hands datapoints of existing groups in again; the API refuses a second create.
+            if (
+                dp.group is not None
+                and dp.group not in groups
+                and dp.group not in self._created_groups
+            ):
                 groups[dp.group] = (dp.context, dp.media_context)
 
         if not groups:
@@ -569,6 +575,7 @@ class RapidataDataset:
                     ),
                 ),
             )
+            self._created_groups.add(group_id)
 
         logger.info(f"Created {len(groups)} dataset group(s)")
 
