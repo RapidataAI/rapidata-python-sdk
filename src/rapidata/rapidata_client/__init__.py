@@ -16,6 +16,9 @@ from .job import (
     JobProgress,
     RevisionInfo,
     RapidataJobRevision,
+    AssetInput,
+    TextInput,
+    OptionsInput,
     AdaptiveStopping,
     QuorumStopping,
 )
