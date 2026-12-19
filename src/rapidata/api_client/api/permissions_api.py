@@ -56,7 +56,7 @@ class PermissionsApi:
     ) -> TestPermissionsEndpointOutput:
         """Returns, per resource and in request order, the requested permissions the caller holds.
 
-        Only can_* permissions may be tested: at most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
+        At most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
 
         :param test_permissions_endpoint_input: The resources and the permissions to test on each. (required)
         :type test_permissions_endpoint_input: TestPermissionsEndpointInput
@@ -126,7 +126,7 @@ class PermissionsApi:
     ) -> ApiResponse[TestPermissionsEndpointOutput]:
         """Returns, per resource and in request order, the requested permissions the caller holds.
 
-        Only can_* permissions may be tested: at most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
+        At most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
 
         :param test_permissions_endpoint_input: The resources and the permissions to test on each. (required)
         :type test_permissions_endpoint_input: TestPermissionsEndpointInput
@@ -196,7 +196,7 @@ class PermissionsApi:
     ) -> RESTResponseType:
         """Returns, per resource and in request order, the requested permissions the caller holds.
 
-        Only can_* permissions may be tested: at most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
+        At most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.
 
         :param test_permissions_endpoint_input: The resources and the permissions to test on each. (required)
         :type test_permissions_endpoint_input: TestPermissionsEndpointInput

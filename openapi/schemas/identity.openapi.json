@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Identity API",
     "description": "The API for the Rapidata Identity service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -3129,7 +3129,7 @@
           "Permissions"
         ],
         "summary": "Returns, per resource and in request order, the requested permissions the caller holds.",
-        "description": "Only can_* permissions may be tested: at most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.",
+        "description": "At most 50 resources and 20 permissions each. 503 when permissions cannot be evaluated right now.",
         "requestBody": {
           "description": "The resources and the permissions to test on each.",
           "content": {
@@ -3297,7 +3297,7 @@
           "OpenRapids",
           "OpenRapidAuthoring"
         ],
-        "description": "The named platform-wide capability entitlements a customer can be granted. Each maps to a\n`capability` object in the authorization graph; convert to its object id with\nstring CapabilityExtensions.ToObjectId(Capability capability). Kept as a typed enum so\ncapability grants read explicitly at call sites (and, later, on endpoint contracts) instead of\npassing raw id strings around."
+        "description": "The named organization capability entitlements."
       },
       "Client": {
         "required": [

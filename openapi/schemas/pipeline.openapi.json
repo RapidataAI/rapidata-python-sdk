@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Pipeline API",
     "description": "The API for the Rapidata Pipeline service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -235,7 +235,8 @@
           "Unknown",
           "Image",
           "Video",
-          "Audio"
+          "Audio",
+          "Model3D"
         ]
       },
       "GetPipelineByIdEndpoint_Output": {

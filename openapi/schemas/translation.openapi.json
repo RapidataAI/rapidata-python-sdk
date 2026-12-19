@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Translation API",
     "description": "The API for the Rapidata Translation service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {

@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Rapid API",
     "description": "The API for the Rapidata Rapid service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -2937,7 +2937,8 @@
           "Unknown",
           "Image",
           "Video",
-          "Audio"
+          "Audio",
+          "Model3D"
         ]
       },
       "GetAllGlobalTextsEndpoint_Output": {
@@ -4591,9 +4592,6 @@
               "$ref": "#/components/schemas/OpenRapid_IInput"
             }
           },
-          "allowPartialResponses": {
-            "type": "boolean"
-          },
           "asset": {
             "$ref": "#/components/schemas/IAsset"
           },
@@ -4859,9 +4857,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
-          },
-          "allowPartialResponses": {
-            "type": "boolean"
           }
         }
       },

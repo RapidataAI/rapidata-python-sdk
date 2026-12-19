@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Validation API",
     "description": "The API for the Rapidata Validation service",
-    "version": "2026.12.16.1632-b0dc912"
+    "version": "2026.12.18.1758-064a98a"
   },
   "servers": [
     {
@@ -1980,7 +1980,8 @@
           "Unknown",
           "Image",
           "Video",
-          "Audio"
+          "Audio",
+          "Model3D"
         ]
       },
       "GetAvailableValidationSetsEndpoint_Output": {
@@ -3220,9 +3221,6 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/IOpenInput"
             }
-          },
-          "allowPartialResponses": {
-            "type": "boolean"
           }
         }
       },

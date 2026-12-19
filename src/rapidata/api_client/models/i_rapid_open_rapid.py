@@ -33,7 +33,6 @@ class IRapidOpenRapid(LazyValidatedModel):
     t: StrictStr = Field(alias="_t")
     bundle_file_name: StrictStr = Field(alias="bundleFileName")
     inputs: Dict[str, OpenRapidIInput]
-    allow_partial_responses: Optional[StrictBool] = Field(default=None, alias="allowPartialResponses")
     asset: IAsset
     context: Optional[TranslatedString] = None
     context_asset: Optional[IAsset] = Field(default=None, alias="contextAsset")
@@ -41,7 +40,7 @@ class IRapidOpenRapid(LazyValidatedModel):
     id: StrictStr
     report_viewed: Optional[StrictBool] = Field(default=None, alias="reportViewed")
     effort: Optional[StrictInt] = None
-    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs", "allowPartialResponses", "asset", "context", "contextAsset", "featureFlags", "id", "reportViewed", "effort"]
+    __properties: ClassVar[List[str]] = ["_t", "bundleFileName", "inputs", "asset", "context", "contextAsset", "featureFlags", "id", "reportViewed", "effort"]
 
     @field_validator('t')
     def t_validate_enum(cls, value):
@@ -138,7 +137,6 @@ class IRapidOpenRapid(LazyValidatedModel):
             )
             if obj.get("inputs") is not None
             else None,
-            "allowPartialResponses": obj.get("allowPartialResponses"),
             "asset": IAsset.from_dict(obj["asset"]) if obj.get("asset") is not None else None,
             "context": TranslatedString.from_dict(obj["context"]) if obj.get("context") is not None else None,
             "contextAsset": IAsset.from_dict(obj["contextAsset"]) if obj.get("contextAsset") is not None else None,

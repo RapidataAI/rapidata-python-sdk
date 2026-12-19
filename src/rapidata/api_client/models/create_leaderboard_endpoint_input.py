@@ -39,6 +39,7 @@ class CreateLeaderboardEndpointInput(LazyValidatedModel):
     rapid_spec: Optional[IBoardRapidSpec] = Field(default=None, description="The rapid the leaderboard runs its matchups on. Defaults to comparing the sample part without context.", alias="rapidSpec")
     response_budget: Optional[StrictInt] = Field(default=None, description="Responses collected per onboarded participant, not per run: a run onboarding N participants collects N times this (N − 1 on the first run), spread over its comparisons with at least minResponses each.", alias="responseBudget")
     min_responses: Optional[StrictInt] = Field(default=None, description="The minimum amount of responses that need to be collected per comparison.", alias="minResponses")
+    responses_per_match: Optional[StrictInt] = Field(default=None, description="Responses one ExpectedMajority match counts, independent of minResponses; defaults to 5 under that aggregation.", alias="responsesPerMatch")
     is_inversed: Optional[StrictBool] = Field(default=None, description="Whether the results should be inversed, selecting the worse model.", alias="isInversed")
     audience_id: Optional[StrictStr] = Field(default=None, description="Optional audience id; defaults to the global audience when unset.", alias="audienceId")
     priority: Optional[StrictInt] = Field(default=None, description="Optional priority override applied to every run's job; unset uses the default.")
@@ -47,12 +48,12 @@ class CreateLeaderboardEndpointInput(LazyValidatedModel):
     score_scale: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry  center. Defaults to 1.0; must be strictly positive.", alias="scoreScale")
     is_hidden: Optional[StrictBool] = Field(default=None, description="Whether the leaderboard should be created hidden.", alias="isHidden")
     is_excluded_from_overall: Optional[StrictBool] = Field(default=None, description="Whether this leaderboard is excluded from its benchmark's overall / combined scoreboard, making it a private experiment  of the owning organization. Defaults to false.", alias="isExcludedFromOverall")
-    vote_aggregation: Optional[VoteAggregation] = Field(default=None, description="How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,  MajorityVote collapses each to a single majority win (ties split 0.5/0.5). Defaults to AllVotes.", alias="voteAggregation")
+    vote_aggregation: Optional[VoteAggregation] = Field(default=None, description="How votes on a matchup aggregate into the stored result: AllVotes counts every vote as a matchup,  MajorityVote collapses each to a single majority win (ties split 0.5/0.5), ExpectedMajority pools votes into  matches of responsesPerMatch. Defaults to AllVotes.", alias="voteAggregation")
     included_tags: Optional[List[StrictStr]] = Field(default=None, alias="includedTags")
     excluded_tags: Optional[List[StrictStr]] = Field(default=None, alias="excludedTags")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")
     skip_initial_run: Optional[StrictBool] = Field(default=None, description="Set to true to skip the initial standings run. New participants are still compared against the whole existing  field and boost runs still work; there is just no run collecting the first responses. Defaults to false.", alias="skipInitialRun")
-    __properties: ClassVar[List[str]] = ["benchmarkId", "benchmarkName", "benchmarkDescription", "name", "instruction", "displayInstruction", "rapidSpec", "responseBudget", "minResponses", "isInversed", "audienceId", "priority", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "featureFlags", "skipInitialRun"]
+    __properties: ClassVar[List[str]] = ["benchmarkId", "benchmarkName", "benchmarkDescription", "name", "instruction", "displayInstruction", "rapidSpec", "responseBudget", "minResponses", "responsesPerMatch", "isInversed", "audienceId", "priority", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "featureFlags", "skipInitialRun"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -129,6 +130,11 @@ class CreateLeaderboardEndpointInput(LazyValidatedModel):
         if self.min_responses is None and "min_responses" in self.model_fields_set:
             _dict['minResponses'] = None
 
+        # set to None if responses_per_match (nullable) is None
+        # and model_fields_set contains the field
+        if self.responses_per_match is None and "responses_per_match" in self.model_fields_set:
+            _dict['responsesPerMatch'] = None
+
         # set to None if audience_id (nullable) is None
         # and model_fields_set contains the field
         if self.audience_id is None and "audience_id" in self.model_fields_set:
@@ -160,6 +166,7 @@ class CreateLeaderboardEndpointInput(LazyValidatedModel):
             "rapidSpec": IBoardRapidSpec.from_dict(obj["rapidSpec"]) if obj.get("rapidSpec") is not None else None,
             "responseBudget": obj.get("responseBudget"),
             "minResponses": obj.get("minResponses"),
+            "responsesPerMatch": obj.get("responsesPerMatch"),
             "isInversed": obj.get("isInversed"),
             "audienceId": obj.get("audienceId"),
             "priority": obj.get("priority"),
