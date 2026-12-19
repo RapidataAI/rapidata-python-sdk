@@ -14,7 +14,7 @@ When a coding agent imports `rapidata`, the SDK points it at the guide. To read 
 
 ```bash
 python -m rapidata skill                # print the guide
-python -m rapidata skill comparison     # task guides: comparison, classification, ranking, annotation, benchmarks, audiences, flows, signals, billing, capabilities, settings, reference
+python -m rapidata skill comparison     # task guides: comparison, classification, ranking, locate, draw, select_words, free_text, benchmarks, audiences, flows, signals, billing, capabilities, settings, reference
 ```
 
 The guide is versioned with the SDK, so it always describes the version you have installed. It is always read from the SDK and never copied into your project, so it cannot go out of date.

@@ -91,7 +91,6 @@ def test_names_table_covers_every_sdk_setting_and_filter():
 
 
 EXPECTED_MCP_GUIDES = [
-    "annotation.md",
     "audiences.md",
     "benchmark-participants.md",
     "benchmark-results.md",
@@ -100,10 +99,14 @@ EXPECTED_MCP_GUIDES = [
     "capabilities.md",
     "classification.md",
     "comparison.md",
+    "draw.md",
     "errors.md",
     "filters.md",
+    "free_text.md",
+    "locate.md",
     "ranking.md",
     "reference.md",
+    "select_words.md",
     "settings.md",
 ]
 
@@ -111,7 +114,10 @@ _MCP_GUIDE_TASKS: dict[str, set[str]] = {
     "classification": {"classification"},
     "comparison": {"comparison"},
     "ranking": {"ranking"},
-    "annotation": {"locate", "draw", "select_words", "free_text"},
+    "locate": {"locate"},
+    "draw": {"draw"},
+    "select_words": {"select_words"},
+    "free_text": {"free_text"},
     "benchmarks": {"comparison"},
 }
 
@@ -190,7 +196,10 @@ def test_mcp_guides_list_every_setting_of_their_job_types():
         "classification",
         "comparison",
         "ranking",
-        "annotation",
+        "locate",
+        "draw",
+        "select_words",
+        "free_text",
     }
     for guide, tasks in names.guide_tasks.items():
         text = (build_skill.DEFAULT_MCP_DIR / f"{guide}.md").read_text(encoding="utf-8")
