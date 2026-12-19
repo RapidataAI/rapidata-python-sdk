@@ -23,6 +23,9 @@ from rapidata.rapidata_client.job.rapidata_template_manager import (
 )
 from rapidata.rapidata_client.job.adaptive_stopping import AdaptiveStopping
 from rapidata.rapidata_client.job.quorum_stopping import QuorumStopping
+from rapidata.rapidata_client.job._response_minimum import (
+    refuse_low_response_count,
+)
 import warnings
 
 if TYPE_CHECKING:
@@ -176,6 +179,9 @@ class RapidataJobManager:
         referee = self._resolve_referee(
             workflow, responses_per_datapoint, confidence_threshold, quorum_threshold
         )
+        # The API holds only non-ranking jobs to the minimum.
+        if workflow.task_type != "Ranking":
+            refuse_low_response_count(self._openapi_service, referee)
 
         self.__context_manager._apply_context_shortening(
             datapoints=datapoints,
