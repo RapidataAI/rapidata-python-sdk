@@ -48,6 +48,7 @@ def agent_sandbox(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Path:
         _agent_hint, "STATE_FILE", home / ".config/rapidata/agent-state.json"
     )
     monkeypatch.setattr(_agent_hint, "FALLBACK_STATE_FILE", tmp_path / "tmp-state.json")
+    monkeypatch.setattr(_agent_hint, "_gate_passed_for", None)
     monkeypatch.setattr(sys, "orig_argv", ["python", "-c", "import rapidata"])
     monkeypatch.setattr(sys, "argv", ["-c"])
     return project
