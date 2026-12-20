@@ -387,7 +387,10 @@ class RapidataJobManager:
             ):
                 raise ValueError("Each datapoint must be a list of 2 paths/texts")
 
-            if any(len(set(datapoint)) != 2 for datapoint in datapoints):
+            if any(
+                len(datapoint) != 2 or len(set(datapoint)) != 2
+                for datapoint in datapoints
+            ):
                 raise ValueError(
                     "Each datapoint must contain exactly two unique options"
                 )
