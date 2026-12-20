@@ -27,7 +27,9 @@ import re
 import sys
 import tempfile
 import time
+from contextlib import contextmanager
 from pathlib import Path
+from typing import Iterator
 
 AGENT_DOCS_URL = "https://docs.rapidata.ai/ai_agents/"
 
@@ -50,6 +52,7 @@ FALLBACK_STATE_FILE = Path(tempfile.gettempdir()) / "rapidata-agent-state.json"
 
 ANON_READ_TTL = 12 * 3600
 _PRUNE_AFTER = 7 * 24 * 3600
+_LOCK_WAIT = 2.0
 
 # Env var each agent runtime exports -> the name reported in traces. Specific
 # vars come before the generic AI_AGENT so the first match names the runtime.
@@ -130,12 +133,45 @@ def _save_state(state: dict) -> None:
     }
     payload = json.dumps(state)
     for path in (STATE_FILE, FALLBACK_STATE_FILE):
+        # Replaced in one step: a process reading at the same moment never sees half a file.
+        partial = path.with_name(f"{path.name}.{os.getpid()}")
         try:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(payload, encoding="utf-8")
+            partial.write_text(payload, encoding="utf-8")
+            os.replace(partial, path)
             return
         except OSError:
+            _delete_if_possible(partial)
             continue
+
+
+def _delete_if_possible(path: Path) -> None:
+    try:
+        path.unlink()
+    except OSError:
+        pass
+
+
+@contextmanager
+def _hold_state_lock() -> Iterator[None]:
+    """Lets one process at a time read, change and save the state.
+    A lock left by a killed process is ignored after ``_LOCK_WAIT`` seconds."""
+    lock = FALLBACK_STATE_FILE.with_name(f"{FALLBACK_STATE_FILE.name}.lock")
+    deadline = time.monotonic() + _LOCK_WAIT
+    while True:
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except FileExistsError:
+            if time.monotonic() >= deadline:
+                break
+            time.sleep(0.01)
+        except OSError:
+            break
+    try:
+        yield
+    finally:
+        _delete_if_possible(lock)
 
 
 def _session_key() -> str | None:
@@ -168,14 +204,15 @@ def _guides_read(state: dict) -> list[str]:
 
 def mark_skill_read(guide: str = "main") -> None:
     """Record that this session printed ``guide``; only ``main`` silences the import hint."""
-    state = _load_state()
     key = _session_key() or "anonymous"
-    now = time.time()
-    if guide == "main":
-        state["reads"][key] = now
-    if guide not in _guides_read(state):
-        state["guides"].setdefault(key, {})[guide] = now
-    _save_state(state)
+    with _hold_state_lock():
+        state = _load_state()
+        now = time.time()
+        if guide == "main":
+            state["reads"][key] = now
+        if guide not in _guides_read(state):
+            state["guides"].setdefault(key, {})[guide] = now
+        _save_state(state)
 
 
 class RapidataAgentGuideRequired(RuntimeError):
