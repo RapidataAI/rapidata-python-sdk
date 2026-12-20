@@ -132,7 +132,8 @@ class ContextManager:
 
         With ``rapidata_config.upload.contextShortening`` enabled, every context
         is shortened, not only the over-long ones: a context tuned to the question
-        focuses the annotator even when it already fits.
+        focuses the annotator even when it already fits. A result that is not
+        shorter is discarded: the service pads short contexts with invented details.
         """
         shorten_all = rapidata_config.upload.contextShortening
         warn_long_contexts(
@@ -169,6 +170,15 @@ class ContextManager:
                     "Datapoint %d: shorten-context returned an empty result; "
                     "keeping the original context.",
                     index,
+                )
+                continue
+            if len(new_context) >= len(context):
+                logger.info(
+                    "Datapoint %d: shortening returned %d characters for a context "
+                    "of %d; keeping the original context.",
+                    index,
+                    len(new_context),
+                    len(context),
                 )
                 continue
             logger.info(

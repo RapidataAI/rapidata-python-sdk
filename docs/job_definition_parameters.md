@@ -192,7 +192,7 @@ job_definition = client.job.create_classification_job_definition(
 
 #### Shortening every context
 
-A context tuned to the question focuses the labeler even when it already fits the limit. Enable `contextShortening` to have *every* context shortened, not just the over-long ones:
+A context tuned to the question focuses the labeler even when it already fits the limit. Enable `contextShortening` to have *every* context shortened, not just the over-long ones. A result that is not shorter than the context is discarded, so a context that is already short stays as you wrote it:
 
 ```python
 from rapidata import rapidata_config
