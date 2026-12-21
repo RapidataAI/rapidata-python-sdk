@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Pipeline API",
     "description": "The API for the Rapidata Pipeline service",
-    "version": "2026.12.18.1758-064a98a"
+    "version": "2026.12.20.2010-30148cb"
   },
   "servers": [
     {

@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Payment API",
     "description": "The API for the Rapidata Payment service",
-    "version": "2026.12.18.1758-064a98a"
+    "version": "2026.12.20.2010-30148cb"
   },
   "servers": [
     {
@@ -4118,65 +4118,6 @@
         ]
       }
     },
-    "/payment/checkout": {
-      "post": {
-        "tags": [
-          "Payment"
-        ],
-        "summary": "Creates a new Stripe checkout session for the given price.",
-        "parameters": [
-          {
-            "name": "priceId",
-            "in": "query",
-            "description": "The Stripe price id to check out.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CreateCheckoutEndpoint_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "billing:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
     "/payment/topup": {
       "post": {
         "tags": [
@@ -4227,66 +4168,6 @@
           {
             "OpenIdConnect": [
               "billing:write"
-            ]
-          },
-          {
-            "OpenIdConnect": [
-              "api"
-            ]
-          }
-        ]
-      }
-    },
-    "/payment/session/{sessionId}": {
-      "get": {
-        "tags": [
-          "Payment"
-        ],
-        "summary": "Gets the current status of a checkout session.",
-        "description": "Used to check whether the payment was successful or is still pending.",
-        "parameters": [
-          {
-            "name": "sessionId",
-            "in": "path",
-            "description": "The id of the checkout session to get the status for.",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/GetCheckoutSessionEndpoint_Output"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Bad Request",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblemDetails"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Unauthenticated"
-          },
-          "403": {
-            "description": "Forbidden"
-          }
-        },
-        "security": [
-          {
-            "OpenIdConnect": [
-              "billing:read"
             ]
           },
           {
@@ -4545,18 +4426,6 @@
           }
         },
         "description": "The billing setting input data."
-      },
-      "CreateCheckoutEndpoint_Output": {
-        "required": [
-          "sessionId"
-        ],
-        "type": "object",
-        "properties": {
-          "sessionId": {
-            "type": "string",
-            "description": "The id of the created checkout session."
-          }
-        }
       },
       "CreateExternalServicePriceEndpoint_Input": {
         "required": [
@@ -5582,18 +5451,6 @@
             "description": "The timestamp when all jobs completed. Null if not fully complete.",
             "format": "date-time",
             "nullable": true
-          }
-        }
-      },
-      "GetCheckoutSessionEndpoint_Output": {
-        "required": [
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "type": "string",
-            "description": "The current status of the checkout session."
           }
         }
       },
