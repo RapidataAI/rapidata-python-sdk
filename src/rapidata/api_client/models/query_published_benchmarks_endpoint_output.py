@@ -34,10 +34,8 @@ class QueryPublishedBenchmarksEndpointOutput(LazyValidatedModel):
     is_published: StrictBool = Field(description="Whether the benchmark is published to the public benchmark repository.", alias="isPublished")
     publication_date: Optional[datetime] = Field(default=None, description="Public access starts at this instant; null means private.", alias="publicationDate")
     created_at: datetime = Field(description="The timestamp when the benchmark was created.", alias="createdAt")
-    owner_mail: Optional[StrictStr] = Field(default=None, description="The owner's mail; null unless the caller is platform staff or in the owning organization.", alias="ownerMail")
-    organization_id: Optional[StrictStr] = Field(default=None, description="The owner's organization; null unless the caller is platform staff or in the owning organization.", alias="organizationId")
     last_updated_at: Optional[datetime] = Field(description="When the benchmark's rankings last changed — the latest vote recording across the leaderboards contributing to its  overall; null when none ever received votes.", alias="lastUpdatedAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "isManaged", "isPublic", "isPublished", "publicationDate", "createdAt", "ownerMail", "organizationId", "lastUpdatedAt"]
+    __properties: ClassVar[List[str]] = ["id", "name", "isManaged", "isPublic", "isPublished", "publicationDate", "createdAt", "lastUpdatedAt"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -79,16 +77,6 @@ class QueryPublishedBenchmarksEndpointOutput(LazyValidatedModel):
         if self.publication_date is None and "publication_date" in self.model_fields_set:
             _dict['publicationDate'] = None
 
-        # set to None if owner_mail (nullable) is None
-        # and model_fields_set contains the field
-        if self.owner_mail is None and "owner_mail" in self.model_fields_set:
-            _dict['ownerMail'] = None
-
-        # set to None if organization_id (nullable) is None
-        # and model_fields_set contains the field
-        if self.organization_id is None and "organization_id" in self.model_fields_set:
-            _dict['organizationId'] = None
-
         # set to None if last_updated_at (nullable) is None
         # and model_fields_set contains the field
         if self.last_updated_at is None and "last_updated_at" in self.model_fields_set:
@@ -113,8 +101,6 @@ class QueryPublishedBenchmarksEndpointOutput(LazyValidatedModel):
             "isPublished": obj.get("isPublished"),
             "publicationDate": obj.get("publicationDate"),
             "createdAt": obj.get("createdAt"),
-            "ownerMail": obj.get("ownerMail"),
-            "organizationId": obj.get("organizationId"),
             "lastUpdatedAt": obj.get("lastUpdatedAt")
         }
         try:

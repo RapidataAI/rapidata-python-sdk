@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Payment API",
     "description": "The API for the Rapidata Payment service",
-    "version": "2026.12.20.2010-30148cb"
+    "version": "2026.12.21.1610-d4221c8"
   },
   "servers": [
     {

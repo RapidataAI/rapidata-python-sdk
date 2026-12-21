@@ -19,9 +19,11 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional, Union
 from rapidata.api_client.models.cost_unit import CostUnit
+from rapidata.api_client.models.get_participant_by_id_endpoint_i_faucet_output import GetParticipantByIdEndpointIFaucetOutput
 from rapidata.api_client.models.model_license_type import ModelLicenseType
 from rapidata.api_client.models.participant_setting import ParticipantSetting
 from rapidata.api_client.models.participant_status import ParticipantStatus
+from rapidata.api_client.models.query_participants_by_benchmark_endpoint_latest_sample_output import QueryParticipantsByBenchmarkEndpointLatestSampleOutput
 from rapidata.api_client.models.run_status import RunStatus
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -52,7 +54,9 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
     latest_run_status: Optional[RunStatus] = Field(default=None, description="The status of the most recent run evaluating the participant, or null if none has.", alias="latestRunStatus")
     sample_count: StrictInt = Field(description="How many samples the participant has.", alias="sampleCount")
     created_at: datetime = Field(description="When the participant was added to the benchmark.", alias="createdAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "benchmarkId", "family", "lab", "proprietaryName", "licenseType", "cost", "costUnit", "settings", "logo", "status", "isDeprecated", "isPublic", "isCandidate", "coveredPromptCount", "isEvaluating", "latestRunStatus", "sampleCount", "createdAt"]
+    faucet: Optional[GetParticipantByIdEndpointIFaucetOutput] = Field(default=None, description="The faucet that generates samples, or null if none is set, not requested or not visible to the caller.")
+    latest_sample: Optional[QueryParticipantsByBenchmarkEndpointLatestSampleOutput] = Field(default=None, description="The participant's newest sample, or null if it has none, was not requested or its samples are not visible to the caller.", alias="latestSample")
+    __properties: ClassVar[List[str]] = ["id", "name", "benchmarkId", "family", "lab", "proprietaryName", "licenseType", "cost", "costUnit", "settings", "logo", "status", "isDeprecated", "isPublic", "isCandidate", "coveredPromptCount", "isEvaluating", "latestRunStatus", "sampleCount", "createdAt", "faucet", "latestSample"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -96,6 +100,12 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
                 if _item_settings:
                     _items.append(_item_settings.to_dict())
             _dict['settings'] = _items
+        # override the default output from pydantic by calling `to_dict()` of faucet
+        if self.faucet:
+            _dict['faucet'] = self.faucet.to_dict()
+        # override the default output from pydantic by calling `to_dict()` of latest_sample
+        if self.latest_sample:
+            _dict['latestSample'] = self.latest_sample.to_dict()
         # set to None if family (nullable) is None
         # and model_fields_set contains the field
         if self.family is None and "family" in self.model_fields_set:
@@ -172,7 +182,9 @@ class QueryParticipantsByBenchmarkEndpointOutput(LazyValidatedModel):
             "isEvaluating": obj.get("isEvaluating"),
             "latestRunStatus": obj.get("latestRunStatus"),
             "sampleCount": obj.get("sampleCount"),
-            "createdAt": obj.get("createdAt")
+            "createdAt": obj.get("createdAt"),
+            "faucet": GetParticipantByIdEndpointIFaucetOutput.from_dict(obj["faucet"]) if obj.get("faucet") is not None else None,
+            "latestSample": QueryParticipantsByBenchmarkEndpointLatestSampleOutput.from_dict(obj["latestSample"]) if obj.get("latestSample") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)
