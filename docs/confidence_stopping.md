@@ -12,7 +12,7 @@ You choose the stopping rule with `responses_per_datapoint`:
 
 ## Classification example
 
-Classification collects 10 responses per datapoint by default. To opt in, pass a stopping rule with a cap:
+Classification collects 10 responses per datapoint by default. With `AdaptiveStopping()`, collection ends when the verdict settles. The default cap of 100 responses is a backstop. If the cap is reached first, the verdict is `Undecided`.
 
 ```python
 from rapidata import AdaptiveStopping, RapidataClient
@@ -24,12 +24,8 @@ definition = client.job.create_classification_job_definition(
     answer_options=["Fruit", "Animal", "Vehicle"],
     datapoints=["apple", "horse", "bus"],
     data_type="text",
-    responses_per_datapoint=AdaptiveStopping(max_responses=20),
+    responses_per_datapoint=AdaptiveStopping(),
 )
-
-# To change the cap for future runs, save a revision.
-definition.responses_per_datapoint = AdaptiveStopping(max_responses=30)
-definition.save()
 ```
 
 Read each item's `adaptiveStoppingState` for its verdict, winners, outcomes and response count. The response estimates and two-option splits below apply to compare pairs.
