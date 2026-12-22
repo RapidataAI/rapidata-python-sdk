@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.20.2010-30148cb"
+    "version": "2026.12.21.1610-d4221c8"
   },
   "servers": [
     {
@@ -12439,6 +12439,24 @@
             }
           },
           {
+            "name": "includeFaucet",
+            "in": "query",
+            "description": "Whether to add each participant's faucet, null where the caller may not see it.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "includeLatestSample",
+            "in": "query",
+            "description": "Whether to add each participant's newest sample.",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "description": "The 1-based page index.",
@@ -12469,7 +12487,9 @@
                   "name",
                   "-name",
                   "status",
-                  "-status"
+                  "-status",
+                  "created_at",
+                  "-created_at"
                 ],
                 "type": "string"
               }
@@ -14578,6 +14598,60 @@
         ]
       }
     },
+    "/benchmark/{benchmarkId}/preview": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Summarizes a benchmark for a list row: its leader, counts and the leader's first samples.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetBenchmarkPreviewEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
     "/benchmark/{benchmarkId}/standings/breakdown": {
       "get": {
         "tags": [
@@ -15778,6 +15852,171 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetBenchmarkStandingsByTagEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmarks/demographics": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Returns the votes per demographic value, summed over the benchmarks.",
+        "description": "Send up to 50 ids as benchmark_id[in]; a benchmark the caller cannot read is left out of the sum.",
+        "parameters": [
+          {
+            "name": "benchmark_id",
+            "in": "query",
+            "description": "Filter by benchmark_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmark/{benchmarkId}/prompts/index": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Returns every prompt of the benchmark by identifier and text, ordered by identifier.",
+        "description": "Answers 400 for a benchmark of more than 10,000 prompts; page through GET /benchmark/{benchmarkId}/prompts instead.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark whose prompts to index.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PromptIndexEntry"
+                  }
                 }
               }
             }
@@ -17804,6 +18043,116 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryLeaderboardsByBenchmarkEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmarks/leaderboards": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Lists the leaderboards of each benchmark by id and name.",
+        "description": "Send up to 50 ids as benchmark_id[in]; a benchmark the caller cannot read is left out of the answer.",
+        "parameters": [
+          {
+            "name": "benchmark_id",
+            "in": "query",
+            "description": "Filter by benchmark_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryLeaderboardsByBenchmarksEndpoint_Output"
+                  }
                 }
               }
             }
@@ -20570,6 +20919,116 @@
         ]
       }
     },
+    "/benchmarks/participants": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Lists the participants of each benchmark by id and name.",
+        "description": "Send up to 50 ids as benchmark_id[in]; a benchmark the caller cannot read is left out of the answer.",
+        "parameters": [
+          {
+            "name": "benchmark_id",
+            "in": "query",
+            "description": "Filter by benchmark_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryParticipantsByBenchmarksEndpoint_Output"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
     "/benchmark/{benchmarkId}/prompt-ratings/query": {
       "get": {
         "tags": [
@@ -21526,9 +21985,207 @@
             "x-parameter-group": "filters"
           },
           {
-            "name": "owner_mail",
+            "name": "created_at",
             "in": "query",
-            "description": "Filter by owner_mail.",
+            "description": "Filter by created_at.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/QueryPublishedBenchmarksEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmark/{benchmarkId}/runs": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Queries the runs of every leaderboard of the benchmark the caller can see.",
+        "parameters": [
+          {
+            "name": "benchmarkId",
+            "in": "path",
+            "description": "The id of the benchmark whose runs should be queried.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The 1-based page index.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "page_size",
+            "in": "query",
+            "description": "The number of items per page.",
+            "schema": {
+              "type": "integer"
+            },
+            "x-parameter-group": "page"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "description": "Sort fields. Prefix with - for descending order (e.g. -created_at).",
+            "schema": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "created_at",
+                  "-created_at"
+                ],
+                "type": "string"
+              }
+            },
+            "x-parameter-group": "sort"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Filter by status.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "leaderboard_id",
+            "in": "query",
+            "description": "Filter by leaderboard_id.",
             "style": "deepObject",
             "explode": true,
             "schema": {
@@ -21642,7 +22299,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/QueryPublishedBenchmarksEndpoint_PagedResultOfOutput"
+                  "$ref": "#/components/schemas/QueryRunsByBenchmarkEndpoint_PagedResultOfOutput"
                 }
               }
             }
@@ -21665,6 +22322,11 @@
           }
         },
         "security": [
+          {
+            "OpenIdConnect": [
+              "benchmark:read"
+            ]
+          },
           {
             "OpenIdConnect": [
               "api"
@@ -22710,6 +23372,116 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/QueryTagsByBenchmarkEndpoint_Output"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmarks/tags": {
+      "get": {
+        "tags": [
+          "Benchmark"
+        ],
+        "summary": "Lists the distinct prompt tag values of each benchmark.",
+        "description": "Send up to 50 ids as benchmark_id[in]; a benchmark the caller cannot read is left out of the answer.",
+        "parameters": [
+          {
+            "name": "benchmark_id",
+            "in": "query",
+            "description": "Filter by benchmark_id.",
+            "style": "deepObject",
+            "explode": true,
+            "schema": {
+              "type": "object",
+              "properties": {
+                "eq": {
+                  "type": "string"
+                },
+                "neq": {
+                  "type": "string"
+                },
+                "gt": {
+                  "type": "string"
+                },
+                "gte": {
+                  "type": "string"
+                },
+                "lt": {
+                  "type": "string"
+                },
+                "lte": {
+                  "type": "string"
+                },
+                "contains": {
+                  "type": "string"
+                },
+                "starts_with": {
+                  "type": "string"
+                },
+                "ends_with": {
+                  "type": "string"
+                },
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "not_contains": {
+                  "type": "string"
+                }
+              }
+            },
+            "x-parameter-group": "filters"
+          },
+          {
+            "name": "logic",
+            "in": "query",
+            "description": "How to combine the field filters: \"and\" (default) requires every filter to match, \"or\" requires any of them to match.",
+            "schema": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QueryTagsByBenchmarksEndpoint_Output"
+                  }
                 }
               }
             }
@@ -27728,6 +28500,64 @@
         ]
       }
     },
+    "/participant/{participantId}/missing-prompts": {
+      "get": {
+        "tags": [
+          "Participant"
+        ],
+        "summary": "Returns the prompts of the participant's benchmark it has no sample for, ordered by identifier.",
+        "description": "Answers 400 past 10,000 prompts; page through GET /participant/{participantId}/samples?fillMissing=true instead.",
+        "parameters": [
+          {
+            "name": "participantId",
+            "in": "path",
+            "description": "The id of the participant whose missing prompts to list.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PromptIndexEntry"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
     "/participant/{participantId}/promote": {
       "post": {
         "tags": [
@@ -29366,6 +30196,65 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/GetSampleGenerationItemsEndpoint_PagedResultOfOutput"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthenticated"
+          },
+          "403": {
+            "description": "Forbidden"
+          }
+        },
+        "security": [
+          {
+            "OpenIdConnect": [
+              "benchmark:read"
+            ]
+          },
+          {
+            "OpenIdConnect": [
+              "api"
+            ]
+          }
+        ]
+      }
+    },
+    "/benchmark/sample-generation/{sampleGenerationId}/progress": {
+      "get": {
+        "tags": [
+          "SampleGeneration"
+        ],
+        "summary": "Returns per participant how many of the generation's items exist, succeeded and failed, and the newest samples it produced.",
+        "parameters": [
+          {
+            "name": "sampleGenerationId",
+            "in": "path",
+            "description": "The id of the sample generation request.",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GetSampleGenerationProgressEndpoint_Output"
                 }
               }
             }
@@ -58970,6 +59859,88 @@
           }
         }
       },
+      "GetBenchmarkPreviewEndpoint_Output": {
+        "required": [
+          "leader",
+          "modelCount",
+          "totalResponses",
+          "previewSamples",
+          "submittedParticipantCount"
+        ],
+        "type": "object",
+        "properties": {
+          "leader": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetBenchmarkPreviewEndpoint_OutputLeader"
+              }
+            ],
+            "description": "The highest-scoring model that is not deprecated, else the first one listed; null when none is listed."
+          },
+          "modelCount": {
+            "type": "integer",
+            "description": "The models listed in the benchmark's standings that are not deprecated.",
+            "format": "int32"
+          },
+          "totalResponses": {
+            "type": "integer",
+            "description": "Total raw human responses behind the benchmark's standings.",
+            "format": "int64"
+          },
+          "previewSamples": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetBenchmarkPreviewEndpoint_OutputSample"
+                }
+              }
+            ],
+            "description": "The leader's first samples by prompt identifier, at most three."
+          },
+          "submittedParticipantCount": {
+            "type": "integer",
+            "description": "The benchmark's participants that were submitted for evaluation.",
+            "format": "int32"
+          }
+        }
+      },
+      "GetBenchmarkPreviewEndpoint_OutputLeader": {
+        "required": [
+          "participantId",
+          "name",
+          "score"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          }
+        }
+      },
+      "GetBenchmarkPreviewEndpoint_OutputSample": {
+        "required": [
+          "id",
+          "asset"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "asset": {
+            "$ref": "#/components/schemas/IAsset"
+          }
+        }
+      },
       "GetBenchmarkStandingsBreakdownEndpoint_Output": {
         "required": [
           "dimension",
@@ -59368,6 +60339,80 @@
               }
             ],
             "nullable": true
+          }
+        }
+      },
+      "GetDemographicsByBenchmarksEndpoint_Output": {
+        "required": [
+          "dimensions"
+        ],
+        "type": "object",
+        "properties": {
+          "dimensions": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_DimensionSet"
+              }
+            ],
+            "description": "The summed votes per value of each demographic dimension."
+          }
+        }
+      },
+      "GetDemographicsByBenchmarksEndpoint_Output_Bucket": {
+        "required": [
+          "value",
+          "votes"
+        ],
+        "type": "object",
+        "properties": {
+          "value": {
+            "type": "string"
+          },
+          "votes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "GetDemographicsByBenchmarksEndpoint_Output_DimensionSet": {
+        "required": [
+          "ageBucket",
+          "gender",
+          "occupation",
+          "country",
+          "language"
+        ],
+        "type": "object",
+        "properties": {
+          "ageBucket": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_Bucket"
+            }
+          },
+          "gender": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_Bucket"
+            }
+          },
+          "occupation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_Bucket"
+            }
+          },
+          "country": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_Bucket"
+            }
+          },
+          "language": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetDemographicsByBenchmarksEndpoint_Output_Bucket"
+            }
           }
         }
       },
@@ -60581,6 +61626,88 @@
           }
         }
       },
+      "GetSampleGenerationProgressEndpoint_Output": {
+        "required": [
+          "participants"
+        ],
+        "type": "object",
+        "properties": {
+          "participants": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/GetSampleGenerationProgressEndpoint_Output_Participant"
+                }
+              }
+            ],
+            "description": "The participants the generation has items for, by name."
+          }
+        }
+      },
+      "GetSampleGenerationProgressEndpoint_Output_Participant": {
+        "required": [
+          "participantId",
+          "name",
+          "total",
+          "succeeded",
+          "failed",
+          "latestSamples"
+        ],
+        "type": "object",
+        "properties": {
+          "participantId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "succeeded": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "failed": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "latestSamples": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GetSampleGenerationProgressEndpoint_Output_Sample"
+            },
+            "nullable": true
+          }
+        }
+      },
+      "GetSampleGenerationProgressEndpoint_Output_Sample": {
+        "required": [
+          "id",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "GetSampleNavigationEndpoint_Output": {
         "required": [
           "current",
@@ -61645,6 +62772,29 @@
           "Ready",
           "Failed"
         ]
+      },
+      "PromptIndexEntry": {
+        "required": [
+          "identifier"
+        ],
+        "type": "object",
+        "properties": {
+          "identifier": {
+            "type": "string",
+            "description": "The identifier of the prompt within its benchmark."
+          },
+          "originalPrompt": {
+            "type": "string",
+            "description": "The prompt text as originally provided.",
+            "nullable": true
+          },
+          "englishPrompt": {
+            "type": "string",
+            "description": "The prompt text translated to English.",
+            "nullable": true
+          }
+        },
+        "description": "A prompt's identifier and text, to match generated outputs to."
       },
       "PromptProcessingStatus": {
         "enum": [
@@ -62784,6 +63934,45 @@
           }
         }
       },
+      "QueryLeaderboardsByBenchmarksEndpoint_Output": {
+        "required": [
+          "benchmarkId",
+          "leaderboards"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string",
+            "description": "The id of the benchmark."
+          },
+          "leaderboards": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryLeaderboardsByBenchmarksEndpoint_Output_Leaderboard"
+                }
+              }
+            ],
+            "description": "The benchmark's leaderboards the caller may list."
+          }
+        }
+      },
+      "QueryLeaderboardsByBenchmarksEndpoint_Output_Leaderboard": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        }
+      },
       "QueryLeaderboardsEndpoint_Output": {
         "required": [
           "id",
@@ -63455,6 +64644,31 @@
           }
         }
       },
+      "QueryParticipantsByBenchmarkEndpoint_LatestSampleOutput": {
+        "required": [
+          "id",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "asset": {
+            "type": "object",
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IAsset"
+              }
+            ],
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "QueryParticipantsByBenchmarkEndpoint_Output": {
         "required": [
           "id",
@@ -63595,6 +64809,22 @@
             "type": "string",
             "description": "When the participant was added to the benchmark.",
             "format": "date-time"
+          },
+          "faucet": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/GetParticipantByIdEndpoint_IFaucetOutput"
+              }
+            ],
+            "description": "The faucet that generates samples, or null if none is set, not requested or not visible to the caller."
+          },
+          "latestSample": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/QueryParticipantsByBenchmarkEndpoint_LatestSampleOutput"
+              }
+            ],
+            "description": "The participant's newest sample, or null if it has none, was not requested or its samples are not visible to the caller."
           }
         }
       },
@@ -63628,6 +64858,45 @@
           "totalPages": {
             "type": "integer",
             "format": "int32"
+          }
+        }
+      },
+      "QueryParticipantsByBenchmarksEndpoint_Output": {
+        "required": [
+          "benchmarkId",
+          "participants"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string",
+            "description": "The id of the benchmark."
+          },
+          "participants": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/QueryParticipantsByBenchmarksEndpoint_Output_Participant"
+                }
+              }
+            ],
+            "description": "The benchmark's participants the caller may see."
+          }
+        }
+      },
+      "QueryParticipantsByBenchmarksEndpoint_Output_Participant": {
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
           }
         }
       },
@@ -63888,16 +65157,6 @@
             "description": "The timestamp when the benchmark was created.",
             "format": "date-time"
           },
-          "ownerMail": {
-            "type": "string",
-            "description": "The owner's mail; null unless the caller is platform staff or in the owning organization.",
-            "nullable": true
-          },
-          "organizationId": {
-            "type": "string",
-            "description": "The owner's organization; null unless the caller is platform staff or in the owning organization.",
-            "nullable": true
-          },
           "lastUpdatedAt": {
             "type": "string",
             "description": "When the benchmark's rankings last changed — the latest vote recording across the leaderboards contributing to its\n overall; null when none ever received votes.",
@@ -63931,6 +65190,88 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/QueryPublishedBenchmarksEndpoint_Output"
+            }
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "QueryRunsByBenchmarkEndpoint_Output": {
+        "required": [
+          "id",
+          "leaderboardId",
+          "name",
+          "status",
+          "orderId",
+          "jobId",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The unique identifier of the run."
+          },
+          "leaderboardId": {
+            "type": "string",
+            "description": "The leaderboard the run belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "The name of the run."
+          },
+          "status": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RunStatus"
+              }
+            ],
+            "description": "The status of the run."
+          },
+          "orderId": {
+            "type": "string",
+            "description": "The id of the associated order, if any.",
+            "nullable": true
+          },
+          "jobId": {
+            "type": "string",
+            "description": "The id of the associated job, if any.",
+            "nullable": true
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "The timestamp when the run was created.",
+            "format": "date-time"
+          }
+        }
+      },
+      "QueryRunsByBenchmarkEndpoint_PagedResultOfOutput": {
+        "required": [
+          "total",
+          "page",
+          "pageSize",
+          "items"
+        ],
+        "type": "object",
+        "properties": {
+          "total": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pageSize": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QueryRunsByBenchmarkEndpoint_Output"
             }
           },
           "totalPages": {
@@ -64545,6 +65886,30 @@
               }
             ],
             "description": "The distinct value+category tag pairs associated with the benchmark, each with the number\n of prompts using it."
+          }
+        }
+      },
+      "QueryTagsByBenchmarksEndpoint_Output": {
+        "required": [
+          "benchmarkId",
+          "tags"
+        ],
+        "type": "object",
+        "properties": {
+          "benchmarkId": {
+            "type": "string",
+            "description": "The id of the benchmark."
+          },
+          "tags": {
+            "allOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            ],
+            "description": "The distinct tag values of the benchmark's prompts."
           }
         }
       },
