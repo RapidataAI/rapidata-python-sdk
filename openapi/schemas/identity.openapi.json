@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Identity API",
     "description": "The API for the Rapidata Identity service",
-    "version": "2026.12.21.1610-d4221c8"
+    "version": "2026.12.22.1734-467fe25"
   },
   "servers": [
     {
@@ -1264,7 +1264,7 @@
         "tags": [
           "ExternalGroups"
         ],
-        "summary": "Returns every seeded external group with its audiences and member customer IDs.",
+        "summary": "Returns every external application with its seeded OIDC groups and their members.",
         "responses": {
           "200": {
             "description": "OK",
@@ -3936,32 +3936,40 @@
       },
       "ListExternalGroupsEndpoint_Output": {
         "required": [
-          "groups"
+          "applications"
         ],
         "type": "object",
         "properties": {
-          "groups": {
+          "applications": {
             "allOf": [
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalGroupItem"
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalApplicationItem"
                 }
               }
             ],
-            "description": "Seeded external groups ordered by name."
+            "description": "The external applications in display order, each with the groups it gates on."
           }
         }
       },
-      "ListExternalGroupsEndpoint_Output_ExternalGroupItem": {
+      "ListExternalGroupsEndpoint_Output_ExternalApplicationGroupItem": {
         "required": [
           "name",
+          "displayName",
+          "description",
           "audiences",
           "memberCustomerIds"
         ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
             "type": "string"
           },
           "audiences": {
@@ -3975,6 +3983,36 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output_ExternalApplicationItem": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "icon",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalApplicationGroupItem"
             }
           }
         }

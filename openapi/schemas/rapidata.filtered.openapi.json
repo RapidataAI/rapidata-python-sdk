@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.21.1610-d4221c8"
+    "version": "2026.12.22.1734-467fe25"
   },
   "servers": [
     {
@@ -9962,7 +9962,7 @@
         "tags": [
           "ExternalGroups"
         ],
-        "summary": "Returns every seeded external group with its audiences and member customer IDs.",
+        "summary": "Returns every external application with its seeded OIDC groups and their members.",
         "responses": {
           "200": {
             "description": "OK",
@@ -17803,7 +17803,9 @@
                   "id",
                   "-id",
                   "name",
-                  "-name"
+                  "-name",
+                  "sort_index",
+                  "-sort_index"
                 ],
                 "type": "string"
               }
@@ -26397,7 +26399,9 @@
                   "name",
                   "-name",
                   "created_at",
-                  "-created_at"
+                  "-created_at",
+                  "sort_index",
+                  "-sort_index"
                 ],
                 "type": "string"
               }
@@ -49964,9 +49968,6 @@
             "$ref": "#/components/schemas/ICampaignFilterDeviceFilter"
           },
           {
-            "$ref": "#/components/schemas/ICampaignFilterDspFilter"
-          },
-          {
             "$ref": "#/components/schemas/ICampaignFilterLanguageFilter"
           },
           {
@@ -49983,6 +49984,9 @@
           },
           {
             "$ref": "#/components/schemas/ICampaignFilterSourceFilter"
+          },
+          {
+            "$ref": "#/components/schemas/ICampaignFilterSupplierFilter"
           },
           {
             "$ref": "#/components/schemas/ICampaignFilterUserActionRestrictionFilter"
@@ -50003,13 +50007,13 @@
             "CountryFilter": "#/components/schemas/ICampaignFilterCountryFilter",
             "DemographicFilter": "#/components/schemas/ICampaignFilterDemographicFilter",
             "DeviceFilter": "#/components/schemas/ICampaignFilterDeviceFilter",
-            "DspFilter": "#/components/schemas/ICampaignFilterDspFilter",
             "LanguageFilter": "#/components/schemas/ICampaignFilterLanguageFilter",
             "NewUserFilter": "#/components/schemas/ICampaignFilterNewUserFilter",
             "NotFilter": "#/components/schemas/ICampaignFilterNotFilter",
             "OrFilter": "#/components/schemas/ICampaignFilterOrFilter",
             "ResponseCountFilter": "#/components/schemas/ICampaignFilterResponseCountFilter",
             "SourceFilter": "#/components/schemas/ICampaignFilterSourceFilter",
+            "SupplierFilter": "#/components/schemas/ICampaignFilterSupplierFilter",
             "UserActionRestrictionFilter": "#/components/schemas/ICampaignFilterUserActionRestrictionFilter",
             "UserScoreFilter": "#/components/schemas/ICampaignFilterUserScoreFilter"
           }
@@ -50221,27 +50225,6 @@
           }
         }
       },
-      "ICampaignFilterDspFilter": {
-        "required": [
-          "dspNames",
-          "_t"
-        ],
-        "type": "object",
-        "properties": {
-          "_t": {
-            "enum": [
-              "DspFilter"
-            ],
-            "type": "string"
-          },
-          "dspNames": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          }
-        }
-      },
       "ICampaignFilterLanguageFilter": {
         "required": [
           "languages",
@@ -50357,6 +50340,27 @@
             "type": "string"
           },
           "validSources": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "ICampaignFilterSupplierFilter": {
+        "required": [
+          "suppliers",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "SupplierFilter"
+            ],
+            "type": "string"
+          },
+          "suppliers": {
             "type": "array",
             "items": {
               "type": "string"
@@ -54912,32 +54916,40 @@
       },
       "ListExternalGroupsEndpoint_Output": {
         "required": [
-          "groups"
+          "applications"
         ],
         "type": "object",
         "properties": {
-          "groups": {
+          "applications": {
             "allOf": [
               {
                 "type": "array",
                 "items": {
-                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalGroupItem"
+                  "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalApplicationItem"
                 }
               }
             ],
-            "description": "Seeded external groups ordered by name."
+            "description": "The external applications in display order, each with the groups it gates on."
           }
         }
       },
-      "ListExternalGroupsEndpoint_Output_ExternalGroupItem": {
+      "ListExternalGroupsEndpoint_Output_ExternalApplicationGroupItem": {
         "required": [
           "name",
+          "displayName",
+          "description",
           "audiences",
           "memberCustomerIds"
         ],
         "type": "object",
         "properties": {
           "name": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "description": {
             "type": "string"
           },
           "audiences": {
@@ -54951,6 +54963,36 @@
             "items": {
               "type": "string",
               "format": "uuid"
+            }
+          }
+        }
+      },
+      "ListExternalGroupsEndpoint_Output_ExternalApplicationItem": {
+        "required": [
+          "id",
+          "name",
+          "description",
+          "icon",
+          "groups"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ListExternalGroupsEndpoint_Output_ExternalApplicationGroupItem"
             }
           }
         }
@@ -58013,6 +58055,12 @@
             "type": "number",
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
           },
           "scoreScale": {
             "type": "number",
@@ -61219,6 +61267,12 @@
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
           },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
+          },
           "scoreScale": {
             "type": "number",
             "description": "Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry\n center.",
@@ -61432,6 +61486,12 @@
             "type": "number",
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
           },
           "scoreScale": {
             "type": "number",
@@ -64016,6 +64076,12 @@
             "type": "number",
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; null lists it after the\n ordered ones, oldest first.",
+            "format": "int32",
+            "nullable": true
           },
           "scoreScale": {
             "type": "number",

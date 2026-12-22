@@ -53,7 +53,7 @@ class ExternalGroupsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ListExternalGroupsEndpointOutput:
-        """Returns every seeded external group with its audiences and member customer IDs.
+        """Returns every external application with its seeded OIDC groups and their members.
 
 
         :param _request_timeout: timeout setting for this request. If one
@@ -118,7 +118,7 @@ class ExternalGroupsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> ApiResponse[ListExternalGroupsEndpointOutput]:
-        """Returns every seeded external group with its audiences and member customer IDs.
+        """Returns every external application with its seeded OIDC groups and their members.
 
 
         :param _request_timeout: timeout setting for this request. If one
@@ -183,7 +183,7 @@ class ExternalGroupsApi:
         _headers: Optional[Dict[StrictStr, Any]] = None,
         _host_index: Annotated[StrictInt, Field(ge=0, le=0)] = 0,
     ) -> RESTResponseType:
-        """Returns every seeded external group with its audiences and member customer IDs.
+        """Returns every external application with its seeded OIDC groups and their members.
 
 
         :param _request_timeout: timeout setting for this request. If one
