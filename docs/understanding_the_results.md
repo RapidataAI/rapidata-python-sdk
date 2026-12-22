@@ -89,6 +89,7 @@ Every entry carries a `detailedResults` list with one item per response. Each it
 | `aggregatedResultsRatios` | Share of votes per option |
 | `summedUserScores` | Per option, the sum of the user scores of the labelers who picked it: votes weighted by reliability |
 | `summedUserScoresRatios` | `summedUserScores` normalized to sum to 1 |
+| `adaptiveStoppingState` | Present for [adaptive classification](confidence_stopping.md#classification-example) once available. Includes the verdict, winners, per-option outcomes and response count. |
 | `confidencePerCategory` | Only with `confidence_threshold`: confidence per option. See [Adaptive Stopping](confidence_stopping.md) |
 | `detailedResults[].selectedCategory` | The option this labeler picked |
 | `summary` | Votes per option, summed over all datapoints |

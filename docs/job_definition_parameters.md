@@ -102,14 +102,14 @@ An `UploadedAsset` is media, so it cannot be used with `data_type="text"`.
 
 | Property | Value |
 |----------|-------|
-| **Type** | `int`, `AdaptiveStopping` (compare only) or `QuorumStopping` (classification and compare) |
+| **Type** | `int`, `AdaptiveStopping` or `QuorumStopping` (classification and compare) |
 | **Required** | No |
 | **Default** | `AdaptiveStopping()` for compare jobs, `10` otherwise |
 
 How many responses to collect for each datapoint.
 
 - An `int` collects exactly that many. The actual number may slightly exceed it due to concurrent labelers.
-- `AdaptiveStopping()` stops each compare pair once its verdict is settled, after about 21 responses per pair on average.
+- `AdaptiveStopping()` stops each classification item or compare pair at a settled verdict or the response cap. Compare pairs average about 21 responses.
 - `QuorumStopping(threshold, max_responses)` stops once `threshold` responses agree.
 
 **Related:** [Adaptive Stopping](confidence_stopping.md)
@@ -118,7 +118,7 @@ How many responses to collect for each datapoint.
 from rapidata import AdaptiveStopping, QuorumStopping
 
 responses_per_datapoint=15                                               # fixed
-responses_per_datapoint=AdaptiveStopping(ambiguity_threshold=0.75)  # compare only: fewer pairs called a toss-up, more responses
+responses_per_datapoint=AdaptiveStopping(ambiguity_threshold=0.75)  # for compare: fewer pairs called a toss-up, more responses
 responses_per_datapoint=QuorumStopping(threshold=7, max_responses=10)
 ```
 
@@ -257,7 +257,7 @@ media_contexts=[
 | **Default** | `None` |
 | **Range** | `0.0` to `1.0` (typically `0.99` to `0.999`) |
 
-Deprecated: emits a `DeprecationWarning`. Use adaptive stopping (the default) on compare jobs, and `QuorumStopping` or a fixed `responses_per_datapoint` on classification. Takes an `int` `responses_per_datapoint` as the cap (when omitted: 15 on compare jobs, 10 otherwise).
+Deprecated: emits a `DeprecationWarning`. Use adaptive stopping (the default) on compare jobs, and `AdaptiveStopping`, `QuorumStopping` or a fixed `responses_per_datapoint` on classification. Takes an `int` `responses_per_datapoint` as the cap (when omitted: 15 on compare jobs, 10 otherwise).
 
 Enables early stopping when a specified confidence level is reached. The system stops collecting responses once consensus is achieved, reducing costs while maintaining quality.
 
@@ -536,7 +536,7 @@ job_definition = client.job.create_ranking_job_definition(
 | `data_type` | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :white_check_mark: | :white_check_mark: |
 | `contexts` | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: |
 | `media_contexts` | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :x: | :white_check_mark: | :white_check_mark: |
-| `AdaptiveStopping` | :x: | :white_check_mark: | :x: | :x: | :x: | :x: | :x: |
+| `AdaptiveStopping` | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :x: | :x: |
 | `confidence_threshold` (deprecated) | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :x: | :x: |
 | `QuorumStopping` | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :x: | :x: |
 | `quorum_threshold` (deprecated) | :white_check_mark: | :white_check_mark: | :x: | :x: | :x: | :x: | :x: |

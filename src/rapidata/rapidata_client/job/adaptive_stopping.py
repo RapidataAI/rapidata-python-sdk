@@ -23,15 +23,15 @@ def _check_open_unit_interval(name: str, value: float | None) -> None:
 
 @dataclass(frozen=True)
 class AdaptiveStopping:
-    """Stops collecting responses on a compare datapoint once the outcome is clear.
+    """Stops collecting responses on a classification or compare datapoint once the outcome is clear.
 
-    Responses are collected until it is clear which option wins, until the two options
+    Responses are collected until it is clear which option wins, until the options
     are so close that the datapoint is called ambiguous, or until ``max_responses`` is
-    reached. Clear pairs finish after a few responses; close pairs use more.
+    reached.
 
     It is the default for compare job definitions. Pass it as ``responses_per_datapoint``
     to change a parameter, or assign it to ``RapidataJobDefinition.responses_per_datapoint``
-    to switch an existing compare definition. Other job types raise ``ValueError``.
+    to switch an existing classification or compare definition. Other job types raise ``ValueError``.
 
     Leave a parameter as ``None`` to use its default. A saved job definition always
     carries the resolved values.
@@ -41,10 +41,10 @@ class AdaptiveStopping:
             Default: 100. Cost and progress count this many responses per datapoint.
         min_confidence (float, optional): How certain the result must be before a
             winner is called, between 0 and 1 (exclusive). Default: 0.9.
-        ambiguity_threshold (float, optional): How close the two options must be before
+        ambiguity_threshold (float, optional): How close the options must be before
             the datapoint is called ambiguous, as a normalized Gini impurity between 0
             and 1 (exclusive). Higher is stricter: it needs a closer tie, so it costs
-            more responses. Default: 0.64, which matches a 20%-80% split.
+            more responses. Default: 0.64, which matches a 20%-80% split for two options.
 
     Attributes:
         max_responses (int | None): The response cap, or None for the default.

@@ -20,7 +20,7 @@ The stopping rule is the value of `responses_per_datapoint`:
 
 | Value | Rule | Job types |
 |-------|------|-----------|
-| `adaptive stopping` | Stop each pair at its first settled verdict. **Compare default** | Compare |
+| `adaptive stopping` | Stop each item at a settled verdict or the cap. **Compare default** | Classification, Compare |
 | `int` | Exactly that many responses. Default `10` for all other job types | All |
 
 ## Results: shared fields
@@ -29,7 +29,7 @@ Every job type returns `{"info": {type, name, instruction, version, createdAt}, 
 
 | Job type (`info.type`) | One `results` entry | Aggregate fields | Answer in `detailedResults[]` | `summary` |
 |---|---|---|---|---|
-| `Classification` | one datapoint | `aggregatedResults` (votes per option), `summedUserScores` (+ `…Ratios`) | `selectedCategory` | votes per option |
+| `Classification` | one datapoint | `aggregatedResults` (votes per option), `summedUserScores` (+ `…Ratios`), `adaptiveStoppingState` when enabled | `selectedCategory` | votes per option |
 | `Compare` | one pair | `winner`/`winnerIndex`, `weightedWinner`, `aggregatedResults`, `summedUserScores`, `adaptiveStoppingState` | `votedFor` | `A_wins_total`/`B_wins_total` |
 | `Ranking` | **one ranking** (`group` = its index in `datapoints`) | `summary`: datapoint → Elo score; `results`: its matchups, each shaped like a Compare pair | `votedFor` (inside each matchup) | none at top level |
 | `Locate` | one datapoint | `aggregatedResults`: every tapped `{x, y}` (percent of width/height), `notApplicable` | `locations` | none |
@@ -54,7 +54,7 @@ Datapoint-based results (all but Comparison and Ranking) carry `context`, `media
 | `summedUserScores` | Per-option sum of each choosing labeler's aggregated `userScore` |
 | `summedUserScoresRatios` | `summedUserScores` normalized to sum to 1 |
 | `confidencePerCategory` | Confidence level per category (with `confidence_threshold`) |
-| `adaptiveStoppingState` | Adaptive stopping only (the compare default): the `verdict`, `winners` (`"0"`/`"1"`), per-option `outcomes` (`weight`, `lower`, `upper`), `responseCount` and the parameters used. Absent on non-adaptive datapoints. Prefer it over `winner` on adaptive results — see the comparison guide |
+| `adaptiveStoppingState` | Adaptive stopping only (the compare default): the `verdict`, `winners` (`"0"`/`"1"` for compare), per-option `outcomes` (`weight`, `lower`, `upper`), `responseCount` and the parameters used. Absent on non-adaptive datapoints. Prefer it over `winner` on adaptive results — see the comparison guide |
 | `userScore` | 0-1 value indicating individual labeler reliability |
 | `userDetails.userId` | Pseudonymous labeler id (`rtr_…`), the same in all your jobs: group by it to follow one labeler. Reveals nothing else. Missing from results computed before it was added |
 

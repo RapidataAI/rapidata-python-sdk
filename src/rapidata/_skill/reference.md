@@ -12,7 +12,7 @@ Parameters, methods and result fields shared by every job type. Task-specific pa
 | `instruction` | str | Question shown to labelers: one criterion, under 80 characters (see **Task design rules** in the main guide). Over 250 characters raises `ValueError` |
 | `datapoints` | list | Data to label: URLs, local paths, or `UploadedAsset` references from `client.asset.upload(...)`, which are never uploaded again |
 | `data_type` | `"media"` \| `"text"` | `"media"` (default, covers image/video/audio) or `"text"`. **Text assets are NOT translated** unless `TranslateTextAssetsSetting` is added (source assumed English) — otherwise labelers see them verbatim |
-| `responses_per_datapoint` | `int \| AdaptiveStopping \| QuorumStopping` | When to stop collecting per item. Compare default `AdaptiveStopping()` (~21 responses per pair on average, ~31 for the hardest pairs); other default `10`. An `int` is a fixed count (never below 10 — see **Task design rules** in the main guide; the API rejects less unless your organization has the `capabilities` entry for it). `AdaptiveStopping` is compare-only; `QuorumStopping(threshold, max_responses)` works on classification and compare. See **Stopping rules** below |
+| `responses_per_datapoint` | `int \| AdaptiveStopping \| QuorumStopping` | When to stop collecting per item. Compare default `AdaptiveStopping()` (~21 responses per pair on average, ~31 for the hardest pairs); other default `10`. An `int` is a fixed count (never below 10 — see **Task design rules** in the main guide; the API rejects less unless your organization has the `capabilities` entry for it). `AdaptiveStopping` and `QuorumStopping(threshold, max_responses)` work on classification and compare. See **Stopping rules** below |
 | `contexts` | list[str] \| None | Text context per datapoint: one sentence under 150 characters with only what the instruction asks about (see **Task design rules** in the main guide). Max 400 characters each; contexts over the limit are always shortened against the instruction before upload — set `rapidata_config.upload.contextShortening = True` to shorten every context, or use `client.context` to shorten manually |
 | `media_contexts` | list[list[str \| UploadedAsset]] \| None | Reference images per datapoint; each entry is a list of at most 10 image URLs/paths/`UploadedAsset` references (one inner list per datapoint). Shown in a collapsible drawer unless `PinContextMediaSetting` is added (only when there is enough space — check the preview); for a compare of two image edits, `ReferenceOverlaySetting` lays a single image context over both options instead |
 | `confidence_threshold` | float \| None | **Deprecated** (`DeprecationWarning`). Confidence-based early stopping threshold (0-1); needs an `int` `responses_per_datapoint` as the cap (when omitted: 15 on compare jobs, 10 otherwise). Use adaptive stopping on compare jobs |
@@ -49,7 +49,7 @@ An `UploadedAsset` is media, so it cannot be a `data_type="text"` datapoint. Aud
 
 **Job / Job Definition methods:**
 - `job_def.preview()` — open browser preview of what labelers see
-- **Editing a job definition** — a `RapidataJobDefinition` holds one revision (`job_def.revision`; `create_*_job_definition` returns revision 1). Assigning `job_def.instruction`, `.answer_options` (classification only; one list for every datapoint), `.responses_per_datapoint` (an `int`, `AdaptiveStopping` (compare only) or `QuorumStopping`; reading returns the same kinds), `.settings` (replaces every setting) or `.validation_set_id` (None clears it) only stages the change. `job_def.save()` sends the whole revision in one request and returns the new revision number; the object moves to it. See the **Editing a Job Definition** example below
+- **Editing a job definition** — a `RapidataJobDefinition` holds one revision (`job_def.revision`; `create_*_job_definition` returns revision 1). Assigning `job_def.instruction`, `.answer_options` (classification only; one list for every datapoint), `.responses_per_datapoint` (an `int`, `AdaptiveStopping` or `QuorumStopping`; reading returns the same kinds), `.settings` (replaces every setting) or `.validation_set_id` (None clears it) only stages the change. `job_def.save()` sends the whole revision in one request and returns the new revision number; the object moves to it. See the **Editing a Job Definition** example below
 - `job_def.set_datapoints(datapoints=..., data_type=..., contexts=..., media_contexts=..., sentences=..., private_metadata=..., answer_options=...)` — upload a new dataset now and stage it for `save()`; `datapoints` has the shape used at creation (`[[a, b], ...]` pairs for a compare definition, a flat list otherwise); raises `FailedUploadException` (nothing staged) if any datapoint fails. Pass `answer_options` for classification definitions whose options are set per datapoint. `update_dataset(...)` still works but is deprecated: it is `set_datapoints(...)` + `save()`
 - `job_def.has_unsaved_changes`, `job_def.discard_changes()`, `job_def.reload(revision=None)` (raises while changes are unsaved), `job_def.revisions()` (list of `RevisionInfo`: `revision`, `base_revision`, `state`, `created_at`), `job_def.state` (`Pending` until the new revision's preview is built, then `Completed` / `Failed`), `job_def.wait_until_ready(timeout=300)`
 - `job_def.estimated_cost` / `job.estimated_cost` — a `CostEstimate` (`estimated_cost`, `datapoint_count`, `required_responses`) for running to completion; available on a job definition *before* assigning it. The estimate is priced shortly after creation, so the first read blocks briefly until it's ready (raises `TimeoutError` if still unavailable after a few minutes), then caches. It's an estimate, not the final bill — early stopping can lower the actual cost. For adaptive compare jobs, for now there is no forecast for the expected response count, so the estimate uses the `max_responses` setting per pair, which is well above the expected cost.
@@ -68,7 +68,7 @@ The stopping rule is the value of `responses_per_datapoint`:
 
 | Value | Rule | Job types |
 |-------|------|-----------|
-| `AdaptiveStopping()` | Stop each pair at its first settled verdict. **Compare default** | Compare |
+| `AdaptiveStopping()` | Stop each item at a settled verdict or the cap. **Compare default** | Classification, Compare |
 | `QuorumStopping(threshold, max_responses)` | Stop once `threshold` responses agree | Classification, Compare |
 | `int` | Exactly that many responses. Default `10` for all other job types | All |
 
@@ -90,7 +90,7 @@ Every job type returns `{"info": {type, name, instruction, version, createdAt}, 
 
 | Job type (`info.type`) | One `results` entry | Aggregate fields | Answer in `detailedResults[]` | `summary` |
 |---|---|---|---|---|
-| `Classification` | one datapoint | `aggregatedResults` (votes per option), `summedUserScores` (+ `…Ratios`) | `selectedCategory` | votes per option |
+| `Classification` | one datapoint | `aggregatedResults` (votes per option), `summedUserScores` (+ `…Ratios`), `adaptiveStoppingState` when enabled | `selectedCategory` | votes per option |
 | `Compare` | one pair | `winner`/`winnerIndex`, `weightedWinner`, `aggregatedResults`, `summedUserScores`, `adaptiveStoppingState` | `votedFor` | `A_wins_total`/`B_wins_total` |
 | `Ranking` | **one ranking** (`group` = its index in `datapoints`) | `summary`: datapoint → Elo score; `results`: its matchups, each shaped like a Compare pair | `votedFor` (inside each matchup) | none at top level |
 | `Locate` | one datapoint | `aggregatedResults`: every tapped `{x, y}` (percent of width/height), `notApplicable` | `locations` | none |
@@ -115,7 +115,7 @@ Datapoint-based results (all but Comparison and Ranking) carry `context`, `media
 | `summedUserScores` | Per-option sum of each choosing labeler's aggregated `userScore` |
 | `summedUserScoresRatios` | `summedUserScores` normalized to sum to 1 |
 | `confidencePerCategory` | Confidence level per category (with `confidence_threshold`) |
-| `adaptiveStoppingState` | Adaptive stopping only (the compare default): the `verdict`, `winners` (`"0"`/`"1"`), per-option `outcomes` (`weight`, `lower`, `upper`), `responseCount` and the parameters used. Absent on non-adaptive datapoints. Prefer it over `winner` on adaptive results — see `python -m rapidata skill comparison` |
+| `adaptiveStoppingState` | Adaptive stopping only (the compare default): the `verdict`, `winners` (`"0"`/`"1"` for compare), per-option `outcomes` (`weight`, `lower`, `upper`), `responseCount` and the parameters used. Absent on non-adaptive datapoints. Prefer it over `winner` on adaptive results — see `python -m rapidata skill comparison` |
 | `userScore` | 0-1 value indicating individual labeler reliability |
 | `userDetails.userId` | Pseudonymous labeler id (`rtr_…`), the same in all your jobs: group by it to follow one labeler. Reveals nothing else. Missing from results computed before it was added |
 

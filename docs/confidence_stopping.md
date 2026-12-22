@@ -6,11 +6,35 @@ You choose the stopping rule with `responses_per_datapoint`:
 
 | Value | Rule | Job types |
 |-------|------|-----------|
-| `AdaptiveStopping()` | Stops each pair once its verdict is statistically settled. **Default for compare jobs.** | Compare |
+| `AdaptiveStopping()` | Stops each datapoint at a settled verdict or the response cap. **Default for compare jobs.** | Classification, Compare |
 | `QuorumStopping(threshold, max_responses)` | Stops once `threshold` responses agree. | Classification, Compare |
 | an `int` | Collects exactly that many responses. Default (`10`) for every other job type. | All |
 
-## How it Works
+## Classification example
+
+Classification collects 10 responses per datapoint by default. To opt in, pass a stopping rule with a cap:
+
+```python
+from rapidata import AdaptiveStopping, RapidataClient
+
+client = RapidataClient()
+definition = client.job.create_classification_job_definition(
+    name="Word categories",
+    instruction="Which category does this word belong to?",
+    answer_options=["Fruit", "Animal", "Vehicle"],
+    datapoints=["apple", "horse", "bus"],
+    data_type="text",
+    responses_per_datapoint=AdaptiveStopping(max_responses=20),
+)
+
+# To change the cap for future runs, save a revision.
+definition.responses_per_datapoint = AdaptiveStopping(max_responses=30)
+definition.save()
+```
+
+Read each item's `adaptiveStoppingState` for its verdict, winners, outcomes and response count. The response estimates and two-option splits below apply to compare pairs.
+
+## How it Works for Compare
 
 Each response on a compare pair is weighted by the labeler's [user score](understanding_the_results.md#understanding-the-user-scores). After every response, the pair is checked for a verdict:
 
@@ -53,7 +77,7 @@ The threshold only decides which pairs may stop as a toss-up. A clear winner alw
 | `ambiguity_threshold` | 0.64 | How even the split must be before a pair is called a toss-up, between 0 and 1. Higher calls fewer pairs a toss-up and costs more responses. |
 | `max_responses` | 100 | The hard cap on responses per pair. With the default `min_confidence` and `ambiguity_threshold`, no pair can reach it: every pair reaches a verdict in under 80 responses. |
 
-A parameter left as `None` uses the default above, and a saved job definition shows the resolved values (see the [`AdaptiveStopping` reference](reference/rapidata/rapidata_client/job/adaptive_stopping.md)). Adaptive stopping is compare-only: passing it to any other job type raises a `ValueError` before anything is sent.
+A parameter left as `None` uses the default above, and a saved job definition shows the resolved values (see the [`AdaptiveStopping` reference](reference/rapidata/rapidata_client/job/adaptive_stopping.md)). Only classification and compare accept `AdaptiveStopping`. Other job types raise `ValueError` before sending a request.
 
 For now, there is no forecast for the expected response count, so the [cost estimate](cost_estimates.md) and [job progress](job_progress.md) use the `max_responses` setting per pair, which is well above the expected cost.
 
@@ -169,7 +193,7 @@ Quorum Stopping is a good choice when:
 ## Confidence Stopping
 
 !!! warning "Deprecated"
-    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use [adaptive stopping](#using-adaptive-stopping-in-your-job), the default. For classification use [`QuorumStopping`](#quorum-stopping) or a fixed `responses_per_datapoint`. The rest of this section explains the results of job definitions that still set it.
+    `confidence_threshold` is deprecated and emits a `DeprecationWarning`. For compare jobs use [adaptive stopping](#using-adaptive-stopping-in-your-job), the default. For classification use adaptive stopping, [`QuorumStopping`](#quorum-stopping) or a fixed `responses_per_datapoint`. The rest of this section explains the results of job definitions that still set it.
 
 ### How it Works
 
