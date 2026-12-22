@@ -68,7 +68,7 @@ Check these while writing the job definition; add one only when the case fits.
 
 ## Adaptive stopping
 
-Classification defaults to 10 fixed responses. Pass `responses_per_datapoint=AdaptiveStopping(max_responses=20)` to stop each item at a settled verdict or the cap. Import `AdaptiveStopping` from `rapidata`. Read `adaptiveStoppingState` on each result for the verdict, winners, outcomes and response count.
+Classification defaults to 10 fixed responses. Pass `responses_per_datapoint=AdaptiveStopping()` to stop each item at a settled verdict or the default cap of 100 responses. Import `AdaptiveStopping` from `rapidata`. Read `adaptiveStoppingState` on each result for the verdict, winners, outcomes and response count.
 
 ## Quorum stopping
 
