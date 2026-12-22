@@ -20,7 +20,7 @@ from rapidata.rapidata_client.job.rapidata_job_definition import (
 )
 from rapidata.rapidata_client.job.rapidata_job_manager import RapidataJobManager
 from rapidata.rapidata_client.job.rapidata_template_manager import _votes
-from rapidata.rapidata_client.workflow import ClassifyWorkflow
+from rapidata.rapidata_client.workflow import FreeTextWorkflow
 
 MACHINE = "rapidata.rapidata_client.job._job_creation_state_machine"
 PAIR = ["https://host/a.png", "https://host/b.png"]
@@ -181,6 +181,29 @@ def test_compare_with_an_int_collects_exactly_that_many():
     assert body["referee"] == {"_t": "NaiveReferee", "totalVotes": 10}
 
 
+def test_classification_opts_into_adaptive_stopping():
+    body = _create(
+        "create_classification_job_definition",
+        data_type="text",
+        datapoints=["apple"],
+        answer_options=["Fruit", "Animal", "Vehicle"],
+        responses_per_datapoint=AdaptiveStopping(max_responses=15),
+    )
+    assert body["referee"] == {"_t": "AdaptiveStoppingReferee", "maxVotes": 15}
+
+
+@pytest.mark.parametrize(
+    "extra", [{"confidence_threshold": 0.99}, {"quorum_threshold": 3}]
+)
+def test_classification_rejects_thresholds_with_adaptive_stopping(extra):
+    with pytest.raises(ValueError, match="cannot be combined"):
+        _create(
+            "create_classification_job_definition",
+            responses_per_datapoint=AdaptiveStopping(),
+            **extra,
+        )
+
+
 def test_classification_keeps_ten_fixed_responses_by_default():
     body = _create("create_classification_job_definition")
 
@@ -291,8 +314,6 @@ def test_quorum_stopping_sends_the_quorum_rule(method):
 
 
 def test_quorum_stopping_is_rejected_on_other_job_types():
-    from rapidata.rapidata_client.workflow import FreeTextWorkflow
-
     service = MagicMock()
     with pytest.raises(ValueError, match="QuorumStopping only supports"):
         RapidataJobManager(service)._create_general_job_definition(
@@ -353,12 +374,12 @@ def test_revision_int_on_a_confidence_definition_changes_its_cap():
     }
 
 
-def test_non_compare_create_is_rejected_before_any_request():
+def test_unsupported_workflow_create_is_rejected_before_any_request():
     service = MagicMock()
-    with pytest.raises(ValueError, match="only supports compare"):
+    with pytest.raises(ValueError, match="AdaptiveStopping only supports"):
         RapidataJobManager(service)._create_general_job_definition(
             name="n",
-            workflow=ClassifyWorkflow(instruction="What is it?"),
+            workflow=FreeTextWorkflow(instruction="What is it?"),
             datapoints=[],
             responses_per_datapoint=AdaptiveStopping(),
         )
@@ -426,8 +447,9 @@ def test_revision_switches_a_compare_definition_to_adaptive_stopping():
     assert _sent_referee(service) == {"_t": "AdaptiveStoppingReferee"}
 
 
-def test_revision_sends_the_configured_stopping():
-    jd, service = _loaded()
+@pytest.mark.parametrize("workflow", [CLASSIFY_WORKFLOW, COMPARE_WORKFLOW])
+def test_revision_sends_the_configured_stopping(workflow):
+    jd, service = _loaded(workflow)
 
     jd.responses_per_datapoint = AdaptiveStopping(
         max_responses=30, ambiguity_threshold=0.75
@@ -441,18 +463,27 @@ def test_revision_sends_the_configured_stopping():
     }
 
 
-def test_revision_rejects_adaptive_stopping_on_classify_before_any_request():
-    jd, service = _loaded(workflow=CLASSIFY_WORKFLOW)
+def test_revision_rejects_adaptive_stopping_on_free_text_before_any_request():
+    workflow = {
+        **CLASSIFY_WORKFLOW,
+        "rapid": {
+            "_t": "FreeText",
+            "asset": {"segment": "asset"},
+            "question": {"literal": "Describe it"},
+        },
+    }
+    jd, service = _loaded(workflow=workflow)
 
-    with pytest.raises(ValueError, match="only supports compare"):
+    with pytest.raises(ValueError, match="AdaptiveStopping only supports"):
         jd.responses_per_datapoint = AdaptiveStopping()
 
     assert not jd.has_unsaved_changes
     service.order.job_api.job_definition_definition_id_revision_post.assert_not_called()
 
 
-def test_revision_reads_back_the_resolved_stopping():
-    jd, _ = _loaded(referee=RESOLVED)
+@pytest.mark.parametrize("workflow", [CLASSIFY_WORKFLOW, COMPARE_WORKFLOW])
+def test_revision_reads_back_the_resolved_stopping(workflow):
+    jd, _ = _loaded(workflow, referee=RESOLVED)
 
     stopping = jd.responses_per_datapoint
     assert isinstance(stopping, AdaptiveStopping)

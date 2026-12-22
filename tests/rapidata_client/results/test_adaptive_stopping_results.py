@@ -1,4 +1,4 @@
-"""Compare results keep the backend's adaptiveStoppingState exactly as downloaded."""
+"""Classification and compare results keep the backend's adaptiveStoppingState exactly as downloaded."""
 
 from __future__ import annotations
 
@@ -106,3 +106,34 @@ def test_unknown_fields_nulls_and_verdicts_pass_through_untouched():
     assert df.iloc[0]["adaptiveStoppingState_verdict"] == "SomethingNew"
     assert df.iloc[0]["adaptiveStoppingState_futureField_nested"] == [1, None]
     assert df.iloc[1].isna()["adaptiveStoppingState_verdict"]
+
+
+def test_classification_exports_three_outcomes(tmp_path):
+    state = {
+        **DECIDED,
+        "winners": ["Fruit"],
+        "outcomes": {
+            "Fruit": {"weight": 10},
+            "Animal": {"weight": 1},
+            "Vehicle": {"weight": 1},
+        },
+    }
+    results = RapidataResults(
+        {
+            "info": {"type": "Classification"},
+            "results": [
+                {
+                    "identifier": "apple",
+                    "aggregatedResults": {"Fruit": 10, "Animal": 1, "Vehicle": 1},
+                    "adaptiveStoppingState": state,
+                    "detailedResults": [],
+                }
+            ],
+        }
+    )
+    path = tmp_path / "classification.json"
+    results.to_json(str(path))
+    assert json.loads(path.read_text())["results"][0]["adaptiveStoppingState"] == state
+    rows = results.to_pandas()
+    assert set(rows["option"]) == {"Fruit", "Animal", "Vehicle"}
+    assert rows["adaptiveStoppingState_outcomes_Fruit_weight"].tolist() == [10] * 3

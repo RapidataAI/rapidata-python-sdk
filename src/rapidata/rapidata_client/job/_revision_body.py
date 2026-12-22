@@ -180,13 +180,12 @@ def _check_stopping_fits(
     from rapidata.rapidata_client.job.quorum_stopping import QuorumStopping
 
     kind = _workflow_kind(_as_dict(workflow))
-    if isinstance(responses, AdaptiveStopping) and kind != "Compare":
+    if isinstance(responses, (AdaptiveStopping, QuorumStopping)) and kind not in (
+        "Compare",
+        "Classify",
+    ):
         raise ValueError(
-            f"AdaptiveStopping only supports compare job definitions, not '{kind}'."
-        )
-    if isinstance(responses, QuorumStopping) and kind not in ("Compare", "Classify"):
-        raise ValueError(
-            "QuorumStopping only supports classification and compare job "
+            f"{type(responses).__name__} only supports classification and compare job "
             f"definitions, not '{kind}'."
         )
 

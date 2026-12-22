@@ -66,6 +66,10 @@ Check these while writing the job definition; add one only when the case fits.
 |-----------|------|-------------|
 | `answer_options` | list[str] \| list[list[str]] | Categories to choose from. Pass one list per datapoint (same length as `datapoints`) to show different options per datapoint; 2–8 unique options each |
 
+## Adaptive stopping
+
+Classification defaults to 10 fixed responses. Pass `responses_per_datapoint=AdaptiveStopping(max_responses=20)` to stop each item at a settled verdict or the cap. Import `AdaptiveStopping` from `rapidata`. Read `adaptiveStoppingState` on each result for the verdict, winners, outcomes and response count.
+
 ## Quorum stopping
 
 Stop collecting responses once a fixed number of responses agree on the same answer.
