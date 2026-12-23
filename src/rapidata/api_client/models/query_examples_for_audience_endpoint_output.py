@@ -40,11 +40,11 @@ class QueryExamplesForAudienceEndpointOutput(LazyValidatedModel):
     context: Optional[StrictStr] = Field(default=None, description="The context text for the example.")
     context_asset: Optional[IAsset] = Field(default=None, description="The context asset for the example.", alias="contextAsset")
     explanation: Optional[StrictStr] = Field(default=None, description="The explanation for the example.")
-    random_correct_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability of a random correct answer.", alias="randomCorrectProbability")
+    random_correct_probability: Union[StrictFloat, StrictInt] = Field(description="The probability of a random correct answer.", alias="randomCorrectProbability")
     is_common_sense: Optional[StrictBool] = Field(default=None, description="Whether answers to this example count towards the annotator's global userscore.", alias="isCommonSense")
     flag_if_incorrect: Optional[StrictBool] = Field(default=None, description="Whether an incorrect answer is rejected and shown to the annotator as wrong.", alias="flagIfIncorrect")
-    sort_index: Optional[StrictInt] = Field(default=None, description="The sort index that controls serving order.", alias="sortIndex")
-    visibility: Optional[ExampleVisibility] = Field(default=None, description="The visibility of this example. Public examples are visible to all customers.")
+    sort_index: StrictInt = Field(description="The sort index that controls serving order.", alias="sortIndex")
+    visibility: ExampleVisibility = Field(description="The visibility of this example. Public examples are visible to all customers.")
     __properties: ClassVar[List[str]] = ["id", "rapidId", "asset", "payload", "correctCount", "incorrectCount", "truth", "context", "contextAsset", "explanation", "randomCorrectProbability", "isCommonSense", "flagIfIncorrect", "sortIndex", "visibility"]
 
     # model_config is inherited from LazyValidatedModel

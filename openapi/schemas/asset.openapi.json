@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -897,6 +897,7 @@
       "GetBatchUploadResultEndpoint_UrlOutput": {
         "required": [
           "url",
+          "warnings",
           "status"
         ],
         "type": "object",
@@ -1006,7 +1007,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {

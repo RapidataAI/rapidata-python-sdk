@@ -18,7 +18,7 @@ from typing_extensions import Self
 
 class SortDirection(str, Enum):
     """
-    SortDirection
+    The direction results are sorted in.
     """
 
     """

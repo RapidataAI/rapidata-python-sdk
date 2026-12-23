@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List
 from rapidata.api_client.models.query_sample_generations_by_benchmark_endpoint_output import QuerySampleGenerationsByBenchmarkEndpointOutput
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
@@ -31,7 +31,7 @@ class QuerySampleGenerationsByBenchmarkEndpointPagedResultOfOutput(LazyValidated
     page: StrictInt
     page_size: StrictInt = Field(alias="pageSize")
     items: List[QuerySampleGenerationsByBenchmarkEndpointOutput]
-    total_pages: Optional[StrictInt] = Field(default=None, alias="totalPages")
+    total_pages: StrictInt = Field(alias="totalPages")
     __properties: ClassVar[List[str]] = ["total", "page", "pageSize", "items", "totalPages"]
 
     # model_config is inherited from LazyValidatedModel

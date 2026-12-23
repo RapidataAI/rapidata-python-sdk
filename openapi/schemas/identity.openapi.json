@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Identity API",
     "description": "The API for the Rapidata Identity service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -4224,7 +4224,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4295,7 +4296,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4364,7 +4366,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -4423,7 +4426,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {

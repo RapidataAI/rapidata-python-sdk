@@ -39,8 +39,8 @@ class GetSampleNavigationEndpointSample(LazyValidatedModel):
     original_prompt: Optional[StrictStr] = Field(default=None, alias="originalPrompt")
     prompt_asset: Optional[IAsset] = Field(default=None, alias="promptAsset")
     tags: List[StrictStr]
-    created_at: Optional[datetime] = Field(default=None, alias="createdAt")
-    votes_excluded: Optional[StrictBool] = Field(default=None, alias="votesExcluded")
+    created_at: datetime = Field(alias="createdAt")
+    votes_excluded: StrictBool = Field(alias="votesExcluded")
     owner_id: Optional[UUID] = Field(default=None, alias="ownerId")
     owner_mail: Optional[StrictStr] = Field(default=None, alias="ownerMail")
     organization_id: Optional[StrictStr] = Field(default=None, alias="organizationId")

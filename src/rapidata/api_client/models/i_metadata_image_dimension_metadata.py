@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, field_validator
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,8 +27,8 @@ class IMetadataImageDimensionMetadata(LazyValidatedModel):
     IMetadataImageDimensionMetadata
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    height: Optional[StrictInt] = None
-    width: Optional[StrictInt] = None
+    height: StrictInt
+    width: StrictInt
     __properties: ClassVar[List[str]] = ["_t", "height", "width"]
 
     @field_validator('t')
