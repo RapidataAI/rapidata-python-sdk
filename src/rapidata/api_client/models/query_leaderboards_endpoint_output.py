@@ -44,6 +44,7 @@ class QueryLeaderboardsEndpointOutput(LazyValidatedModel):
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
     weight: Union[StrictFloat, StrictInt] = Field(description="Multiplier applied to this leaderboard's match results when they contribute to the parent  benchmark's overall / combined scoreboards.")
     score_shift: Union[StrictFloat, StrictInt] = Field(description="Additive offset applied to displayed scores on this leaderboard's scoreboard.", alias="scoreShift")
+    sort_index: Optional[StrictInt] = Field(default=None, description="Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.", alias="sortIndex")
     score_scale: Union[StrictFloat, StrictInt] = Field(description="Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry  center.", alias="scoreScale")
     is_hidden: StrictBool = Field(description="Whether the leaderboard is hidden from standard listings.", alias="isHidden")
     is_excluded_from_overall: StrictBool = Field(description="Whether the leaderboard is excluded from its benchmark's overall / combined scoreboard,  making it a private experiment of the owning organization.", alias="isExcludedFromOverall")
@@ -51,7 +52,7 @@ class QueryLeaderboardsEndpointOutput(LazyValidatedModel):
     included_tags: List[StrictStr] = Field(alias="includedTags")
     excluded_tags: List[StrictStr] = Field(alias="excludedTags")
     last_updated_at: Optional[datetime] = Field(description="When votes were last recorded for the leaderboard; null when none ever were.", alias="lastUpdatedAt")
-    __properties: ClassVar[List[str]] = ["id", "name", "instruction", "displayInstruction", "rapidSpec", "isInversed", "responseBudget", "minResponses", "responsesPerMatch", "audienceId", "jobDefinitionId", "featureFlags", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "lastUpdatedAt"]
+    __properties: ClassVar[List[str]] = ["id", "name", "instruction", "displayInstruction", "rapidSpec", "isInversed", "responseBudget", "minResponses", "responsesPerMatch", "audienceId", "jobDefinitionId", "featureFlags", "weight", "scoreShift", "sortIndex", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "lastUpdatedAt"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -113,6 +114,11 @@ class QueryLeaderboardsEndpointOutput(LazyValidatedModel):
         if self.job_definition_id is None and "job_definition_id" in self.model_fields_set:
             _dict['jobDefinitionId'] = None
 
+        # set to None if sort_index (nullable) is None
+        # and model_fields_set contains the field
+        if self.sort_index is None and "sort_index" in self.model_fields_set:
+            _dict['sortIndex'] = None
+
         # set to None if last_updated_at (nullable) is None
         # and model_fields_set contains the field
         if self.last_updated_at is None and "last_updated_at" in self.model_fields_set:
@@ -144,6 +150,7 @@ class QueryLeaderboardsEndpointOutput(LazyValidatedModel):
             "featureFlags": [FeatureFlag.from_dict(_item) for _item in obj["featureFlags"]] if obj.get("featureFlags") is not None else None,
             "weight": obj.get("weight"),
             "scoreShift": obj.get("scoreShift"),
+            "sortIndex": obj.get("sortIndex"),
             "scoreScale": obj.get("scoreScale"),
             "isHidden": obj.get("isHidden"),
             "isExcludedFromOverall": obj.get("isExcludedFromOverall"),

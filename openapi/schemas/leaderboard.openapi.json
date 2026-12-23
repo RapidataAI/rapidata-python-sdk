@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Leaderboard API",
     "description": "The API for the Rapidata Leaderboard service",
-    "version": "2026.12.21.1610-d4221c8"
+    "version": "2026.12.22.1734-467fe25"
   },
   "servers": [
     {
@@ -5762,7 +5762,9 @@
                   "id",
                   "-id",
                   "name",
-                  "-name"
+                  "-name",
+                  "sort_index",
+                  "-sort_index"
                 ],
                 "type": "string"
               }
@@ -14265,7 +14267,9 @@
                   "name",
                   "-name",
                   "created_at",
-                  "-created_at"
+                  "-created_at",
+                  "sort_index",
+                  "-sort_index"
                 ],
                 "type": "string"
               }
@@ -20666,6 +20670,12 @@
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
           },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
+          },
           "scoreScale": {
             "type": "number",
             "description": "Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry\n center.",
@@ -24563,6 +24573,12 @@
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
           },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
+          },
           "scoreScale": {
             "type": "number",
             "description": "Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry\n center.",
@@ -24786,6 +24802,12 @@
             "type": "number",
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; unset ones follow.",
+            "format": "int32",
+            "nullable": true
           },
           "scoreScale": {
             "type": "number",
@@ -27413,6 +27435,12 @@
             "type": "number",
             "description": "Additive offset applied to displayed scores on this leaderboard's scoreboard.",
             "format": "double"
+          },
+          "sortIndex": {
+            "type": "integer",
+            "description": "Where the leaderboard is listed among its benchmark's leaderboards, lowest first; null lists it after the\n ordered ones, oldest first.",
+            "format": "int32",
+            "nullable": true
           },
           "scoreScale": {
             "type": "number",

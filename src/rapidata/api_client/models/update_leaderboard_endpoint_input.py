@@ -37,6 +37,7 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
     priority: Optional[StrictInt] = Field(default=None, description="Priority override applied to every run's job. Pass null to clear the override and fall back to the default  priority.")
     weight: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Multiplier applied to this leaderboard's match results when they contribute to the parent  benchmark's overall / combined scoreboards; unbounded.")
     score_shift: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Additive offset applied to displayed scores on this leaderboard's scoreboard.", alias="scoreShift")
+    sort_index: Optional[StrictInt] = Field(default=None, description="Where the leaderboard is listed among its benchmark's leaderboards, lowest first; null lists it after the  ordered ones, oldest first.", alias="sortIndex")
     score_scale: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Multiplicative factor applied to displayed scores on this leaderboard's scoreboard, relative to the Bradley-Terry  center; must be strictly positive.", alias="scoreScale")
     is_hidden: Optional[StrictBool] = Field(default=None, description="Whether the leaderboard is hidden from standard listings.", alias="isHidden")
     is_excluded_from_overall: Optional[StrictBool] = Field(default=None, description="Whether this leaderboard is excluded from its benchmark's overall / combined scoreboard, making it a private experiment  of the owning organization.", alias="isExcludedFromOverall")
@@ -45,7 +46,7 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
     excluded_tags: Optional[List[StrictStr]] = Field(default=None, alias="excludedTags")
     rapid_spec: Optional[IBoardRapidSpec] = Field(default=None, description="The rapid future runs use; it replaces the stored one whole.", alias="rapidSpec")
     feature_flags: Optional[List[FeatureFlag]] = Field(default=None, alias="featureFlags")
-    __properties: ClassVar[List[str]] = ["name", "displayInstruction", "responseBudget", "minResponses", "responsesPerMatch", "priority", "weight", "scoreShift", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "rapidSpec", "featureFlags"]
+    __properties: ClassVar[List[str]] = ["name", "displayInstruction", "responseBudget", "minResponses", "responsesPerMatch", "priority", "weight", "scoreShift", "sortIndex", "scoreScale", "isHidden", "isExcludedFromOverall", "voteAggregation", "includedTags", "excludedTags", "rapidSpec", "featureFlags"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -102,6 +103,11 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
         if self.priority is None and "priority" in self.model_fields_set:
             _dict['priority'] = None
 
+        # set to None if sort_index (nullable) is None
+        # and model_fields_set contains the field
+        if self.sort_index is None and "sort_index" in self.model_fields_set:
+            _dict['sortIndex'] = None
+
         return _dict
 
     @classmethod
@@ -122,6 +128,7 @@ class UpdateLeaderboardEndpointInput(LazyValidatedModel):
             "priority": obj.get("priority"),
             "weight": obj.get("weight"),
             "scoreShift": obj.get("scoreShift"),
+            "sortIndex": obj.get("sortIndex"),
             "scoreScale": obj.get("scoreScale"),
             "isHidden": obj.get("isHidden"),
             "isExcludedFromOverall": obj.get("isExcludedFromOverall"),

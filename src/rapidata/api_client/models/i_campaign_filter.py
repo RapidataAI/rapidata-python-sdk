@@ -23,11 +23,11 @@ from rapidata.api_client.models.i_campaign_filter_campaign_session_count_filter 
 from rapidata.api_client.models.i_campaign_filter_country_filter import ICampaignFilterCountryFilter
 from rapidata.api_client.models.i_campaign_filter_demographic_filter import ICampaignFilterDemographicFilter
 from rapidata.api_client.models.i_campaign_filter_device_filter import ICampaignFilterDeviceFilter
-from rapidata.api_client.models.i_campaign_filter_dsp_filter import ICampaignFilterDspFilter
 from rapidata.api_client.models.i_campaign_filter_language_filter import ICampaignFilterLanguageFilter
 from rapidata.api_client.models.i_campaign_filter_new_user_filter import ICampaignFilterNewUserFilter
 from rapidata.api_client.models.i_campaign_filter_response_count_filter import ICampaignFilterResponseCountFilter
 from rapidata.api_client.models.i_campaign_filter_source_filter import ICampaignFilterSourceFilter
+from rapidata.api_client.models.i_campaign_filter_supplier_filter import ICampaignFilterSupplierFilter
 from rapidata.api_client.models.i_campaign_filter_user_action_restriction_filter import ICampaignFilterUserActionRestrictionFilter
 from rapidata.api_client.models.i_campaign_filter_user_score_filter import ICampaignFilterUserScoreFilter
 from pydantic import StrictStr, Field
@@ -35,7 +35,7 @@ from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Union, List, Set, Optional, Dict
 from typing_extensions import Literal, Self
 
-ICAMPAIGNFILTER_ONE_OF_SCHEMAS = ["ICampaignFilterAndFilter", "ICampaignFilterAudienceStateFilter", "ICampaignFilterCampaignCooldownFilter", "ICampaignFilterCampaignIdFilter", "ICampaignFilterCampaignParticipantCountFilter", "ICampaignFilterCampaignSessionCountFilter", "ICampaignFilterCountryFilter", "ICampaignFilterDemographicFilter", "ICampaignFilterDeviceFilter", "ICampaignFilterDspFilter", "ICampaignFilterLanguageFilter", "ICampaignFilterNewUserFilter", "ICampaignFilterNotFilter", "ICampaignFilterOrFilter", "ICampaignFilterResponseCountFilter", "ICampaignFilterSourceFilter", "ICampaignFilterUserActionRestrictionFilter", "ICampaignFilterUserScoreFilter"]
+ICAMPAIGNFILTER_ONE_OF_SCHEMAS = ["ICampaignFilterAndFilter", "ICampaignFilterAudienceStateFilter", "ICampaignFilterCampaignCooldownFilter", "ICampaignFilterCampaignIdFilter", "ICampaignFilterCampaignParticipantCountFilter", "ICampaignFilterCampaignSessionCountFilter", "ICampaignFilterCountryFilter", "ICampaignFilterDemographicFilter", "ICampaignFilterDeviceFilter", "ICampaignFilterLanguageFilter", "ICampaignFilterNewUserFilter", "ICampaignFilterNotFilter", "ICampaignFilterOrFilter", "ICampaignFilterResponseCountFilter", "ICampaignFilterSourceFilter", "ICampaignFilterSupplierFilter", "ICampaignFilterUserActionRestrictionFilter", "ICampaignFilterUserScoreFilter"]
 
 class ICampaignFilter(LazyValidatedModel):
     """
@@ -59,26 +59,26 @@ class ICampaignFilter(LazyValidatedModel):
     oneof_schema_8_validator: Optional[ICampaignFilterDemographicFilter] = None
     # data type: ICampaignFilterDeviceFilter
     oneof_schema_9_validator: Optional[ICampaignFilterDeviceFilter] = None
-    # data type: ICampaignFilterDspFilter
-    oneof_schema_10_validator: Optional[ICampaignFilterDspFilter] = None
     # data type: ICampaignFilterLanguageFilter
-    oneof_schema_11_validator: Optional[ICampaignFilterLanguageFilter] = None
+    oneof_schema_10_validator: Optional[ICampaignFilterLanguageFilter] = None
     # data type: ICampaignFilterNewUserFilter
-    oneof_schema_12_validator: Optional[ICampaignFilterNewUserFilter] = None
+    oneof_schema_11_validator: Optional[ICampaignFilterNewUserFilter] = None
     # data type: ICampaignFilterNotFilter
-    oneof_schema_13_validator: Optional[ICampaignFilterNotFilter] = None
+    oneof_schema_12_validator: Optional[ICampaignFilterNotFilter] = None
     # data type: ICampaignFilterOrFilter
-    oneof_schema_14_validator: Optional[ICampaignFilterOrFilter] = None
+    oneof_schema_13_validator: Optional[ICampaignFilterOrFilter] = None
     # data type: ICampaignFilterResponseCountFilter
-    oneof_schema_15_validator: Optional[ICampaignFilterResponseCountFilter] = None
+    oneof_schema_14_validator: Optional[ICampaignFilterResponseCountFilter] = None
     # data type: ICampaignFilterSourceFilter
-    oneof_schema_16_validator: Optional[ICampaignFilterSourceFilter] = None
+    oneof_schema_15_validator: Optional[ICampaignFilterSourceFilter] = None
+    # data type: ICampaignFilterSupplierFilter
+    oneof_schema_16_validator: Optional[ICampaignFilterSupplierFilter] = None
     # data type: ICampaignFilterUserActionRestrictionFilter
     oneof_schema_17_validator: Optional[ICampaignFilterUserActionRestrictionFilter] = None
     # data type: ICampaignFilterUserScoreFilter
     oneof_schema_18_validator: Optional[ICampaignFilterUserScoreFilter] = None
-    actual_instance: Optional[Union[ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter]] = None
-    one_of_schemas: Set[str] = { "ICampaignFilterAndFilter", "ICampaignFilterAudienceStateFilter", "ICampaignFilterCampaignCooldownFilter", "ICampaignFilterCampaignIdFilter", "ICampaignFilterCampaignParticipantCountFilter", "ICampaignFilterCampaignSessionCountFilter", "ICampaignFilterCountryFilter", "ICampaignFilterDemographicFilter", "ICampaignFilterDeviceFilter", "ICampaignFilterDspFilter", "ICampaignFilterLanguageFilter", "ICampaignFilterNewUserFilter", "ICampaignFilterNotFilter", "ICampaignFilterOrFilter", "ICampaignFilterResponseCountFilter", "ICampaignFilterSourceFilter", "ICampaignFilterUserActionRestrictionFilter", "ICampaignFilterUserScoreFilter" }
+    actual_instance: Optional[Union[ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter]] = None
+    one_of_schemas: Set[str] = { "ICampaignFilterAndFilter", "ICampaignFilterAudienceStateFilter", "ICampaignFilterCampaignCooldownFilter", "ICampaignFilterCampaignIdFilter", "ICampaignFilterCampaignParticipantCountFilter", "ICampaignFilterCampaignSessionCountFilter", "ICampaignFilterCountryFilter", "ICampaignFilterDemographicFilter", "ICampaignFilterDeviceFilter", "ICampaignFilterLanguageFilter", "ICampaignFilterNewUserFilter", "ICampaignFilterNotFilter", "ICampaignFilterOrFilter", "ICampaignFilterResponseCountFilter", "ICampaignFilterSourceFilter", "ICampaignFilterSupplierFilter", "ICampaignFilterUserActionRestrictionFilter", "ICampaignFilterUserScoreFilter" }
 
     # model_config is inherited from LazyValidatedModel
 
@@ -146,11 +146,6 @@ class ICampaignFilter(LazyValidatedModel):
             error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterDeviceFilter`")
         else:
             match += 1
-        # validate data type: ICampaignFilterDspFilter
-        if not isinstance(v, ICampaignFilterDspFilter):
-            error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterDspFilter`")
-        else:
-            match += 1
         # validate data type: ICampaignFilterLanguageFilter
         if not isinstance(v, ICampaignFilterLanguageFilter):
             error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterLanguageFilter`")
@@ -181,6 +176,11 @@ class ICampaignFilter(LazyValidatedModel):
             error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterSourceFilter`")
         else:
             match += 1
+        # validate data type: ICampaignFilterSupplierFilter
+        if not isinstance(v, ICampaignFilterSupplierFilter):
+            error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterSupplierFilter`")
+        else:
+            match += 1
         # validate data type: ICampaignFilterUserActionRestrictionFilter
         if not isinstance(v, ICampaignFilterUserActionRestrictionFilter):
             error_messages.append(f"Error! Input type `{type(v)}` is not `ICampaignFilterUserActionRestrictionFilter`")
@@ -193,10 +193,10 @@ class ICampaignFilter(LazyValidatedModel):
             match += 1
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when setting `actual_instance` in ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when setting `actual_instance` in ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when setting `actual_instance` in ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when setting `actual_instance` in ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
         else:
             return v
 
@@ -265,12 +265,6 @@ class ICampaignFilter(LazyValidatedModel):
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
-        # deserialize data into ICampaignFilterDspFilter
-        try:
-            instance.actual_instance = ICampaignFilterDspFilter.from_json(json_str)
-            match += 1
-        except (ValidationError, ValueError) as e:
-            error_messages.append(str(e))
         # deserialize data into ICampaignFilterLanguageFilter
         try:
             instance.actual_instance = ICampaignFilterLanguageFilter.from_json(json_str)
@@ -307,6 +301,12 @@ class ICampaignFilter(LazyValidatedModel):
             match += 1
         except (ValidationError, ValueError) as e:
             error_messages.append(str(e))
+        # deserialize data into ICampaignFilterSupplierFilter
+        try:
+            instance.actual_instance = ICampaignFilterSupplierFilter.from_json(json_str)
+            match += 1
+        except (ValidationError, ValueError) as e:
+            error_messages.append(str(e))
         # deserialize data into ICampaignFilterUserActionRestrictionFilter
         try:
             instance.actual_instance = ICampaignFilterUserActionRestrictionFilter.from_json(json_str)
@@ -322,10 +322,10 @@ class ICampaignFilter(LazyValidatedModel):
 
         if match > 1:
             # more than 1 match
-            raise ValueError("Multiple matches found when deserializing the JSON string into ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
+            raise ValueError("Multiple matches found when deserializing the JSON string into ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
         elif match == 0:
             # no match
-            raise ValueError("No match found when deserializing the JSON string into ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
+            raise ValueError("No match found when deserializing the JSON string into ICampaignFilter with oneOf schemas: ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter. Details: " + ", ".join(error_messages))
         else:
             return instance
 
@@ -339,7 +339,7 @@ class ICampaignFilter(LazyValidatedModel):
         else:
             return json.dumps(self.actual_instance)
 
-    def to_dict(self) -> Optional[Union[Dict[str, Any], ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterDspFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter]]:
+    def to_dict(self) -> Optional[Union[Dict[str, Any], ICampaignFilterAndFilter, ICampaignFilterAudienceStateFilter, ICampaignFilterCampaignCooldownFilter, ICampaignFilterCampaignIdFilter, ICampaignFilterCampaignParticipantCountFilter, ICampaignFilterCampaignSessionCountFilter, ICampaignFilterCountryFilter, ICampaignFilterDemographicFilter, ICampaignFilterDeviceFilter, ICampaignFilterLanguageFilter, ICampaignFilterNewUserFilter, ICampaignFilterNotFilter, ICampaignFilterOrFilter, ICampaignFilterResponseCountFilter, ICampaignFilterSourceFilter, ICampaignFilterSupplierFilter, ICampaignFilterUserActionRestrictionFilter, ICampaignFilterUserScoreFilter]]:
         """Returns the dict representation of the actual instance"""
         if self.actual_instance is None:
             return None

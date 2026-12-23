@@ -17,7 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict
 from typing import Any, ClassVar, Dict, List
-from rapidata.api_client.models.list_external_groups_endpoint_output_external_group_item import ListExternalGroupsEndpointOutputExternalGroupItem
+from rapidata.api_client.models.list_external_groups_endpoint_output_external_application_item import ListExternalGroupsEndpointOutputExternalApplicationItem
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -27,8 +27,8 @@ class ListExternalGroupsEndpointOutput(LazyValidatedModel):
     """
     ListExternalGroupsEndpointOutput
     """ # noqa: E501
-    groups: List[ListExternalGroupsEndpointOutputExternalGroupItem]
-    __properties: ClassVar[List[str]] = ["groups"]
+    applications: List[ListExternalGroupsEndpointOutputExternalApplicationItem]
+    __properties: ClassVar[List[str]] = ["applications"]
 
     # model_config is inherited from LazyValidatedModel
 
@@ -65,13 +65,13 @@ class ListExternalGroupsEndpointOutput(LazyValidatedModel):
             exclude=excluded_fields,
             exclude_none=True,
         )
-        # override the default output from pydantic by calling `to_dict()` of each item in groups (list)
+        # override the default output from pydantic by calling `to_dict()` of each item in applications (list)
         _items = []
-        if self.groups:
-            for _item_groups in self.groups:
-                if _item_groups:
-                    _items.append(_item_groups.to_dict())
-            _dict['groups'] = _items
+        if self.applications:
+            for _item_applications in self.applications:
+                if _item_applications:
+                    _items.append(_item_applications.to_dict())
+            _dict['applications'] = _items
         return _dict
 
     @classmethod
@@ -84,7 +84,7 @@ class ListExternalGroupsEndpointOutput(LazyValidatedModel):
             return cls.model_validate(obj)
 
         _data = {
-            "groups": [ListExternalGroupsEndpointOutputExternalGroupItem.from_dict(_item) for _item in obj["groups"]] if obj.get("groups") is not None else None
+            "applications": [ListExternalGroupsEndpointOutputExternalApplicationItem.from_dict(_item) for _item in obj["applications"]] if obj.get("applications") is not None else None
         }
         try:
             _obj = cls.model_validate(_data)
