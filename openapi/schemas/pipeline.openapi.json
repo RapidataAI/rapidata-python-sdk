@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Pipeline API",
     "description": "The API for the Rapidata Pipeline service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -618,6 +618,7 @@
       },
       "IPipelineMetadataPipelineCountMetadata": {
         "required": [
+          "count",
           "visibilities",
           "_t"
         ],
@@ -685,6 +686,8 @@
       },
       "IPipelineMetadataPipelineImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "visibilities",
           "_t"
         ],
@@ -711,6 +714,8 @@
       },
       "IPipelineMetadataPipelineLocationMetadata": {
         "required": [
+          "x",
+          "y",
           "visibilities",
           "_t"
         ],
@@ -781,6 +786,9 @@
       },
       "IPipelineMetadataPipelineStreamsMetadata": {
         "required": [
+          "hasAudio",
+          "hasVideo",
+          "hasSubtitles",
           "visibilities",
           "_t"
         ],
@@ -1317,6 +1325,7 @@
       },
       "IRefereeConfigNaiveRefereeConfig": {
         "required": [
+          "responsesRequired",
           "_t"
         ],
         "type": "object",

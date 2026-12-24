@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Leaderboard API",
     "description": "The API for the Rapidata Leaderboard service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -19856,7 +19856,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -19961,7 +19962,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -21213,7 +21215,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -21358,7 +21361,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -21734,7 +21739,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -21903,7 +21909,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -21990,7 +21998,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -22097,7 +22107,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -22208,6 +22219,8 @@
           "identifier",
           "segments",
           "tags",
+          "createdAt",
+          "votesExcluded",
           "_t"
         ],
         "type": "object",
@@ -22313,7 +22326,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -23045,6 +23059,8 @@
       },
       "IMetadataImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "_t"
         ],
         "type": "object",
@@ -23682,7 +23698,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -24444,7 +24461,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -24627,7 +24645,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -24865,7 +24884,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -24959,7 +24979,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -25560,7 +25581,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -25897,7 +25919,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -25979,7 +26002,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -26129,7 +26153,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -26214,7 +26239,8 @@
       "QuerySampleSeriesByBenchmarkEndpoint_OutputCell": {
         "required": [
           "participantId",
-          "samples"
+          "samples",
+          "isGenerating"
         ],
         "type": "object",
         "properties": {
@@ -26259,7 +26285,9 @@
       "QuerySampleSeriesByBenchmarkEndpoint_OutputSample": {
         "required": [
           "id",
-          "segments"
+          "segments",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -26299,7 +26327,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -27318,6 +27347,7 @@
       },
       "TranslatedString": {
         "required": [
+          "wasTranslated",
           "englishText",
           "text",
           "targetLanguage"

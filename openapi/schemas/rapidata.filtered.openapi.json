@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Asset API",
     "description": "The API for the Rapidata Asset service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -44504,6 +44504,7 @@
       "GetBatchUploadResultEndpoint_UrlOutput": {
         "required": [
           "url",
+          "warnings",
           "status"
         ],
         "type": "object",
@@ -44613,7 +44614,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -45646,7 +45648,9 @@
           "graduationRule",
           "accelerateGraduation",
           "distillingRetrievalMode",
-          "boostLevel"
+          "boostLevel",
+          "graduated",
+          "dropped"
         ],
         "type": "object",
         "properties": {
@@ -46955,6 +46959,9 @@
             "$ref": "#/components/schemas/IExampleTruthLocateExampleTruth"
           },
           {
+            "$ref": "#/components/schemas/IExampleTruthMultiCompareExampleTruth"
+          },
+          {
             "$ref": "#/components/schemas/IExampleTruthOpenExampleTruth"
           },
           {
@@ -46971,6 +46978,7 @@
             "CompareExampleTruth": "#/components/schemas/IExampleTruthCompareExampleTruth",
             "LineExampleTruth": "#/components/schemas/IExampleTruthLineExampleTruth",
             "LocateExampleTruth": "#/components/schemas/IExampleTruthLocateExampleTruth",
+            "MultiCompareExampleTruth": "#/components/schemas/IExampleTruthMultiCompareExampleTruth",
             "OpenExampleTruth": "#/components/schemas/IExampleTruthOpenExampleTruth",
             "ScrubExampleTruth": "#/components/schemas/IExampleTruthScrubExampleTruth",
             "TranscriptionExampleTruth": "#/components/schemas/IExampleTruthTranscriptionExampleTruth"
@@ -47075,6 +47083,30 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          }
+        }
+      },
+      "IExampleTruthMultiCompareExampleTruth": {
+        "required": [
+          "correctCombinations",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "MultiCompareExampleTruth"
+            ],
+            "type": "string"
+          },
+          "correctCombinations": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -47379,6 +47411,8 @@
       },
       "IMetadataImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "_t"
         ],
         "type": "object",
@@ -47918,7 +47952,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -47959,6 +47994,8 @@
           "isPublic",
           "isDistilling",
           "graduationRule",
+          "graduated",
+          "dropped",
           "isShared"
         ],
         "type": "object",
@@ -48073,7 +48110,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -48107,7 +48145,10 @@
           "asset",
           "payload",
           "correctCount",
-          "incorrectCount"
+          "incorrectCount",
+          "randomCorrectProbability",
+          "sortIndex",
+          "visibility"
         ],
         "type": "object",
         "properties": {
@@ -48207,7 +48248,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -48279,7 +48321,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -48394,6 +48437,7 @@
       },
       "TranslatedString": {
         "required": [
+          "wasTranslated",
           "englishText",
           "text",
           "targetLanguage"
@@ -51336,7 +51380,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -51393,7 +51438,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -52185,7 +52231,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -52944,7 +52991,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -53892,7 +53940,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -53985,7 +54034,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -55204,7 +55254,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -55275,7 +55326,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -55344,7 +55396,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -55403,7 +55456,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -57276,7 +57330,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -57381,7 +57436,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -58578,7 +58634,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -58723,7 +58780,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -59071,7 +59130,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -59240,7 +59300,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -59314,7 +59376,9 @@
           "participantId",
           "participantName",
           "segments",
-          "tags"
+          "tags",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -59406,7 +59470,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -59511,6 +59576,8 @@
           "identifier",
           "segments",
           "tags",
+          "createdAt",
+          "votesExcluded",
           "_t"
         ],
         "type": "object",
@@ -59601,7 +59668,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -60391,7 +60459,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -61148,7 +61217,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -61321,7 +61391,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -61549,7 +61620,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -61643,7 +61715,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -62238,7 +62311,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -62575,7 +62649,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -62657,7 +62732,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -62807,7 +62883,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -62892,7 +62969,8 @@
       "QuerySampleSeriesByBenchmarkEndpoint_OutputCell": {
         "required": [
           "participantId",
-          "samples"
+          "samples",
+          "isGenerating"
         ],
         "type": "object",
         "properties": {
@@ -62937,7 +63015,9 @@
       "QuerySampleSeriesByBenchmarkEndpoint_OutputSample": {
         "required": [
           "id",
-          "segments"
+          "segments",
+          "createdAt",
+          "votesExcluded"
         ],
         "type": "object",
         "properties": {
@@ -62977,7 +63057,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -64542,6 +64623,13 @@
           }
         }
       },
+      "ContentFlagKind": {
+        "enum": [
+          "Image",
+          "Audio",
+          "Text"
+        ]
+      },
       "CreateComplexOrderEndpoint_Input": {
         "required": [
           "orderName",
@@ -64771,7 +64859,8 @@
       "CreateJobEndpoint_Output": {
         "required": [
           "jobId",
-          "recruitingStarted"
+          "recruitingStarted",
+          "contentCheckSkipDenied"
         ],
         "type": "object",
         "properties": {
@@ -65420,7 +65509,7 @@
         "type": "object",
         "properties": {
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ContentFlagKind"
           },
           "value": {
             "type": "string"
@@ -70000,7 +70089,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70073,7 +70163,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70160,7 +70251,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70245,7 +70337,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70369,7 +70462,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70455,7 +70549,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70542,7 +70637,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -70968,7 +71064,8 @@
         "enum": [
           "Asc",
           "Desc"
-        ]
+        ],
+        "description": "The direction results are sorted in."
       },
       "StartJobPreliminaryDownloadEndpoint_Input": {
         "type": "object",
@@ -73556,7 +73653,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -73750,7 +73848,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -73826,7 +73925,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -73901,7 +74001,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -74017,7 +74118,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -74116,7 +74218,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -74759,6 +74862,7 @@
       },
       "IPipelineMetadataPipelineCountMetadata": {
         "required": [
+          "count",
           "visibilities",
           "_t"
         ],
@@ -74826,6 +74930,8 @@
       },
       "IPipelineMetadataPipelineImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "visibilities",
           "_t"
         ],
@@ -74852,6 +74958,8 @@
       },
       "IPipelineMetadataPipelineLocationMetadata": {
         "required": [
+          "x",
+          "y",
           "visibilities",
           "_t"
         ],
@@ -74922,6 +75030,9 @@
       },
       "IPipelineMetadataPipelineStreamsMetadata": {
         "required": [
+          "hasAudio",
+          "hasVideo",
+          "hasSubtitles",
           "visibilities",
           "_t"
         ],
@@ -75189,6 +75300,7 @@
       },
       "IRefereeConfigNaiveRefereeConfig": {
         "required": [
+          "responsesRequired",
           "_t"
         ],
         "type": "object",
@@ -75882,7 +75994,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -76306,6 +76419,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76370,6 +76485,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76428,6 +76545,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76486,6 +76605,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76544,6 +76665,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76602,6 +76725,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76661,6 +76786,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76726,6 +76853,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76790,6 +76919,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -76846,6 +76977,8 @@
         "required": [
           "target",
           "id",
+          "reportViewed",
+          "effort",
           "featureFlags",
           "asset",
           "_t"
@@ -76907,6 +77040,8 @@
           "asset",
           "featureFlags",
           "id",
+          "reportViewed",
+          "effort",
           "_t"
         ],
         "type": "object",
@@ -77029,6 +77164,7 @@
       },
       "IRefereeInfoNaiveRefereeInfo": {
         "required": [
+          "acceptanceLimit",
           "_t"
         ],
         "type": "object",
@@ -77744,7 +77880,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -77834,7 +77971,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -77905,7 +78043,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -77980,7 +78119,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -78627,7 +78767,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -78748,7 +78889,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -79315,7 +79457,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -79499,7 +79642,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {

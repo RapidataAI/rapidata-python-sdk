@@ -66,8 +66,8 @@ class GetAudienceByIdEndpointOutput(LazyValidatedModel):
     random_admission_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability of admitting a random user to the audience.", alias="randomAdmissionProbability")
     health: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The health score of the audience: the share of graduates beyond what random clicking  would produce. Null when nothing has been measured yet.")
     judged_share: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The share of finished users that received an accuracy verdict from their own answers,  rather than leaving through a session limit, low submission rate or a global drop.  Null when no user has finished.", alias="judgedShare")
-    graduated: Optional[StrictInt] = Field(default=None, description="The number of graduated users.")
-    dropped: Optional[StrictInt] = Field(default=None, description="The number of dropped users.")
+    graduated: StrictInt = Field(description="The number of graduated users.")
+    dropped: StrictInt = Field(description="The number of dropped users.")
     __properties: ClassVar[List[str]] = ["id", "baseAudienceId", "filter", "name", "description", "status", "qualifiedUserCount", "filters", "logo", "createdAt", "ownerId", "ownerMail", "organizationId", "isPublic", "isDistilling", "distillingCampaignId", "minGraduatedForDistillingBoost", "minDistillingForGlobalBoost", "graduationRule", "accelerateGraduation", "maxDistillingResponses", "dropMinResponses", "dropScore", "maxDistillingSessions", "inactivityDropDays", "minSubmissionRate", "minSessionsForSubmissionRate", "minSubmissionRateGraduated", "distillingRetrievalMode", "boostLevel", "randomAdmissionProbability", "health", "judgedShare", "graduated", "dropped"]
 
     # model_config is inherited from LazyValidatedModel

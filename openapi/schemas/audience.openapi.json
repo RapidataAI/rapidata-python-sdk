@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Audience API",
     "description": "The API for the Rapidata Audience service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -3936,7 +3936,9 @@
           "graduationRule",
           "accelerateGraduation",
           "distillingRetrievalMode",
-          "boostLevel"
+          "boostLevel",
+          "graduated",
+          "dropped"
         ],
         "type": "object",
         "properties": {
@@ -5245,6 +5247,9 @@
             "$ref": "#/components/schemas/IExampleTruthLocateExampleTruth"
           },
           {
+            "$ref": "#/components/schemas/IExampleTruthMultiCompareExampleTruth"
+          },
+          {
             "$ref": "#/components/schemas/IExampleTruthOpenExampleTruth"
           },
           {
@@ -5261,6 +5266,7 @@
             "CompareExampleTruth": "#/components/schemas/IExampleTruthCompareExampleTruth",
             "LineExampleTruth": "#/components/schemas/IExampleTruthLineExampleTruth",
             "LocateExampleTruth": "#/components/schemas/IExampleTruthLocateExampleTruth",
+            "MultiCompareExampleTruth": "#/components/schemas/IExampleTruthMultiCompareExampleTruth",
             "OpenExampleTruth": "#/components/schemas/IExampleTruthOpenExampleTruth",
             "ScrubExampleTruth": "#/components/schemas/IExampleTruthScrubExampleTruth",
             "TranscriptionExampleTruth": "#/components/schemas/IExampleTruthTranscriptionExampleTruth"
@@ -5365,6 +5371,30 @@
             "type": "number",
             "format": "double",
             "nullable": true
+          }
+        }
+      },
+      "IExampleTruthMultiCompareExampleTruth": {
+        "required": [
+          "correctCombinations",
+          "_t"
+        ],
+        "type": "object",
+        "properties": {
+          "_t": {
+            "enum": [
+              "MultiCompareExampleTruth"
+            ],
+            "type": "string"
+          },
+          "correctCombinations": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
           }
         }
       },
@@ -5673,6 +5703,8 @@
       },
       "IMetadataImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "_t"
         ],
         "type": "object",
@@ -6221,7 +6253,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -6262,6 +6295,8 @@
           "isPublic",
           "isDistilling",
           "graduationRule",
+          "graduated",
+          "dropped",
           "isShared"
         ],
         "type": "object",
@@ -6376,7 +6411,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -6410,7 +6446,10 @@
           "asset",
           "payload",
           "correctCount",
-          "incorrectCount"
+          "incorrectCount",
+          "randomCorrectProbability",
+          "sortIndex",
+          "visibility"
         ],
         "type": "object",
         "properties": {
@@ -6510,7 +6549,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -6582,7 +6622,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -6697,6 +6738,7 @@
       },
       "TranslatedString": {
         "required": [
+          "wasTranslated",
           "englishText",
           "text",
           "targetLanguage"

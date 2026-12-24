@@ -16,7 +16,7 @@ import re  # noqa: F401
 import json
 
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictStr
-from typing import Any, ClassVar, Dict, List, Optional
+from typing import Any, ClassVar, Dict, List
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +26,7 @@ class TranslatedString(LazyValidatedModel):
     """
     A text in the language it is shown in, with its English original.
     """ # noqa: E501
-    was_translated: Optional[StrictBool] = Field(default=None, description="Whether `text` differs from `englishText` because it was translated.", alias="wasTranslated")
+    was_translated: StrictBool = Field(description="Whether `text` differs from `englishText` because it was translated.", alias="wasTranslated")
     english_text: StrictStr = Field(description="The original English text.", alias="englishText")
     text: StrictStr = Field(description="The text to show, in `targetLanguage`.")
     target_language: StrictStr = Field(description="ISO 639-1 code of the language `text` is in.", alias="targetLanguage")

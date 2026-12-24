@@ -46,8 +46,8 @@ class QueryAudiencesEndpointOutput(LazyValidatedModel):
     random_admission_probability: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The probability of admitting a random user to the audience.", alias="randomAdmissionProbability")
     health: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="The health score of the audience.")
     judged_share: Optional[Union[StrictFloat, StrictInt]] = Field(default=None, description="Fraction of users who make it through the minimum number of judments required to graduate.", alias="judgedShare")
-    graduated: Optional[StrictInt] = Field(default=None, description="The number of graduated users.")
-    dropped: Optional[StrictInt] = Field(default=None, description="The number of dropped users.")
+    graduated: StrictInt = Field(description="The number of graduated users.")
+    dropped: StrictInt = Field(description="The number of dropped users.")
     is_shared: StrictBool = Field(description="Whether this audience is shared with the caller rather than owned by their organization.  Independent of IsPublic — an audience can be both.", alias="isShared")
     __properties: ClassVar[List[str]] = ["id", "name", "description", "status", "qualifiedUserCount", "filters", "logo", "createdAt", "ownerMail", "organizationId", "isPublic", "isDistilling", "graduationRule", "randomAdmissionProbability", "health", "judgedShare", "graduated", "dropped", "isShared"]
 

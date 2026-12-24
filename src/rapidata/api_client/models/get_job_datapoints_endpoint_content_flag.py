@@ -17,6 +17,7 @@ import json
 
 from pydantic import BaseModel, ConfigDict, StrictStr
 from typing import Any, ClassVar, Dict, List, Optional
+from rapidata.api_client.models.content_flag_kind import ContentFlagKind
 from pydantic import ValidationError
 from rapidata.api_client.lazy_model import LazyValidatedModel
 from typing import Optional, Set
@@ -26,7 +27,7 @@ class GetJobDatapointsEndpointContentFlag(LazyValidatedModel):
     """
     GetJobDatapointsEndpointContentFlag
     """ # noqa: E501
-    kind: StrictStr
+    kind: ContentFlagKind
     value: StrictStr
     categories: List[StrictStr]
     reason: Optional[StrictStr] = None

@@ -29,7 +29,7 @@ class GetBatchUploadResultEndpointUrlOutput(LazyValidatedModel):
     """ # noqa: E501
     url: StrictStr
     file_name: Optional[StrictStr] = Field(default=None, alias="fileName")
-    warnings: Optional[List[StrictStr]] = None
+    warnings: List[StrictStr]
     status: BatchUploadUrlStatus
     error_message: Optional[StrictStr] = Field(default=None, alias="errorMessage")
     stage: Optional[StrictStr] = None

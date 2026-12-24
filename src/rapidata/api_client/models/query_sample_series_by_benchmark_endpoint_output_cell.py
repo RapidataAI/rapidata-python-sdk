@@ -31,7 +31,7 @@ class QuerySampleSeriesByBenchmarkEndpointOutputCell(LazyValidatedModel):
     participant_id: StrictStr = Field(alias="participantId")
     samples: List[QuerySampleSeriesByBenchmarkEndpointOutputSample]
     latest_failure: Optional[QuerySampleSeriesByBenchmarkEndpointOutputFailure] = Field(default=None, alias="latestFailure")
-    is_generating: Optional[StrictBool] = Field(default=None, alias="isGenerating")
+    is_generating: StrictBool = Field(alias="isGenerating")
     __properties: ClassVar[List[str]] = ["participantId", "samples", "latestFailure", "isGenerating"]
 
     # model_config is inherited from LazyValidatedModel

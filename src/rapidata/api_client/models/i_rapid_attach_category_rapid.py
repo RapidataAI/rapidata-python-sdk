@@ -38,8 +38,8 @@ class IRapidAttachCategoryRapid(LazyValidatedModel):
     context_asset: Optional[IAsset] = Field(default=None, alias="contextAsset")
     feature_flags: List[FeatureFlag] = Field(alias="featureFlags")
     id: StrictStr
-    report_viewed: Optional[StrictBool] = Field(default=None, alias="reportViewed")
-    effort: Optional[StrictInt] = None
+    report_viewed: StrictBool = Field(alias="reportViewed")
+    effort: StrictInt
     __properties: ClassVar[List[str]] = ["_t", "categories", "title", "asset", "context", "contextAsset", "featureFlags", "id", "reportViewed", "effort"]
 
     @field_validator('t')

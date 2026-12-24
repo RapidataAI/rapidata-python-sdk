@@ -27,7 +27,7 @@ class IRefereeInfoNaiveRefereeInfo(LazyValidatedModel):
     IRefereeInfoNaiveRefereeInfo
     """ # noqa: E501
     t: StrictStr = Field(alias="_t")
-    acceptance_limit: Optional[StrictInt] = Field(default=None, alias="acceptanceLimit")
+    acceptance_limit: StrictInt = Field(alias="acceptanceLimit")
     completion_threshold: Optional[StrictInt] = Field(default=None, alias="completionThreshold")
     __properties: ClassVar[List[str]] = ["_t", "acceptanceLimit", "completionThreshold"]
 

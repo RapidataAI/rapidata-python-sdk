@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Dataset API",
     "description": "The API for the Rapidata Dataset service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -1627,6 +1627,8 @@
       },
       "IMetadataImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "_t"
         ],
         "type": "object",
@@ -1871,7 +1873,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -1967,6 +1970,7 @@
       },
       "TranslatedString": {
         "required": [
+          "wasTranslated",
           "englishText",
           "text",
           "targetLanguage"

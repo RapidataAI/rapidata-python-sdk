@@ -38,8 +38,8 @@ class GetSamplesByParticipantEndpointISampleOutputGetSamplesByParticipantEndpoin
     original_prompt: Optional[StrictStr] = Field(default=None, description="An optional prompt text as originally provided.", alias="originalPrompt")
     prompt_asset: Optional[IAsset] = Field(default=None, description="An optional prompt asset associated with the sample.", alias="promptAsset")
     tags: List[StrictStr]
-    created_at: Optional[datetime] = Field(default=None, description="The timestamp when the sample was created.", alias="createdAt")
-    votes_excluded: Optional[StrictBool] = Field(default=None, description="Whether the sample's matchups are excluded from the benchmark's scores.", alias="votesExcluded")
+    created_at: datetime = Field(description="The timestamp when the sample was created.", alias="createdAt")
+    votes_excluded: StrictBool = Field(description="Whether the sample's matchups are excluded from the benchmark's scores.", alias="votesExcluded")
     owner_id: Optional[UUID] = Field(default=None, description="The sample's owner; null unless the caller is platform staff or in the owning organization.", alias="ownerId")
     owner_mail: Optional[StrictStr] = Field(default=None, description="The owner's mail; null unless the caller is platform staff or in the owning organization.", alias="ownerMail")
     organization_id: Optional[StrictStr] = Field(default=None, description="The owner's organization; null unless the caller is platform staff or in the owning organization.", alias="organizationId")

@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Order API",
     "description": "The API for the Rapidata Order service",
-    "version": "2026.12.22.1734-467fe25"
+    "version": "2026.12.23.2309-86d4161"
   },
   "servers": [
     {
@@ -6599,6 +6599,13 @@
           }
         }
       },
+      "ContentFlagKind": {
+        "enum": [
+          "Image",
+          "Audio",
+          "Text"
+        ]
+      },
       "Country": {
         "enum": [
           "AF",
@@ -7096,7 +7103,8 @@
       "CreateJobEndpoint_Output": {
         "required": [
           "jobId",
-          "recruitingStarted"
+          "recruitingStarted",
+          "contentCheckSkipDenied"
         ],
         "type": "object",
         "properties": {
@@ -7913,7 +7921,7 @@
         "type": "object",
         "properties": {
           "kind": {
-            "type": "string"
+            "$ref": "#/components/schemas/ContentFlagKind"
           },
           "value": {
             "type": "string"
@@ -9667,6 +9675,8 @@
       },
       "IMetadataImageDimensionMetadata": {
         "required": [
+          "height",
+          "width",
           "_t"
         ],
         "type": "object",
@@ -13425,7 +13435,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13498,7 +13509,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13585,7 +13597,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13670,7 +13683,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13808,7 +13822,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13894,7 +13909,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -13981,7 +13997,8 @@
           "total",
           "page",
           "pageSize",
-          "items"
+          "items",
+          "totalPages"
         ],
         "type": "object",
         "properties": {
@@ -14421,7 +14438,8 @@
         "enum": [
           "Asc",
           "Desc"
-        ]
+        ],
+        "description": "The direction results are sorted in."
       },
       "StartJobPreliminaryDownloadEndpoint_Input": {
         "type": "object",
@@ -14589,6 +14607,7 @@
       },
       "TranslatedString": {
         "required": [
+          "wasTranslated",
           "englishText",
           "text",
           "targetLanguage"
