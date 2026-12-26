@@ -1,8 +1,8 @@
 name: Auto-merge OpenAPI Client PR
 
 # The OpenAPI client PR is bot-generated (openapi-generation-main -> main) and
-# is *supposed* to touch only generated code, so once pyright is green there is
-# nothing left for a human to review.
+# is *supposed* to touch only generated code, so once pyright and the tests are
+# green there is nothing left for a human to review.
 #
 # This runs on a daily schedule rather than on every pyright completion: the
 # backend dispatches a regeneration many times a day, and merging each one
@@ -46,9 +46,9 @@ jobs:
           # in update-openapi-client.yml. Every commit on an auto-mergeable PR
           # must match this.
           GENERATOR_COMMIT_EMAIL: login@rapidata.ai
-          # The type-check that used to trigger this workflow; now we look up its
-          # conclusion for the PR head ourselves.
-          PYRIGHT_WORKFLOW: pyright-type-checking.yml
+          # The checks we look up for the PR head ourselves. The tests catch what
+          # the types miss, such as a field that became required.
+          REQUIRED_WORKFLOWS: pyright-type-checking.yml tests.yml
         run: |
           set -euo pipefail
 
@@ -60,7 +60,7 @@ jobs:
             exit 0
           fi
 
-          # Pyright being green is necessary but not sufficient. Auto-merge is
+          # Green checks are necessary but not sufficient. Auto-merge is
           # only safe on a PR that contains *nothing a human would need to
           # review* — i.e. only the generator's own commits, touching only the
           # generated paths. Anything else falls back to a human.
@@ -69,7 +69,7 @@ jobs:
             gh pr comment "$pr" --repo "$GITHUB_REPOSITORY" --body \
               "🚫 **Auto-merge skipped** — $1.
 
-          This PR is no longer generator-only, so it needs a human to review and merge it (the pyright check passing is not enough on its own)."
+          This PR is no longer generator-only, so it needs a human to review and merge it (green checks are not enough on their own)."
             exit 0
           }
 
@@ -88,16 +88,18 @@ jobs:
             exit 0
           fi
 
-          # Guard 0: pyright is green for exactly this head commit. A run that is
-          # still queued/in-progress just means the PR is not ready yet — the next
-          # scheduled run will pick it up.
-          conclusion=$(gh api \
-            "repos/$GITHUB_REPOSITORY/actions/workflows/$PYRIGHT_WORKFLOW/runs?head_sha=$head_sha&event=pull_request&per_page=1" \
-            --jq '.workflow_runs[0].conclusion // "missing"')
-          if [ "$conclusion" != "success" ]; then
-            echo "Pyright for $head_sha is '$conclusion', not success; not merging PR #$pr."
-            exit 0
-          fi
+          # Guard 0: pyright and the tests are green for exactly this head commit.
+          # A run still in progress is picked up by the next scheduled run; a
+          # failed one leaves the PR open with its red check.
+          for workflow in $REQUIRED_WORKFLOWS; do
+            conclusion=$(gh api \
+              "repos/$GITHUB_REPOSITORY/actions/workflows/$workflow/runs?head_sha=$head_sha&event=pull_request&per_page=1" \
+              --jq '.workflow_runs[0].conclusion // "missing"')
+            if [ "$conclusion" != "success" ]; then
+              echo "$workflow for $head_sha is '$conclusion', not success; not merging PR #$pr."
+              exit 0
+            fi
+          done
 
           # Guard 1: every commit is authored by the generator identity. A push
           # from a human or a Poseidon vessel shows up here as a foreign author,
@@ -121,5 +123,5 @@ jobs:
             block "it changes files outside the generated paths ($(echo "$unexpected" | paste -sd, -))"
           fi
 
-          echo "pyright passed and PR #$pr is generator-only; merging."
+          echo "pyright and the tests passed and PR #$pr is generator-only; merging."
           gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" --squash --delete-branch
