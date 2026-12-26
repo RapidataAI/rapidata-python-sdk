@@ -15,8 +15,16 @@ if TYPE_CHECKING:
 
 
 class RapidataRankingFlow(RapidataFlow):
-    def __init__(self, id: str, name: str, openapi_service: OpenAPIService):
+    def __init__(
+        self,
+        id: str,
+        name: str,
+        openapi_service: OpenAPIService,
+        open_segments: frozenset[str] | None = None,
+    ):
         super().__init__(id, name, openapi_service, flow_type="ranking")
+        # Segments the flow's Open bundle binds; None when unknown (e.g. from find_flows).
+        self._open_segments = open_segments
 
     def create_new_flow_batch(
         self,
@@ -38,6 +46,15 @@ class RapidataRankingFlow(RapidataFlow):
             self._validate_time_to_live(time_to_live)
             if context_assets is not None and not 1 <= len(context_assets) <= 10:
                 raise ValueError("Context assets must contain between 1 and 10 assets.")
+            if self._open_segments is not None:
+                if "context" in self._open_segments and not context:
+                    raise ValueError(
+                        "This flow's Open bundle binds 'context': pass a non-empty context."
+                    )
+                if "context_asset" in self._open_segments and not context_assets:
+                    raise ValueError(
+                        "This flow's Open bundle binds 'context_asset': pass context_assets."
+                    )
             datapoints_instances = DatapointsValidator.map_datapoints(
                 datapoints=datapoints,
                 data_type=data_type,
