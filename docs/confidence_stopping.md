@@ -12,7 +12,7 @@ You choose the stopping rule with `responses_per_datapoint`:
 
 ## Classification example
 
-Classification collects 10 responses per datapoint by default. With `AdaptiveStopping()`, collection ends when the verdict settles. That takes more responses than the default, never fewer: an item that every labeler agrees on settles after 10 responses with three options, 16 with five and 26 with eight. An item whose leading options are close can run to the cap of 100 responses and end `Undecided`, so set `max_responses` to what an item may cost.
+Classification collects 10 responses per datapoint by default. With `AdaptiveStopping()`, collection ends when the verdict settles. With two answer options an item behaves like a compare pair: about 21 responses on average, 7 when every labeler agrees. With three or more it takes at least as many responses as the default: an item that every labeler agrees on settles after 10 responses with three options, 16 with five and 26 with eight. An item whose leading options are close can run to the cap of 100 responses and end `Undecided`, so set `max_responses` to what an item may cost.
 
 ```python
 from rapidata import AdaptiveStopping, RapidataClient
