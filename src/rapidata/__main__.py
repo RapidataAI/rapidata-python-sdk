@@ -33,6 +33,11 @@ SKILL_GUIDES: dict[str, str] = {
     "comparison": "comparison.md",
     "classification": "classification.md",
     "ranking": "ranking.md",
+    "locate": "locate.md",
+    "draw": "draw.md",
+    "select_words": "select_words.md",
+    "free_text": "free_text.md",
+    # The four guides above were one guide under this name; it now points to them.
     "annotation": "annotation.md",
     "benchmarks": "benchmarks.md",
     "benchmark-participants": "benchmark-participants.md",

@@ -1,4 +1,4 @@
-# Locate, draw, select words and free text
+# Draw jobs
 
 ## Task design rules in detail
 
@@ -38,7 +38,7 @@ Labelers answer validation tasks in the same session, mostly on phones, and with
    - **Text inside images and videos is never translated.** To measure it (e.g. rendered text in a generated image), run it as its own job or leaderboard that asks only about that dimension, on an audience filtered with `filters.languages` for the text's language — not `filters.countries`, since a country's labelers don't all read its language. Keep the other dimensions on the unfiltered audience.
    - **`settings.original_language_only: true` needs `filters.languages`** on `start_job` (or on the audience itself): `start_job` rejects the call without a language filter.
 
-Locate: labelers tap points. Draw: labelers color in regions. Select words: labelers pick words of a sentence. Free text: labelers type an answer.
+Labelers color in regions of an image.
 
 ## Before you create the job definition
 
@@ -50,93 +50,18 @@ Check these while writing the job definition; add one only when the case fits.
 
 | The case | Add |
 |---|---|
-| Locate: how many points a labeler may tap | `settings.locate_max_points: <int>` (default 3) / `settings.locate_min_points: <int>` (default 1) |
-| Locate or draw on media that may have no error at all | `settings.no_mistake_option: true`, a "No mistakes" button |
-| Free text: the answer is a number | `settings.keyboard_numeric: true` |
-| Free text: the question demands a length | `settings.free_text_minimum_characters: <int>` / `settings.free_text_max_characters: <int>`, with caution (see Free Text) |
+| Media that may have no error at all | `settings.no_mistake_option: true`, a "No mistakes" button |
 | Videos the labeler must actually watch | `settings.play_video_percentage: <int>`; keep the clips short (task design rule 5) |
 
-## Locate
-
-> **The question:** one criterion, under 80 characters (task design rule 2). Definitions and edge cases go into answer options, markings in the media or qualification examples, never into the instruction.
-
-Ask labelers to tap on the points in a datapoint that match your instruction. Results are the set of tapped coordinates per datapoint.
-
-## Draw
+## Create a draw job definition
 
 > **The question:** one criterion, under 80 characters (task design rule 2). Definitions and edge cases go into answer options, markings in the media or qualification examples, never into the instruction.
 
 Ask labelers to draw (color in) regions of an image that match your instruction. Results are the set of drawn lines per datapoint.
 
-### Locate and draw results
+### Draw results
 
-```json
-{
-  "info": { "type": "Locate", "name": "Artifact Detection", "instruction": "Tap on any visual glitches.", "version": "4.1.0" },
-  "results": [
-    {
-      "identifier": "img1.jpg", "originalFileName": "img1.jpg", "assetUrl": "https://assets.rapidata.ai/<random-uuid>.jpg",
-      "notApplicable": 1, "notApplicableRatio": 0.0286,
-      "aggregatedResults": [ { "x": 68.1007, "y": 32.4029 }, { "x": 23.3924, "y": 31.883 } ],
-      "detailedResults": [ { "locations": [ { "x": 68.1007, "y": 32.4029 } ], "userDetails": { "country": "ES", "language": "es", "userScores": { "global": 0.67 } } } ]
-    }
-  ]
-}
-```
-
-`x` / `y` are **percentages** (0–100) of the image width and height. `aggregatedResults` is every point from every labeler, flattened and not clustered; `detailedResults[].locations` is one labeler's points (empty when they marked it not applicable). `notApplicable` counts those labelers.
-
-Draw (`"type": "Draw"`) has the same shape with lines instead of points: `aggregatedResults` is a list of `{ "size": 12, "points": [ { "x": 83.85, "y": 79.45 }, ... ] }` (`size` = brush size), and the per-labeler key is `detailedResults[].lines`.
-
-## Select Words
-
-> **The question:** one criterion, under 80 characters (task design rule 2). Definitions and edge cases go into answer options, markings in the media or qualification examples, never into the instruction.
-
-Ask labelers to select the words from a sentence that match your instruction (e.g., words not depicted in an image). Each datapoint is paired with a `sentence` split by spaces.
-
-### Select words results
-
-```json
-{
-  "info": { "type": "SelectWords", "name": "Image-Text Alignment", "instruction": "Select the words not shown in the image.", "version": "4.1.0" },
-  "results": [
-    {
-      "identifier": "img1.jpg", "originalFileName": "img1.jpg", "assetUrl": "https://assets.rapidata.ai/<random-uuid>.jpg",
-      "sentence": "Four cars on the street.",
-      "aggregatedResults": [
-        { "word": "Four", "wordIndex": 0, "selectedAmount": 0 },
-        { "word": "cars", "wordIndex": 1, "selectedAmount": 4 }
-      ],
-      "detailedResults": [ { "selectedWords": [ { "word": "cars", "wordIndex": 1 } ], "userDetails": { "country": "BR", "language": "pt", "userScores": { "global": 0.71 } } } ]
-    }
-  ]
-}
-```
-
-`aggregatedResults` has one entry per word of the sentence, in order, including unselected words. Match on `wordIndex` (position after splitting by spaces), not `word`, when a word repeats.
-
-## Free Text
-
-> **The question:** one criterion, under 80 characters (task design rule 2). Definitions and edge cases go into answer options, markings in the media or qualification examples, never into the instruction.
-
-Ask labelers to answer your instruction with free-form text. Free text answers cannot be graded against a ground truth, so audiences cannot be trained with free text qualification examples.
-
-Use length constraints (`settings.free_text_minimum_characters: <int>` / `settings.free_text_max_characters: <int>`) sparingly: free-text responses already pass through a built-in reasonableness check, so tightening bounds is usually unnecessary and rejects otherwise valid answers.
-
-### Free text results
-
-```json
-{
-  "info": { "type": "FreeText", "name": "Prompt generation", "instruction": "What would you like to ask an AI?", "version": "4.1.0" },
-  "results": [
-    {
-      "identifier": "img1.png", "originalFileName": "img1.png", "assetUrl": "https://assets.rapidata.ai/<random-uuid>.png",
-      "aggregatedResults": [ "How do I bake bread?", "What is the tallest mountain?" ],
-      "detailedResults": [ { "answerText": "How do I bake bread?", "userDetails": { "country": "US", "language": "en", "userScores": { "global": 0.81 } } } ]
-    }
-  ]
-}
-```
+Results have `"type": "Draw"`. Each datapoint's `aggregatedResults` is a list of lines, every line from every labeler: `{ "size": 12, "points": [ { "x": 83.85, "y": 79.45 }, ... ] }` (`size` = brush size). `x` / `y` are **percentages** (0–100) of the image width and height. The per-labeler key is `detailedResults[].lines` (empty when they marked it not applicable); `notApplicable` counts those labelers.
 
 ## Every setting of this job type
 
@@ -154,8 +79,3 @@ Pass the ones you need in `settings` and leave out the rest.
 | `settings.pin_context_media` | `true` | Keep the context image or video pinned next to the task instead of inside the collapsible drawer. |
 | `settings.no_instruction_display` | `true` | Hide the instruction text from the task screen. |
 | `settings.no_mistake_option` | `true` | Add a 'No mistakes' button so labelers can confirm the media has no errors. |
-| `settings.free_text_minimum_characters` | integer, 1 or more | Minimum number of characters required in a free-text answer. Only for free text. |
-| `settings.free_text_max_characters` | integer, 1 or more | Maximum number of characters allowed in a free-text answer. Only for free text. |
-| `settings.keyboard_numeric` | `true` | Open a numeric keyboard on mobile devices for free-text answers. Only for free text. |
-| `settings.locate_min_points` | integer, 1 or more | Minimum number of points a labeler must place on a locate task. Only for locate. |
-| `settings.locate_max_points` | integer, 1 or more | Maximum number of points a labeler can place on a locate task. Only for locate. |
