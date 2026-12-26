@@ -112,6 +112,8 @@ How many responses to collect for each datapoint.
 - `AdaptiveStopping()` stops each classification item or compare pair at a settled verdict or the response cap. Compare pairs average about 21 responses.
 - `QuorumStopping(threshold, max_responses)` stops once `threshold` responses agree.
 
+The API accepts 10 or more, as a fixed count or as the maximum of a stopping rule. A lower number raises a `ValueError` before anything is uploaded, unless fewer responses are enabled for your organization (contact info@rapidata.ai). Ranking jobs are not bound by this.
+
 **Related:** [Adaptive Stopping](confidence_stopping.md)
 
 ```python
