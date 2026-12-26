@@ -26,6 +26,7 @@ class RapidFlagReason(str, Enum):
     """
     LOWACCURACY = 'LowAccuracy'
     REPORTS = 'Reports'
+    CONTENTNOTCHECKED = 'ContentNotChecked'
 
     @classmethod
     def from_json(cls, json_str: str) -> Self:
