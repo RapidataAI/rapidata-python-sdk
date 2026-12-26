@@ -1,3 +1,4 @@
+import re
 from urllib.parse import urlsplit
 from rapidata._agent_hint import require_agent_guide
 from typing import Optional, Any
@@ -20,6 +21,12 @@ from opentelemetry.sdk.trace.id_generator import RandomIdGenerator
 
 # Thread-local storage for controlling error logging
 _thread_local = threading.local()
+
+# POSTs that only read: a benchmark view sends its filters in the body, and
+# preliminary results are prepared with a POST before they are downloaded.
+_READ_ONLY_POST_PATHS = re.compile(
+    r"/benchmark-view/query|/pipeline/[^/]+/preliminary-download"
+)
 
 # Header the backend echoes the trace id on. Responses generated before a
 # handler runs — a Kestrel request-timeout 408, an LB-generated error — have
@@ -129,10 +136,9 @@ class RapidataApiClient(ApiClient):
         _request_timeout=None,
     ) -> rest.RESTResponse:
         if method.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
-            # Benchmark listing sends its filters in a POST body.
             if not (
                 method.upper() == "POST"
-                and urlsplit(url).path == "/benchmark-view/query"
+                and _READ_ONLY_POST_PATHS.fullmatch(urlsplit(url).path)
             ):
                 require_agent_guide()
 
