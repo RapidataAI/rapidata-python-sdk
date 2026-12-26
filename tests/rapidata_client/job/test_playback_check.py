@@ -58,6 +58,7 @@ def _page(*assets: dict) -> QueryDatapointsByDatasetIdEndpointPagedResultOfOutpu
             "total": len(assets),
             "page": 1,
             "pageSize": 100,
+            "totalPages": 1,
             "items": [
                 {
                     "id": f"dpt_{i}",
