@@ -143,7 +143,7 @@ leaderboard.update(
 print(leaderboard.name)                     # str
 print(leaderboard.level_of_detail)          # Named level or "custom"
 print(leaderboard.min_responses_per_matchup)
-print(leaderboard.vote_aggregation)  # VoteAggregation.MAJORITY_VOTE / ALL_VOTES
+print(leaderboard.vote_aggregation)  # VoteAggregation.MAJORITY_VOTE / ALL_VOTES / EXPECTED_MAJORITY
 print(leaderboard.response_budget)   # Exact budget behind level_of_detail
 print(leaderboard.included_tags)     # Copies; empty list when unset. Fixed at creation —
 print(leaderboard.excluded_tags)     # create a new leaderboard to re-scope
