@@ -12,7 +12,7 @@ You choose the stopping rule with `responses_per_datapoint`:
 
 ## Classification example
 
-Classification collects 10 responses per datapoint by default. With `AdaptiveStopping()`, collection ends when the verdict settles. The default cap of 100 responses is a backstop. If the cap is reached first, the verdict is `Undecided`.
+Classification collects 10 responses per datapoint by default. With `AdaptiveStopping()`, collection ends when the verdict settles. That takes more responses than the default, never fewer: an item that every labeler agrees on settles after 10 responses with three options, 16 with five and 26 with eight. An item whose leading options are close can run to the cap of 100 responses and end `Undecided`, so set `max_responses` to what an item may cost.
 
 ```python
 from rapidata import AdaptiveStopping, RapidataClient
@@ -75,7 +75,7 @@ The threshold only decides which pairs may stop as a toss-up. A clear winner alw
 
 A parameter left as `None` uses the default above, and a saved job definition shows the resolved values (see the [`AdaptiveStopping` reference](reference/rapidata/rapidata_client/job/adaptive_stopping.md)). Only classification and compare accept `AdaptiveStopping`. Other job types raise `ValueError` before sending a request.
 
-For now, there is no forecast for the expected response count, so the [cost estimate](cost_estimates.md) and [job progress](job_progress.md) use the `max_responses` setting per pair, which is well above the expected cost.
+The [cost estimate](cost_estimates.md) of a compare job counts the responses a pair is expected to need, about 21 with the defaults. A classification job is estimated at the `max_responses` setting per datapoint, and [job progress](job_progress.md) measures every open datapoint against it.
 
 ## Analyzing Adaptive Stopping Results
 

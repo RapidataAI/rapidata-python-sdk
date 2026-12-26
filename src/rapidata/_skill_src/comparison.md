@@ -144,9 +144,9 @@ Compare jobs do not collect a fixed 10 responses by default: leave `responses_pe
 <!-- for: sdk -->
 - `ambiguity_threshold` is a normalized Gini impurity: **higher is stricter**. raise it to resolve less decisive pairs: `0.75` resolves pairs down to a 75/25 split (about a third more responses on average, ~49 for the hardest pairs); `0.91` gives 35/65–65/35. The defaults are calibrated; change them only if you know why.
 - `max_responses` must be a positive int; `min_confidence` and `ambiguity_threshold` in (0, 1), else `ValueError`.
-- Raises `ValueError` on any job type other than compare, on create and on revisions, before anything is sent.
+- Raises `ValueError` on any job type other than compare and classification, on create and on revisions, before anything is sent.
 <!-- for: all -->
-- For now there is no forecast for the expected response count, so cost estimates and progress use the `max_responses` setting per pair, which is well above the expected cost.
+- The cost estimate counts the responses a pair is expected to need (~21 with the defaults); progress measures an open pair against the `max_responses` setting.
 
 Each adaptive compare result gets `adaptiveStoppingState`:
 

@@ -38,7 +38,9 @@ class AdaptiveStopping:
 
     Args:
         max_responses (int, optional): The most responses collected per datapoint.
-            Default: 100. Cost and progress count this many responses per datapoint.
+            Default: 100. Job progress counts this many responses per datapoint, and so does the
+            cost estimate of a classification job; a compare job is estimated at the responses it
+            is expected to collect.
         min_confidence (float, optional): How certain the result must be before a
             winner is called, between 0 and 1 (exclusive). Default: 0.9.
         ambiguity_threshold (float, optional): How close the options must be before
