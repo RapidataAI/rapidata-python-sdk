@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Rapid API",
     "description": "The API for the Rapidata Rapid service",
-    "version": "2026.12.25.0925-c66e2af"
+    "version": "2026.12.26.1805-8ac02f7"
   },
   "servers": [
     {
@@ -7012,7 +7012,8 @@
       "RapidFlagReason": {
         "enum": [
           "LowAccuracy",
-          "Reports"
+          "Reports",
+          "ContentNotChecked"
         ]
       },
       "RapidIssue": {

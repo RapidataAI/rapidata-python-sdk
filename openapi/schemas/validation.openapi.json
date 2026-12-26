@@ -3,7 +3,7 @@
   "info": {
     "title": "Rapidata Validation API",
     "description": "The API for the Rapidata Validation service",
-    "version": "2026.12.25.0925-c66e2af"
+    "version": "2026.12.26.1805-8ac02f7"
   },
   "servers": [
     {
@@ -4116,7 +4116,8 @@
       "RapidFlagReason": {
         "enum": [
           "LowAccuracy",
-          "Reports"
+          "Reports",
+          "ContentNotChecked"
         ]
       },
       "RapidModality": {
