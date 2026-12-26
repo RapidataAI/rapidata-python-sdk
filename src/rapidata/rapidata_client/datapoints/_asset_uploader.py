@@ -21,6 +21,15 @@ def _asset_key(asset: str | UploadedAsset) -> str:
     return asset.name if isinstance(asset, UploadedAsset) else asset
 
 
+# Two letters at least: `C://missing.png` is a Windows path, not a URL.
+_URL_OF_ANY_SCHEME_RE = re.compile(r"^[a-z][a-z0-9+.-]+://", re.IGNORECASE)
+
+
+def resolve_local_path(path: str) -> str:
+    """The path to read: as given when it exists, else with a leading ``~`` expanded."""
+    return path if os.path.exists(path) else os.path.expanduser(path)
+
+
 def _text_only(
     asset: str | UploadedAsset | Sequence[str | UploadedAsset],
 ) -> str | list[str]:
@@ -134,8 +143,13 @@ class AssetUploader:
     ) -> str:
         env = self.openapi_service.environment
         try:
-            stat = os.stat(asset)
+            stat = os.stat(resolve_local_path(asset))
         except FileNotFoundError:
+            if _URL_OF_ANY_SCHEME_RE.match(asset):
+                raise FileNotFoundError(
+                    f"Unsupported URL: {asset}. Only http:// and https:// URLs and "
+                    "local file paths can be uploaded."
+                ) from None
             raise FileNotFoundError(f"File not found: {asset}") from None
         return (
             f"{env}@{asset}:{stat.st_size}:{stat.st_mtime_ns}"
@@ -218,7 +232,7 @@ class AssetUploader:
 
         def upload_file() -> str:
             response = self.openapi_service.asset.asset_api.asset_file_post(
-                file=file_path, **kwargs
+                file=resolve_local_path(file_path), **kwargs
             )
             self._record_warnings(file_path, getattr(response, "warnings", None))
             logger.info(
