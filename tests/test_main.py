@@ -45,7 +45,8 @@ def test_every_bundled_guide_is_printable():
 def test_main_guide_names_every_guide():
     main = cli.bundled_skill()
     for guide, file in cli.SKILL_GUIDES.items():
-        if guide != "main" and file == f"{guide}.md":
+        # "annotation" only points old callers to the four guides it became.
+        if guide not in ("main", "annotation") and file == f"{guide}.md":
             assert f"`{guide}`" in main, guide
 
 
