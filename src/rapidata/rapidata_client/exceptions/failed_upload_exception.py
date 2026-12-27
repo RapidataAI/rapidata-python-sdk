@@ -58,8 +58,8 @@ class FailedUploadException(Exception):
         if self._machine is None:
             raise RuntimeError(
                 "retry() is only available for failed job-definition creation. "
-                "To re-upload the failed datapoints manually, use "
-                "dataset.add_datapoints(exception.failed_uploads)."
+                "Nothing was staged or created here: fix the failed datapoints and "
+                "call the method that raised this exception again."
             )
         return self._machine.resume()
 
@@ -205,7 +205,11 @@ class FailedUploadException(Exception):
                 "\n\tjob_definition = exception.retry()"
             )
         if self.job_definition:
-            failed_upload_message += f"\n\nTo run the job definition without the failed datapoints, call: \n\taudience.assign_job(rapidata_client.job.get_job_definition_by_id('{self.job_definition.id}'))"
+            failed_upload_message += (
+                f"\n\nNothing was staged: job definition '{self.job_definition.id}' keeps "
+                "the datapoints it had. Fix the failed datapoints and call "
+                "set_datapoints() again."
+            )
 
         failed_upload_message += (
             "\n\nFor recovery strategies, see: https://docs.rapidata.ai/error_handling/"
