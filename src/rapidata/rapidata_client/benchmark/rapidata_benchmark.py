@@ -1157,11 +1157,14 @@ class RapidataBenchmark:
                 min_assets_per_prompt,
             )
 
+            update_input = UpdateBenchmarkEndpointInput()
+            # The field is nullable, so passing None would clear the stored minimum.
+            if min_assets_per_prompt is not None:
+                update_input.min_assets_per_prompt = min_assets_per_prompt
+
             self._openapi_service.leaderboard.benchmark_api.benchmark_benchmark_id_patch(
                 benchmark_id=self.id,
-                update_benchmark_endpoint_input=UpdateBenchmarkEndpointInput(
-                    minAssetsPerPrompt=min_assets_per_prompt,
-                ),
+                update_benchmark_endpoint_input=update_input,
             )
 
     def run(self) -> None:
