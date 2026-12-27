@@ -32,7 +32,21 @@ class RapidataFlowManager:
         drain_duration: int | None = None,
         serve_timeout: int | None = None,
     ) -> RapidataRankingFlow:
-        """Create a new ranking flow."""
+        """Create a new ranking flow.
+
+        Args:
+            name (str): The name of the flow. (Will not be shown to the labeler)
+            instruction (str): The question shown to labelers for each comparison.
+            max_response_threshold (int, optional): The target number of responses per batch; a batch stops being served once it has them. Defaults to 100.
+            min_response_threshold (int, optional): The fewest responses you accept. A batch whose ``time_to_live`` ends with fewer is ``Incomplete``, otherwise ``Completed``. Defaults to ``max_response_threshold``.
+            validation_set_id (str, optional): The id of a validation set whose tasks check labeler quality. Defaults to None.
+            settings (Sequence[RapidataSetting], optional): The settings that decide how the tasks are shown. Defaults to None.
+            drain_duration (int, optional): Seconds before the end of a batch's ``time_to_live`` at which it stops being served to new labelers. Defaults to None, which follows ``serve_timeout``.
+            serve_timeout (int, optional): Seconds a labeler has to submit an answer after loading a task. Defaults to None, which uses the server default.
+
+        Returns:
+            RapidataRankingFlow: The created flow.
+        """
         if min_response_threshold is None:
             min_response_threshold = max_response_threshold
 
@@ -80,7 +94,25 @@ class RapidataFlowManager:
         drain_duration: int | None = None,
         serve_timeout: int | None = None,
     ) -> RapidataClassifyFlow:
-        """Create a new classify flow."""
+        """Create a new classify flow.
+
+        Args:
+            name (str): The name of the flow. (Will not be shown to the labeler)
+            instruction (str): The question shown to labelers for every datapoint.
+            categories (list[str] | list[tuple[str, str]]): Between 2 and 8 answer options, shared by every batch of the flow. A string is both the label and the value of an option; a ``(label, value)`` tuple sets them apart.
+            max_responses_per_datapoint (int, optional): The number of accepted responses that closes a datapoint. Defaults to 15.
+            min_responses_per_datapoint (int, optional): The minimum average responses per datapoint you accept. A batch whose ``time_to_live`` ends below it is ``Incomplete``, otherwise ``Completed``. Defaults to 10.
+            validation_set_id (str, optional): The id of a validation set whose tasks check labeler quality. Defaults to None.
+            settings (Sequence[RapidataSetting], optional): The settings that decide how the tasks are shown. Defaults to None.
+            drain_duration (int, optional): Seconds before the end of a batch's ``time_to_live`` at which it stops being served to new labelers. Defaults to None, which follows ``serve_timeout``.
+            serve_timeout (int, optional): Seconds a labeler has to submit an answer after loading a task. Defaults to None, which uses the server default.
+
+        Returns:
+            RapidataClassifyFlow: The created flow.
+
+        Raises:
+            ValueError: If the categories or the response counts are out of range.
+        """
         category_pairs: list[tuple[str, str]] = [
             (
                 (category, category)
