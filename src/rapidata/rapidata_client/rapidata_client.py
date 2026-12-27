@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import functools
 import json
 import os
 import threading
@@ -61,6 +62,27 @@ class _UserInfoCacheEntry:
 _USERINFO_CACHE_TTL_SECONDS = 24 * 60 * 60
 _userinfo_cache: dict[tuple[str, str], _UserInfoCacheEntry] = {}
 _userinfo_cache_lock = threading.Lock()
+
+
+@functools.lru_cache(maxsize=1)
+def _latest_release_version() -> str | None:
+    """The newest SDK release on GitHub, or None when GitHub did not answer.
+
+    Asked once per process, whatever the answer: GitHub allows 60 unauthenticated
+    requests an hour per address.
+    """
+    try:
+        response = requests.get(
+            "https://api.github.com/repos/RapidataAI/rapidata-python-sdk/releases/latest",
+            headers={"Accept": "application/vnd.github.v3+json"},
+            timeout=1,
+        )
+    except requests.RequestException as e:
+        logger.debug("Version check failed: %s", e)
+        return None
+    if response.status_code != 200:
+        return None
+    return response.json()["tag_name"].lstrip("v")
 
 
 class RapidataClient:
@@ -383,13 +405,8 @@ class RapidataClient:
 
     def _check_version(self):
         with optional_api_call("version check"):
-            response = requests.get(
-                "https://api.github.com/repos/RapidataAI/rapidata-python-sdk/releases/latest",
-                headers={"Accept": "application/vnd.github.v3+json"},
-                timeout=1,
-            )
-            if response.status_code == 200:
-                latest_version = response.json()["tag_name"].lstrip("v")
+            latest_version = _latest_release_version()
+            if latest_version is not None:
                 if version.parse(latest_version) > version.parse(__version__):
                     mark_sdk_outdated(
                         current_version=__version__,
