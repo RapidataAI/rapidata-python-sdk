@@ -515,7 +515,7 @@ class RapidataJobDefinition:
             )
             from rapidata.rapidata_client.exceptions.authoring_errors import (
                 AuthoringInProgressError,
-                SpendLimitError,
+                authoring_refusal,
             )
             from rapidata.rapidata_client.exceptions.rapidata_error import (
                 RapidataError,
@@ -539,8 +539,8 @@ class RapidataJobDefinition:
                     )
             except RapidataError as e:
                 details = e.details if isinstance(e.details, dict) else {}
-                if e.status_code == 402:
-                    raise SpendLimitError(self.id) from None
+                if refusal := authoring_refusal(e, self.id):
+                    raise refusal from None
                 if e.status_code == 409 and "latestRevisionNumber" in details:
                     raise RevisionConflictError(
                         job_definition_id=self.id,
@@ -550,12 +550,6 @@ class RapidataJobDefinition:
                 if e.status_code == 409:
                     raise AuthoringInProgressError(
                         self.id, details.get("detail") or details.get("title")
-                    ) from None
-                if e.status_code == 403:
-                    raise PermissionError(
-                        f"Cannot revise job definition '{self.id}' from an instruction: "
-                        f"{e.get_reason()} Ask Rapidata to enable Open rapid authoring "
-                        "for your organization."
                     ) from None
                 logger.error("Error: %s", e)
                 raise
@@ -569,6 +563,14 @@ class RapidataJobDefinition:
             return RapidataJobRevision(
                 self.id, response.revision_number, self._openapi_service
             )
+
+    def get_revision(self, revision: int) -> RapidataJobRevision:
+        """A revision of this job definition, to follow one being authored, e.g. after an interrupted ``wait()``."""
+        from rapidata.rapidata_client.job.rapidata_job_revision import (
+            RapidataJobRevision,
+        )
+
+        return RapidataJobRevision(self.id, revision, self._openapi_service)
 
     def reload(self, revision: int | None = None) -> RapidataJobDefinition:
         """Load a revision into this object, the latest one by default.

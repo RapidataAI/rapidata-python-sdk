@@ -73,7 +73,9 @@ def build_default_segments(
 
 
 def build_schema(required: set[str]) -> list[DatasetSegmentDefinition]:
-    """The asset and context segments, plus each workflow segment in ``required``."""
+    """The asset and context segments, plus each workflow segment in ``required``.
+
+    A context segment in ``required`` must be set on every datapoint."""
     from rapidata.api_client.models.dataset_segment_definition import (
         DatasetSegmentDefinition,
     )
@@ -94,14 +96,14 @@ def build_schema(required: set[str]) -> list[DatasetSegmentDefinition]:
             key=CONTEXT_SEGMENT_KEY,
             label="Context",
             kind=DatasetSegmentKind.TEXT,
-            required=False,
+            required=CONTEXT_SEGMENT_KEY in required,
             maxLength=400,
         ),
         DatasetSegmentDefinition(
             key=CONTEXT_ASSET_SEGMENT_KEY,
             label="Context asset",
             kind=DatasetSegmentKind.ASSET,
-            required=False,
+            required=CONTEXT_ASSET_SEGMENT_KEY in required,
         ),
         *(
             DatasetSegmentDefinition(
@@ -110,6 +112,6 @@ def build_schema(required: set[str]) -> list[DatasetSegmentDefinition]:
                 kind=workflow_segments[key][1],
                 required=True,
             )
-            for key in sorted(required)
+            for key in sorted(required & workflow_segments.keys())
         ),
     ]

@@ -23,10 +23,11 @@ _DONE_STATES = ("Completed", "Failed")
 class RapidataJobRevision:
     """A revision of an Open job definition that an authoring agent writes from your instruction.
 
-    Get one from :py:meth:`RapidataJobDefinition.revise`. The revision moves from
-    ``Authoring`` to ``Pending`` (its preview is built) to ``Completed``, when it becomes
-    the definition's latest revision and new jobs run it. It ends in ``Failed`` when the
-    agent could not write a working bundle.
+    Get one from :py:meth:`RapidataJobDefinition.revise`, ``create_open_job_definition``
+    or :py:meth:`RapidataJobDefinition.get_revision`. The revision moves from ``Authoring``
+    to ``Pending`` (its preview is built) to ``Completed``, when it becomes the latest
+    revision and ``assign_job`` runs it. It ends in ``Failed`` when the agent could not
+    write a working bundle.
     """
 
     def __init__(

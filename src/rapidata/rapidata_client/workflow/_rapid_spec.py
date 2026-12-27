@@ -30,6 +30,9 @@ if TYPE_CHECKING:
     from rapidata.api_client.models.i_rapid_spec_locate_rapid_spec import (
         IRapidSpecLocateRapidSpec,
     )
+    from rapidata.api_client.models.i_rapid_spec_open_rapid_spec import (
+        IRapidSpecOpenRapidSpec,
+    )
     from rapidata.api_client.models.i_rapid_spec_scrub_rapid_spec import (
         IRapidSpecScrubRapidSpec,
     )
@@ -44,6 +47,7 @@ if TYPE_CHECKING:
         | IRapidSpecFreeTextRapidSpec
         | IRapidSpecLineRapidSpec
         | IRapidSpecLocateRapidSpec
+        | IRapidSpecOpenRapidSpec
         | IRapidSpecScrubRapidSpec
         | IRapidSpecTranscriptionRapidSpec
     )
