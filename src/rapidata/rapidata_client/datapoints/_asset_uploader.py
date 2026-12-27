@@ -137,8 +137,9 @@ class AssetUploader:
             stat = os.stat(asset)
         except FileNotFoundError:
             raise FileNotFoundError(f"File not found: {asset}") from None
+        # The absolute path: the same relative path names another file in another folder.
         return (
-            f"{env}@{asset}:{stat.st_size}:{stat.st_mtime_ns}"
+            f"{env}@{os.path.abspath(asset)}:{stat.st_size}:{stat.st_mtime_ns}"
             f"{self._compression_cache_suffix(compression)}"
         )
 
