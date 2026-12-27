@@ -5,6 +5,9 @@ from pydantic import BaseModel, field_validator
 from rapidata.rapidata_client.config import logger
 from rapidata.api_client.models.language import Language
 
+# Language(code) accepts any string, to read values the server adds later, so it cannot catch a typo.
+_KNOWN_LANGUAGE_CODES = frozenset(language.value for language in Language)
+
 
 class LanguageFilter(RapidataFilter, BaseModel):
     """LanguageFilter Class
@@ -39,10 +42,8 @@ class LanguageFilter(RapidataFilter, BaseModel):
                 logger.warning(
                     f"Language code '{code}' should be lowercase. It will be lowercased automatically."
                 )
-            try:
-                Language(code.lower())
-            except ValueError:
-                raise ValueError(f"Unknown ISO 639-1 language code: '{code}'") from None
+            if code.lower() not in _KNOWN_LANGUAGE_CODES:
+                raise ValueError(f"Unknown ISO 639-1 language code: '{code}'")
             validated.append(code.lower())
         return validated
 
