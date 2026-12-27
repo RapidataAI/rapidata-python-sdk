@@ -39,7 +39,7 @@ print(job.estimated_cost.estimated_cost)
 Creating a draft job definition returns `estimated_cost_usd` and `budget_left_usd` without spending anything. Present the estimate to the user and get confirmation before calling `{{call:assign_job}}`.
 
 <!-- for: all -->
-This is an **estimate, not the final bill**: it is based on a sample of the job's tasks scaled to the number of responses requested, so the amount actually charged can differ. Early stopping can also lower the final cost by collecting fewer responses than the maximum. For adaptive compare jobs (the compare default) there is no forecast for the expected response count yet, so the estimate uses the `max_responses` setting per pair, which is well above the expected cost.
+This is an **estimate, not the final bill**: it is based on a sample of the job's tasks scaled to the number of responses requested, so the amount actually charged can differ. Early stopping can also lower the final cost by collecting fewer responses than the maximum. For adaptive compare jobs (the compare default) the estimate counts the responses a pair is expected to need, about 21 with the defaults; a classification job with `AdaptiveStopping()` is estimated at its `max_responses` setting per datapoint.
 
 ## Billing
 
@@ -104,7 +104,7 @@ job_def = client.job.create_compare_job_definition(
 )
 
 # Reading estimated_cost blocks briefly until the estimate is priced.
-# No forecast for the expected response count yet: adaptive compare jobs are estimated at max_responses per pair.
+# Adaptive compare jobs are estimated at the responses a pair is expected to need (~21 with the defaults).
 estimate = job_def.estimated_cost
 print(
     f"About {estimate.estimated_cost} for {estimate.required_responses} responses "

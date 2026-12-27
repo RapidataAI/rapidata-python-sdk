@@ -69,7 +69,7 @@ Compare jobs do not collect a fixed 10 responses by default: leave `responses_pe
 - Each response is weighted by the labeler's user score. The SDK only sends the parameters and passes the state through; never recompute it.
 - After every response the pair gets a verdict once it is settled: `Decided` (a winner, wrong with probability below `1 - min_confidence`), `Ambiguous` (the true split lies inside the band, 20/80–80/20 by default), or `Undecided` at `max_responses`. A winner takes priority over ambiguous, so a 70/30 pair can still be `Decided`; the threshold only decides which pairs may stop as ambiguous.
 - Unanimous pairs stop after 7 responses, 50/50 pairs at about 16, ~21 per pair on average, ~31 for the hardest pairs (split around 35/65). `max_responses` is a safety cap the defaults never reach (the longest possible run is under 80 responses) — don't tune it.
-- For now there is no forecast for the expected response count, so cost estimates and progress use the `max_responses` setting per pair, which is well above the expected cost.
+- The cost estimate counts the responses a pair is expected to need (~21 with the defaults); progress measures an open pair against the `max_responses` setting.
 
 Each adaptive compare result gets `adaptiveStoppingState`:
 
