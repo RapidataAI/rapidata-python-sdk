@@ -78,7 +78,7 @@ Each `FailedUpload` object contains:
 [
     FailedUpload(
         item=Datapoint(asset=['missing.jpg', 'valid.jpg'], ...),
-        error_message='One or more required assets failed to upload',
+        error_message='Asset upload failed: File not found: missing.jpg',
         error_type='AssetUploadFailed',
         timestamp=datetime(2026, 2, 2, 15, 32, 30),
         exception=None
@@ -100,11 +100,11 @@ This groups all failed datapoints by their error message, making it easy to see 
 **Example:**
 ```python
 {
-    'One or more required assets failed to upload': [
-        Datapoint(asset=['missing1.jpg', 'valid.jpg'], ...),
-        Datapoint(asset=['missing2.jpg', 'valid.jpg'], ...)
+    'Asset upload failed: File not found: missing.jpg': [
+        Datapoint(asset=['missing.jpg', 'valid1.jpg'], ...),
+        Datapoint(asset=['missing.jpg', 'valid2.jpg'], ...)
     ],
-    'Invalid datapoint format': [
+    "Segment 'context' must not exceed 400 characters.": [
         Datapoint(asset=['test.jpg'], ...)
     ]
 }
@@ -135,7 +135,7 @@ Because only `internal` is a Rapidata-side fault, this makes it easy to separate
 
 ### Types of Failures
 
-**Asset Upload Failures**: When assets (images, videos, etc.) fail to upload, all affected datapoints will have the same error message: `"One or more required assets failed to upload"`. This happens before datapoint creation begins. For **remote-URL** assets the failure additionally carries a `stage` and, where applicable, an origin `http_status` — inspect these (or `failures_by_stage`) to see whether the URL was unreachable, forbidden, the wrong content type, too large, or timed out.
+**Asset Upload Failures**: When an asset (image, video, etc.) fails to upload, every datapoint that needs it fails with `Asset upload failed: <reason>`, for example `Asset upload failed: File not found: missing.jpg`. This happens before datapoint creation begins. For **remote-URL** assets the failure additionally carries a `stage` and, where applicable, an origin `http_status` — inspect these (or `failures_by_stage`) to see whether the URL was unreachable, forbidden, the wrong content type, too large, or timed out.
 
 **Datapoint Creation Failures**: After assets are successfully uploaded, datapoints are created. These failures can have different reasons depending on what went wrong (e.g., validation errors, format issues, backend constraints). Each datapoint may fail for a unique reason.
 
@@ -189,16 +189,23 @@ job_def = client.job.create_classification_job_definition(
 )
 ```
 
-### Manual control (advanced)
+### Correct a datapoint, then retry
 
-`exception.retry()` covers the common case. If you need to drive the retry yourself — for example to substitute corrected datapoints — the failed dataset is available on the exception and you can add datapoints to it directly:
+`exception.retry()` uploads the failed datapoints as they are. To substitute a corrected path or URL, change the failed datapoint itself, then retry:
 
 ```python
 except FailedUploadException as e:
-    successful_retries, failed_retries = e.dataset.add_datapoints(e.failed_uploads)
+    for failure in e.detailed_failures:
+        if failure.item.asset == "missing.jpg":
+            failure.item.asset = "found.jpg"
+    job_def = e.retry()
 ```
 
-Note that this only re-uploads the datapoints; it does not create the job definition. Prefer `exception.retry()` unless you specifically need the lower-level control.
+Don't call `e.dataset.add_datapoints(...)` yourself before `retry()`: it creates no job definition, and `retry()` then uploads the same datapoints a second time.
+
+### Failures outside job creation
+
+`set_datapoints()` and a flow's `create_new_flow_batch()` raise the same exception without `retry()`. Nothing was staged or created: the job definition keeps the datapoints it had, and no flow batch exists. Fix the failed datapoints and call the method again.
 
 ## API errors
 
