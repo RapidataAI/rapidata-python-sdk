@@ -48,6 +48,7 @@ from rapidata.service.openapi_service import OpenAPIService
 from rapidata.api_client.models.i_example_payload import IExamplePayload
 from rapidata.api_client.models.i_example_truth import IExampleTruth
 from rapidata.rapidata_client.datapoints._asset_uploader import AssetUploader
+from rapidata.rapidata_client.datapoints._sentence_words import split_into_words
 from rapidata.rapidata_client.datapoints._truth_translator import (
     translate_compare_truth,
 )
@@ -395,7 +396,7 @@ class AudienceExampleHandler:
 
         transcription_words = [
             ExampleTranscriptionWord(word=word, wordIndex=i)
-            for i, word in enumerate(sentence.split(" "))
+            for i, word in enumerate(split_into_words(sentence))
         ]
 
         if not truths:

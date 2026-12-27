@@ -192,12 +192,17 @@ class RapidsManager:
         from rapidata.api_client.models.i_validation_truth_transcription_truth import (
             IValidationTruthTranscriptionTruth,
         )
+        from rapidata.rapidata_client.datapoints._sentence_words import (
+            split_into_words,
+        )
         from rapidata.rapidata_client.validation.rapids.rapids import Rapid
 
         transcription_words = [
             TranscriptionPayloadTranscriptionWord(word=word, wordIndex=i)
-            for i, word in enumerate(sentence.split(" "))
+            for i, word in enumerate(split_into_words(sentence))
         ]
+        if not transcription_words:
+            raise ValueError("The sentence must contain at least one word.")
 
         outside = [
             index for index in truths if not 0 <= index < len(transcription_words)
