@@ -479,7 +479,9 @@ class RapidataAudience(RapidataAudienceBase):
         """Get the examples for this audience as a DataFrame.
 
         Returns a DataFrame with columns: id, asset, truth, context, contextAsset.
-        Asset URLs are fully qualified with the environment's asset host. Pass an
+        Asset URLs are fully qualified with the environment's asset host. ``truth`` is
+        text: the correct categories, the winning asset, the boxes of a locate or draw
+        example, or the ``(index, word)`` pairs of a select-words example. Pass an
         ``id`` to :py:meth:`delete_example` to remove that example.
 
         Args:
