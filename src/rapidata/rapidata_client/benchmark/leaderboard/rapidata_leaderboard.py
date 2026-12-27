@@ -121,7 +121,8 @@ class RapidataLeaderboard:
         side the majority of responses picked (ties split 0.5/0.5), so every matchup
         carries the same weight regardless of how many responses it collected.
         :attr:`VoteAggregation.ALL_VOTES` instead counts every individual response as
-        its own matchup.
+        its own matchup. :attr:`VoteAggregation.EXPECTED_MAJORITY` pools a matchup's
+        responses across runs into matches of 5 by default, each won by the expected majority.
         """
         # The benchmark's leaderboard listing does not carry the aggregation, so
         # leaderboards read from it fetch it once, on demand.

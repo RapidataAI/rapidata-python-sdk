@@ -180,6 +180,9 @@ print(leaderboard.vote_aggregation)  # VoteAggregation.ALL_VOTES
 leaderboard.update(vote_aggregation=VoteAggregation.MAJORITY_VOTE)
 ```
 
+A third value, `VoteAggregation.EXPECTED_MAJORITY`, pools a matchup's responses across
+runs into matches of 5 by default, each won by the expected majority.
+
 ### Level of Detail (response budget)
 
 `level_of_detail` sets the leaderboard's **response budget** — the total number of

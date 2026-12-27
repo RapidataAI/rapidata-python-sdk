@@ -16,10 +16,14 @@ class VoteAggregation(Enum):
             the side the majority of responses picked, splitting ties 0.5/0.5.
         ALL_VOTES (VoteAggregation): Counts every individual response as its own
             matchup.
+        EXPECTED_MAJORITY (VoteAggregation): Pools the responses a matchup collected
+            across runs into matches of 5 responses by default, each won by the
+            expected majority.
     """
 
     MAJORITY_VOTE = VoteAggregationModel.MAJORITYVOTE
     ALL_VOTES = VoteAggregationModel.ALLVOTES
+    EXPECTED_MAJORITY = VoteAggregationModel.EXPECTEDMAJORITY
 
     def _to_backend_model(self) -> VoteAggregationModel:
         return VoteAggregationModel(self.value)
