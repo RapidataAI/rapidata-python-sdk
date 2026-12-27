@@ -1104,8 +1104,9 @@ class RapidataBenchmark:
                         )
                     )
 
-            # Clear cache so next access re-fetches
-            self.__participants = []
+            # Listed with the others, so that this read and later ones update the returned object.
+            self.__participants.append(participant)
+            self._refresh_participants()
 
             return participant
 

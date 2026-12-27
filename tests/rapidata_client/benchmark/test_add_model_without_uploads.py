@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -26,6 +27,9 @@ def _make_benchmark() -> RapidataBenchmark:
     svc.environment = "rapidata.ai"
     svc.leaderboard.benchmark_api.benchmark_benchmark_id_participants_post.return_value.participant_id = (
         "p-new"
+    )
+    svc.leaderboard.benchmark_api.benchmark_benchmark_id_participants_get.return_value = SimpleNamespace(
+        total_pages=1, items=[]
     )
     benchmark = RapidataBenchmark("bm", "bm-1", svc)
     setattr(benchmark, "_RapidataBenchmark__identifiers", ["scene_1"])
