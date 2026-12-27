@@ -343,7 +343,7 @@ class RapidataJobDefinition:
         Args:
             datapoints (list[str | UploadedAsset] | list[list[str | UploadedAsset]]): paths, URLs or UploadedAsset references to the datapoints, or strings for text datapoints. A compare job definition takes one list of two per datapoint.
             data_type (Literal["text", "media"]): The type of the datapoints.
-            contexts (list[str], optional): One text context per datapoint. Defaults to None.
+            contexts (list[str], optional): One text context per datapoint. Defaults to None. Shortened as at creation: always above 400 characters, and every context with ``rapidata_config.upload.contextShortening``.
             media_contexts (list[list[str | UploadedAsset]], optional): Image URLs / paths / UploadedAsset references shown alongside each datapoint, one inner list per datapoint. Defaults to None.
             sentences (list[str], optional): The sentences associated with each datapoint (used by select-words workflows). Defaults to None.
             private_metadata (list[dict[str, str]], optional): Key-value pairs attached to each datapoint that will not be shown to labelers. Defaults to None.
@@ -354,6 +354,9 @@ class RapidataJobDefinition:
             FailedUploadException: If any datapoint fails to upload. Nothing is staged.
         """
         with tracer.start_as_current_span("RapidataJobDefinition.set_datapoints"):
+            from rapidata.rapidata_client.context.context_manager import (
+                ContextManager,
+            )
             from rapidata.rapidata_client.datapoints._datapoints_validator import (
                 DatapointsValidator,
             )
@@ -407,6 +410,12 @@ class RapidataJobDefinition:
                 multi_asset=_workflow_kind(_as_dict(workflow)) == "Compare",
                 answer_options=per_datapoint_options,
             )
+
+            instruction = self.instruction
+            if instruction is not None:
+                ContextManager(self._openapi_service)._apply_context_shortening(
+                    datapoints=datapoints_list, question=instruction
+                )
 
             dataset = self._openapi_service.dataset.dataset_api.dataset_post(
                 create_dataset_endpoint_input=CreateDatasetEndpointInput(
