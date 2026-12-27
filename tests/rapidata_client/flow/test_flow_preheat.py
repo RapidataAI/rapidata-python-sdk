@@ -15,7 +15,10 @@ from rapidata.rapidata_client.flow.rapidata_flow_manager import (
 
 def _manager() -> tuple[RapidataFlowManager, MagicMock]:
     service = MagicMock()
-    return RapidataFlowManager(service), service.campaign.campaign_api.campaign_boost_preheat_post
+    return (
+        RapidataFlowManager(service),
+        service.campaign.campaign_api.campaign_boost_preheat_post,
+    )
 
 
 def test_a_refused_preheat_says_that_it_is_not_enabled():

@@ -4,6 +4,7 @@ from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from rapidata.api_client.api.flow_api import FlowApi
+    from rapidata.api_client.api.flow_item_api import FlowItemApi
     from rapidata.api_client.api.ranking_flow_api import RankingFlowApi
     from rapidata.api_client.api.ranking_flow_item_api import RankingFlowItemApi
     from rapidata.api_client.api.simple_flow_api import SimpleFlowApi
@@ -15,6 +16,7 @@ class FlowService:
     def __init__(self, api_client: RapidataApiClient) -> None:
         self._api_client = api_client
         self._flow_api: FlowApi | None = None
+        self._flow_item_api: FlowItemApi | None = None
         self._ranking_flow_api: RankingFlowApi | None = None
         self._ranking_flow_item_api: RankingFlowItemApi | None = None
         self._simple_flow_api: SimpleFlowApi | None = None
@@ -26,6 +28,13 @@ class FlowService:
             from rapidata.api_client.api.flow_api import FlowApi
             self._flow_api = FlowApi(self._api_client)
         return self._flow_api
+
+    @property
+    def flow_item_api(self) -> FlowItemApi:
+        if self._flow_item_api is None:
+            from rapidata.api_client.api.flow_item_api import FlowItemApi
+            self._flow_item_api = FlowItemApi(self._api_client)
+        return self._flow_item_api
 
     @property
     def ranking_flow_api(self) -> RankingFlowApi:
