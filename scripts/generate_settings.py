@@ -283,7 +283,7 @@ def generate_rapidata_settings(settings: list[dict[str, Any]]) -> str:
     lines.append("    Container class for all setting factory functions")
     lines.append("")
     lines.append(
-        "    Settings can be added to an order to determine the behaviour of the task."
+        "    Settings can be added to a job to determine the behaviour of the task."
     )
     lines.append("")
     lines.append("    Attributes:")
@@ -302,7 +302,7 @@ def generate_rapidata_settings(settings: list[dict[str, Any]]) -> str:
     lines.append("        ```")
     lines.append("")
     lines.append(
-        "        This can be used in an order to disable shuffling of categories."
+        "        This can be used in a job to disable shuffling of categories."
     )
     lines.append('    """')
     lines.append("")
