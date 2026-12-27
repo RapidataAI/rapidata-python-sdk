@@ -10,6 +10,7 @@ from rapidata.api_client.api_client import (
 from rapidata.api_client.exceptions import ApiException
 import json
 import threading
+import weakref
 from contextlib import contextmanager
 from rapidata.rapidata_client.config import logger, tracer
 from rapidata.rapidata_client.exceptions.rapidata_error import RapidataError
@@ -112,12 +113,20 @@ def optional_api_call(description: str):
             logger.debug("Optional call '%s' failed: %s", description, e)
 
 
+def _close_session(rest_client: rest.RESTClientObject) -> None:
+    session: Any = rest_client.session
+    if session is not None:
+        session.close()
+
+
 class RapidataApiClient(ApiClient):
     """Custom API client that wraps errors in RapidataError."""
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.id_generator = RandomIdGenerator()
+        # A socket left to the garbage collector raises ResourceWarning, an error under -W error.
+        weakref.finalize(self, _close_session, self.rest_client)
 
     def call_api(
         self,
