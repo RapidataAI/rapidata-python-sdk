@@ -143,6 +143,19 @@ class RapidataJob:
             f"once approved, call this again."
         )
 
+    def _raise_if_not_started(self) -> None:
+        """Raises for a job that is priced only once it starts, instead of waiting for its estimate."""
+        job = self._fetch_job()
+        if job.state == AudienceJobState.MANUALAPPROVAL:
+            self._raise_for_blocking_status(job)
+        if job.state == AudienceJobState.QUEUED:
+            raise Exception(
+                f"Job '{self}' is queued behind another job, so it has no cost estimate "
+                f"yet: a job is priced once it starts. Until then, the estimate of its job "
+                f"definition is available: "
+                f"client.job.get_job_definition_by_id('{self.definition_id}').estimated_cost"
+            )
+
     def _raise_if_audience_cannot_produce_responses(self) -> None:
         """Raises if the job's audience can never produce a response.
 
@@ -296,10 +309,12 @@ class RapidataJob:
         """An approximate estimate of what this job will cost to run to completion.
 
         This is an estimate, not the final bill - see :class:`CostEstimate`. The
-        estimate is priced shortly after the job is created; this call waits for
+        estimate is priced shortly after the job starts; this call waits for
         it to become available.
 
         Raises:
+            Exception: If the job has not started and has no estimate yet: it is in
+                manual review (``ManualApproval``) or queued behind another job (``Queued``).
             TimeoutError: If the estimate is still not available after a few minutes.
         """
         if self.__estimated_cost is None:
@@ -310,6 +325,7 @@ class RapidataJob:
                     ),
                     timeout=DEFAULT_ESTIMATE_TIMEOUT,
                     interval=DEFAULT_ESTIMATE_POLL_INTERVAL,
+                    while_not_ready=self._raise_if_not_started,
                 )
                 self.__estimated_cost = CostEstimate._from_model(model)
         return self.__estimated_cost

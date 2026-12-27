@@ -9,7 +9,7 @@
 <!-- for: sdk -->
 Both `RapidataJobDefinition` and `RapidataJob` expose an `estimated_cost` property returning a `CostEstimate` — an approximate estimate of what the job will cost to run to completion. Reading it from a job definition lets you check the cost of a run **before** assigning it to an audience. `CostEstimate` is importable from the top-level `rapidata` package.
 
-The estimate is priced shortly after the definition/job is created, so the first read blocks briefly while polling until the estimate is available (raising `TimeoutError` if it is still not ready after a few minutes), then caches the result.
+The estimate is priced shortly after the definition/job is created, so the first read blocks briefly while polling until the estimate is available (raising `TimeoutError` if it is still not ready after a few minutes), then caches the result. A job that has not started (`ManualApproval`, or `Queued` behind another job) has no estimate yet: `job.estimated_cost` raises at once, and the definition's estimate still applies.
 
 ```python
 job_def = client.job.create_compare_job_definition(

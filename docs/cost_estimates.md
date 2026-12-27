@@ -34,6 +34,8 @@ job = audience.assign_job(job_definition)
 print(job.estimated_cost.estimated_cost)
 ```
 
+A job that has not started yet, because it is in manual review or queued behind another job (`run_after`), has no estimate of its own: `job.estimated_cost` raises at once instead of waiting, and the job definition's estimate still applies.
+
 ## What the Estimate Contains
 
 A `CostEstimate` has three fields:
