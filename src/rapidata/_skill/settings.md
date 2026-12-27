@@ -109,7 +109,7 @@ All config fields support environment-variable overrides with the `RAPIDATA_` pr
 
 ## Context management
 
-Write contexts as one sentence under 150 characters (**Task design rules**, rule 3, in the main guide); shortening is a fallback, not a substitute, and rarely gets a context under 150 characters. Datapoint contexts have a backend maximum of **400 characters** (`MAX_CONTEXT_LENGTH`) and the backend rejects longer ones, so any context over 400 characters is **always** shortened against the task instruction before upload. This cannot be turned off. A warning reports how many contexts were shortened, per-context before/after lengths are logged at info level, and if shortening returns an empty result the original context is kept and a warning is logged.
+Write contexts as one sentence under 150 characters (**Task design rules**, rule 3, in the main guide); shortening is a fallback, not a substitute, and rarely gets a context under 150 characters. Datapoint contexts have a backend maximum of **400 characters** (`MAX_CONTEXT_LENGTH`) and the backend rejects longer ones, so any context over 400 characters is **always** shortened against the task instruction before upload. This cannot be turned off. A warning reports how many contexts were shortened, per-context before/after lengths are logged at info level, and if shortening returns an empty result the original context is kept and a warning is logged. A result that is not shorter than the context is discarded too, so a context that is already short stays as you wrote it.
 
 A context tuned to the question focuses the labeler even when it already fits the limit. Set `rapidata_config.upload.contextShortening = True` (default `False`) to have **every** context shortened, not just the over-long ones:
 
