@@ -65,13 +65,15 @@ def _poll_for_cost_estimate(
     *,
     timeout: float,
     interval: float,
+    while_not_ready: Callable[[], None] | None = None,
 ) -> T:
     """Call ``fetch`` until the estimate is available, retrying while it is not.
 
     Until the estimate has been priced the endpoint signals "not ready" in two
     ways: an HTTP 409, or a success with an empty body (which the generated
     client returns as ``None``). Both are retried until a result is available;
-    any other error is raised immediately.
+    any other error is raised immediately. ``while_not_ready`` runs after each
+    "not ready" answer and may raise to end the wait.
 
     Raises:
         TimeoutError: If the estimate is still not available after ``timeout`` seconds.
@@ -88,6 +90,9 @@ def _poll_for_cost_estimate(
 
         if result is not None:
             return result
+
+        if while_not_ready is not None:
+            while_not_ready()
 
         if monotonic() >= deadline:
             raise TimeoutError(
