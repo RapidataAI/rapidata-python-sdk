@@ -86,10 +86,12 @@ class RapidataValidationSet:
             return self
 
     def update_can_be_flagged(self, can_be_flagged: bool):
-        """Update if tasks in the validation set can be flagged for bad accuracy.
+        """Update whether a task that is flagged for bad accuracy is also removed from serving.
+
+        A task is flagged when labelers answer it wrong too often, whatever this is set to.
 
         Args:
-            can_be_flagged (bool): Specifies whether tasks in the validation set can be flagged for bad accuracy. Defaults to True if not specifically overridden by this method.
+            can_be_flagged (bool): True removes a flagged task from serving once its accuracy is too low, False keeps serving it. Defaults to True if not specifically overridden by this method.
         """
         with tracer.start_as_current_span(
             "RapidataValidationSet.update_can_be_flagged"
