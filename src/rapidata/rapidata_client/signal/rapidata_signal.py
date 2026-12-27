@@ -150,15 +150,18 @@ class RapidataSignal:
         )
 
         with tracer.start_as_current_span("RapidataSignal.update"):
-            self._openapi_service.signal.signal_api.signal_signal_id_patch(
-                self.id,
-                UpdateSignalEndpointInput(
-                    name=name,
-                    description=description,
-                    intervalSeconds=(
-                        None if interval_hours is None else round(interval_hours * 3600)
-                    ),
+            update_input = UpdateSignalEndpointInput(
+                name=name,
+                intervalSeconds=(
+                    None if interval_hours is None else round(interval_hours * 3600)
                 ),
+            )
+            # The field is nullable, so passing None would clear the description.
+            if description is not None:
+                update_input.description = description
+
+            self._openapi_service.signal.signal_api.signal_signal_id_patch(
+                self.id, update_input
             )
             if name is not None:
                 self._name = name
