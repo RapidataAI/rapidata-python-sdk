@@ -72,4 +72,4 @@ The guide lives in the SDK repository at [`src/rapidata/_skill_src/`](https://gi
 
 When the SDK detects a coding agent, it prints a hint on import. Run `python -m rapidata skill` as a separate command in the same agent session before writing. Review the guide and adjust your script before retrying. Printing only a task guide such as `skill flows` leaves writes blocked.
 
-Until then the SDK raises `RapidataAgentGuideRequired` before sending a write request. Reads and authentication remain available. Scripts and servers that inherit the agent environment share the same check. Without a session ID, the SDK shares the existing anonymous read marker for 12 hours.
+Until then the SDK raises `RapidataAgentGuideRequired` before sending a write request. Reads and authentication remain available. Scripts and servers that inherit the agent environment share the same check. Without a session ID, the SDK shares the existing anonymous read marker for 12 hours. A process that has passed the check keeps writing for as long as it runs, also after the marker has expired.

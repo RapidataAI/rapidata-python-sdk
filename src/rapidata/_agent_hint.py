@@ -182,8 +182,20 @@ class RapidataAgentGuideRequired(RuntimeError):
     """A detected agent attempted a write before reading the main guide."""
 
 
+# A process that passed the gate keeps writing: the read marker expires or is pruned
+# while a long run (a training loop, a flow feeder) is still going.
+_gate_passed_for: str | None = None
+
+
 def require_agent_guide() -> None:
-    if detected_coding_agent() is None or _read_this_session(_load_state()):
+    global _gate_passed_for
+    if detected_coding_agent() is None:
+        return
+    session = _session_key() or "anonymous"
+    if _gate_passed_for == session:
+        return
+    if _read_this_session(_load_state()):
+        _gate_passed_for = session
         return
     raise RapidataAgentGuideRequired(
         "SDK write blocked. Run `python -m rapidata skill` in this agent session "
