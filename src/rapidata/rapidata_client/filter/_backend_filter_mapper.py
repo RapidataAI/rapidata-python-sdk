@@ -147,8 +147,12 @@ class BackendFilterMapper:
             )
 
         # Handle simple filters with straightforward mappings
+        # Country and language codes of the server are taken unchecked: one this SDK
+        # does not know yet must not fail the read.
         elif isinstance(actual_instance, BackendCountryAudienceFilter):
-            return ClientCountryFilter(actual_instance.countries)  # type: ignore[attr-defined]
+            return ClientCountryFilter.model_construct(
+                country_codes=[str(getattr(code, "value", code)) for code in actual_instance.countries]  # type: ignore[attr-defined]
+            )
         elif isinstance(actual_instance, BackendDemographicAudienceFilter):
             from rapidata.rapidata_client.filter.models.age_group import AgeGroup
             from rapidata.rapidata_client.filter.models.gender import Gender
@@ -173,7 +177,9 @@ class BackendFilterMapper:
                 f"Unsupported demographic filter identifier '{identifier}'. Only 'age' and 'gender' are supported."
             )
         elif isinstance(actual_instance, BackendLanguageAudienceFilter):
-            return ClientLanguageFilter(actual_instance.languages)  # type: ignore[attr-defined]
+            return ClientLanguageFilter.model_construct(
+                language_codes=[str(getattr(code, "value", code)) for code in actual_instance.languages]  # type: ignore[attr-defined]
+            )
         elif isinstance(actual_instance, BackendDeviceAudienceFilter):
             from rapidata.rapidata_client.filter.models.device_type import DeviceType
 

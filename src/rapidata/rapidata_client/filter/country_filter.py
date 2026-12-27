@@ -3,6 +3,10 @@ from __future__ import annotations
 from rapidata.rapidata_client.filter._base_filter import RapidataFilter
 from pydantic import BaseModel, field_validator
 from rapidata.rapidata_client.config import logger
+from rapidata.api_client.models.country import Country
+
+# Country(code) accepts any string, to read values the server adds later, so it cannot catch a typo.
+_KNOWN_COUNTRY_CODES = frozenset(country.value for country in Country)
 
 
 class CountryFilter(RapidataFilter, BaseModel):
@@ -32,6 +36,8 @@ class CountryFilter(RapidataFilter, BaseModel):
                 logger.warning(
                     f"Country code '{code}' should be uppercase. It will be uppercased automatically."
                 )
+            if code.upper() not in _KNOWN_COUNTRY_CODES:
+                raise ValueError(f"Unknown ISO 3166-1 alpha-2 country code: '{code}'")
             validated.append(code.upper())
         return validated
 
@@ -48,7 +54,6 @@ class CountryFilter(RapidataFilter, BaseModel):
         )
 
     def _to_audience_model(self):
-        from rapidata.api_client.models.country import Country
         from rapidata.api_client.models.i_audience_filter import IAudienceFilter
         from rapidata.api_client.models.i_audience_filter_country_audience_filter import (
             IAudienceFilterCountryAudienceFilter,
