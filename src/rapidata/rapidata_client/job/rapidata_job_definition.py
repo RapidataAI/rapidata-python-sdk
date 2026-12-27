@@ -97,7 +97,8 @@ class RapidataJobDefinition:
 
         This is an estimate, not the final bill - see :class:`CostEstimate`. The
         estimate is priced shortly after the definition is created; this call
-        waits for it to become available.
+        waits for it to become available. The API prices the latest revision of
+        the job definition, also when this object holds an older one.
 
         Raises:
             TimeoutError: If the estimate is still not available after a few minutes.
@@ -478,6 +479,7 @@ class RapidataJobDefinition:
             self._revision_number = response.revision_number
             self._loaded_snapshot = None
             self._pending = {}
+            self.__estimated_cost = None
             logger.info(
                 "Saved job definition '%s' as revision %s (from %s)",
                 self.id,
@@ -584,6 +586,7 @@ class RapidataJobDefinition:
         with tracer.start_as_current_span("RapidataJobDefinition.reload"):
             self._loaded_snapshot = self._fetch_revision(revision)
             self._revision_number = self._loaded_snapshot.revision_number
+            self.__estimated_cost = None
             return self
 
     def discard_changes(self) -> RapidataJobDefinition:
