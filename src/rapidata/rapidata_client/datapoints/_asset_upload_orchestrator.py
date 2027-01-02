@@ -307,6 +307,7 @@ class AssetUploadOrchestrator:
                 logger.warning(f"Cache check failed for {asset}: {e}")
                 uncached.add(asset)
 
+        cache.release_thread()
         return uncached
 
     def _upload_files_parallel(
