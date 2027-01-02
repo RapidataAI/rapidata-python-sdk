@@ -40,6 +40,19 @@ class BridgeToken(BaseModel):
     write_key: str
 
 
+_CLIENT_WRITE_SCOPE = "client:write"
+_CONSENT_HINT = (
+    'On the consent page, make sure "Change" is ticked for "API clients" (tab "Account"): '
+    "the SDK needs it to save its credentials."
+)
+_CLIENT_WRITE_NOT_GRANTED = (
+    "The login did not grant permission to create API clients, so no credentials were saved. "
+    'Log in again and tick "Change" for "API clients" on the consent page (tab "Account"). '
+    "Or create a client ID and secret in the dashboard under Settings > Tokens and set "
+    "RAPIDATA_CLIENT_ID and RAPIDATA_CLIENT_SECRET."
+)
+
+
 class CredentialManager:
     # Per-request HTTP timeout for the bridge/identity endpoints. A
     # (connect, read) pair prevents slow or hung identity servers from
@@ -245,7 +258,7 @@ class CredentialManager:
             if opened_browser
             else "Open this URL in your browser to log in to Rapidata:"
         )
-        lines = [Fore.RED + lead + Fore.RESET, f"  {encoded_url}"]
+        lines = [Fore.RED + lead + Fore.RESET, f"  {encoded_url}", _CONSENT_HINT]
         if detected_coding_agent():
             lines.append(
                 f"Coding agent: show this URL to the user and ask them to log in. "
@@ -312,23 +325,45 @@ class CredentialManager:
                 display_name,
                 data.get("organizationId"),
             )
+        except requests.HTTPError as e:
+            # POST /Client requires client:write: a login that left it out is refused with 403.
+            scopes = self._token_scopes(access_token)
+            refused = e.response is not None and e.response.status_code == 403
+            if refused and (scopes is None or _CLIENT_WRITE_SCOPE not in scopes):
+                raise ValueError(_CLIENT_WRITE_NOT_GRANTED) from e
+            logger.error("Failed to create client: %s", e)
+            return None
         except requests.RequestException as e:
             logger.error("Failed to create client: %s", e)
             return None
 
     @staticmethod
-    def _token_organization(access_token: str) -> Optional[str]:
-        """Read the unverified `org` claim; it only labels the stored credential, identity enforces it."""
+    def _token_claims(access_token: str) -> dict:
+        """Read the unverified claims; they only label and explain, identity enforces them."""
         try:
             payload = access_token.split(".")[1]
             claims = json.loads(
                 base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
             )
         except (IndexError, ValueError) as e:
-            logger.debug("Could not read the organization of the access token: %s", e)
-            return None
-        organization = claims.get("org") if isinstance(claims, dict) else None
+            logger.debug("Could not read the claims of the access token: %s", e)
+            return {}
+        return claims if isinstance(claims, dict) else {}
+
+    @classmethod
+    def _token_organization(cls, access_token: str) -> Optional[str]:
+        organization = cls._token_claims(access_token).get("org")
         return organization if isinstance(organization, str) else None
+
+    @classmethod
+    def _token_scopes(cls, access_token: str) -> Optional[set[str]]:
+        """The scopes the login granted, or None when the token does not show them."""
+        scope = cls._token_claims(access_token).get("scope")
+        if isinstance(scope, str):
+            return set(scope.split())
+        if isinstance(scope, list):
+            return {item for item in scope if isinstance(item, str)}
+        return None
 
     def _auth_url(self, write_key: str) -> str:
         auth_url = f"{self.endpoint}/connect/authorize/external?clientId=rapidata-cli&scope=openid profile email api client:write&writeKey={write_key}"
