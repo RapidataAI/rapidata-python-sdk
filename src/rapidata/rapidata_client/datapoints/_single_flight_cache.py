@@ -33,6 +33,13 @@ class SingleFlightCache:
         """Get the cache storage."""
         return self._storage
 
+    def release_thread(self) -> None:
+        """Close the calling thread's connections to a disk cache; its next use reopens them."""
+        # diskcache keeps a connection per thread and shard: left open, upload threads
+        # hold workers x shards of them and the process runs out of file descriptors.
+        if isinstance(self._storage, FanoutCache):
+            self._storage.close()
+
     def get_or_fetch(
         self,
         key: str,
@@ -40,6 +47,17 @@ class SingleFlightCache:
         should_cache: bool = True,
     ) -> str:
         """Get value from cache or fetch it, preventing duplicate concurrent fetches."""
+        try:
+            return self._get_or_fetch(key, fetch_fn, should_cache)
+        finally:
+            self.release_thread()
+
+    def _get_or_fetch(
+        self,
+        key: str,
+        fetch_fn: Callable[[], str],
+        should_cache: bool,
+    ) -> str:
         # Fast path - check cache without lock
         cached = self._storage.get(key)
         if cached is not None:
@@ -88,3 +106,4 @@ class SingleFlightCache:
     def clear(self) -> None:
         """Clear the cache."""
         self._storage.clear()
+        self.release_thread()
