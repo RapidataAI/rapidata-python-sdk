@@ -46,6 +46,10 @@ _TRANSIENT_RETRY_MAX_DELAY = 30.0
 _RETRYABLE_STATUS_CODES = {429, 502, 503, 504}
 _RETRY_AFTER_MAX_SECONDS = 60.0
 
+# httpx2 offers `br` whenever a brotli package imports, but reads it only with
+# brotli >= 1.2.0: an older one raises TypeError on every compressed answer.
+_ACCEPT_ENCODING = "gzip, deflate"
+
 # httpx2 disables timeouts entirely when one is passed explicitly as `None`, so every
 # request must resolve to a real Timeout or to USE_CLIENT_DEFAULT. Without this a
 # stalled upload holds its worker thread open indefinitely instead of failing fast
@@ -506,6 +510,7 @@ class RESTClientObject:
             ),
             "limits": limits,
             "timeout": _DEFAULT_TIMEOUT,
+            "headers": {"Accept-Encoding": _ACCEPT_ENCODING},
         }
 
         if self.configuration.proxy:
