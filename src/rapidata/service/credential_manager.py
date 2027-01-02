@@ -175,7 +175,11 @@ class CredentialManager:
         )
         if credential:
             credential.last_used = datetime.now(timezone.utc)
-            self._write_credentials(credentials)
+            try:
+                self._write_credentials(credentials)
+            except OSError as e:
+                # Windows refuses the replace while another process reads the file; the login is still valid.
+                logger.debug("Could not record the use of the saved login: %s", e)
             return credential
 
         logger.debug(
