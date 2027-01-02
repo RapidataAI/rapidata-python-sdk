@@ -153,7 +153,7 @@ job_definition = client.job.create_compare_job_definition(
 )
 ```
 
-Text datapoints are shown exactly as supplied. To translate them into each labeler's language, add [`TranslateTextAssetsSetting()`](#translatetextassetssetting); the source text is assumed to be English.
+Text datapoints are shown exactly as supplied. To translate them into each labeler's language, add [`TranslateTextAssetsSetting()`](#translatetextassetssetting); the source text is assumed to be English. Without it, `assign_job` raises a `ValueError` unless the audience has a `LanguageFilter`, for example `client.audience.get_audience_by_id("global").filter([LanguageFilter(["en"])])`.
 
 ---
 
