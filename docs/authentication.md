@@ -39,6 +39,11 @@ with no arguments. On a workstation, calling `RapidataClient()` with no
 credentials instead opens a browser login once and caches the token in
 `~/.config/rapidata/credentials.json`.
 
+The login page asks what the SDK may do in your account. Tick **Change** for
+**API clients** (tab *Account*): the SDK creates its own client there and saves
+it. Without it nothing is saved and `RapidataClient()` raises a `ValueError`
+that says so.
+
 If the server rejects client credentials you pass directly or through
 environment variables, `RapidataClient()` immediately raises `OAuthError`
 (`invalid_client`). The SDK leaves saved credentials untouched and does not
